@@ -1,0 +1,5 @@
+# Unverschlüsselte Familienfotos bleiben nur auf dem PC
+fotos/
+fotos.js
+*.py
+verschluesseln.mjs
