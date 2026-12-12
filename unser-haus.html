@@ -216,7 +216,7 @@ header h1{font-size:19px;margin:0 6px;letter-spacing:.3px}
     <h2 style="font-size:28px;margin:0">Unser Haus</h2>
     <p class="muted" style="margin:2px 0 6px">Das Familienleben-Spiel für Olivia</p>
     <div class="faces" id="titleFaces"></div>
-    <p>Zwei Jahre im eigenen Haus: renovieren, streichen, Stromleitungen und Erdwärme, einen Pool im Sommer und sogar zwei neue Etagen. Dazu Judo, Klettern und Fahrradtouren mit Ava, Besuch von Oma Stefania und Jan – und Elmo hält den grummeligen Herrn Klee vom Grundstück fern.</p>
+    <p>Zwei Jahre im eigenen Haus: renovieren, streichen, Stromleitungen und Erdwärme, einen Pool im Sommer und sogar zwei neue Etagen. Dazu Judo, Klettern und Fahrradtouren mit Ava, Besuch von Oma Stefania und Opa Jan (Olivias Eltern) – und Elmo hält den grummeligen Herrn Klee vom Grundstück fern.</p>
     <p class="muted">Jede Runde ist eine Woche. Plane bis zu 3 Aktivitäten und mach alle glücklich!</p>
     <div class="choices">
       <button class="choice main" id="btnNew">▶ Neues Spiel</button>
@@ -281,7 +281,7 @@ const PROJ = [
   { id: 'smarthome', n: 'Smart Home – Martins Informatik-Traum', e: '🤖', cost: 2500, steps: 2, req: 'strom', info: 'Licht per Sprachbefehl. Ava sagt den ganzen Tag „Licht an! Licht aus!“' },
   { id: 'pool', n: 'Kleiner Pool im Garten', e: '🏊', cost: 7000, steps: 2, summer: true, info: 'Nur von April bis September baubar. Pool-Partys im Sommer!' },
   { id: 'solar', n: 'Solardach', e: '☀️', cost: 14000, steps: 3, req: 'strom', info: 'Jede Woche +70 € Stromersparnis.' },
-  { id: 'etage2', n: '2. Etage: Gästezimmer & Büro', e: '🏗️', cost: 24000, steps: 5, req: 'renov', info: 'Oma Stefania und Jan bekommen ein eigenes Zimmer.' },
+  { id: 'etage2', n: '2. Etage: Gästezimmer & Büro', e: '🏗️', cost: 24000, steps: 5, req: 'renov', info: 'Oma Stefania und Opa Jan bekommen ein eigenes Zimmer.' },
   { id: 'etage3', n: '3. Etage: Dachstudio mit Kletterwand', e: '🧗', cost: 30000, steps: 5, req: 'etage2', info: 'Klettern zu Hause – und ein Fenster zu den Sternen.' },
 ];
 const P = Object.fromEntries(PROJ.map((p) => [p.id, p]));
@@ -651,7 +651,7 @@ async function finishProject(p) {
   if (p.id === 'heizung') { const f = Math.round(p.cost * 0.3); S.money += f; S.kaputt = false; extra = `<p class="pos">Förderung erhalten: +${eur(f)}</p><p>Mit Erdwärme aus dem eigenen Garten bleibt es jetzt immer mollig warm. Martin hat sofort eine Excel-Tabelle zum Stromverbrauch angelegt.</p>`; }
   if (p.id === 'strom') extra = '<p>Keine rausfliegenden Sicherungen mehr! Martin hat jede Steckdose beschriftet. Jede.</p>';
   if (p.id === 'renov') extra = '<p>Neue Küche, neuer Boden – und ein flauschiges Panda-Sofa. Olivia liegt sofort drauf.</p>';
-  if (p.id === 'etage2') extra = '<p>Oma Stefania und Jan haben jetzt ein eigenes Gästezimmer. Und Martin ein Büro für seine Unterrichtsvorbereitung.</p>';
+  if (p.id === 'etage2') extra = '<p>Oma Stefania und Opa Jan haben jetzt ein eigenes Gästezimmer. Und Martin ein Büro für seine Unterrichtsvorbereitung.</p>';
   if (p.id === 'etage3') extra = '<p>Ganz oben: ein Dachstudio mit Kletterwand und Sternenfenster. Ava klettert schneller als alle anderen.</p>';
   if (p.id === 'pool') extra = '<p>Der Pool ist fertig! Elmo springt als Erster rein. Natürlich.</p>';
   if (p.id === 'huette') extra = '<p>Elmo hat eine eigene Hütte mit Namensschild. Er bewacht jetzt stolz den Garten.</p>';
@@ -733,16 +733,16 @@ async function omaVisit() {
   S.oma++; S.guests.push('oma'); renderPeople();
   const room = S.done.etage2;
   apply({ glueck: room ? 10 : 5, ava: 10, energie: room ? 0 : -6, herz: 6 }, []);
-  await modal(ev('oma', '👵 Oma Stefania kommt zu Besuch!', `Mit zwei Kuchen, einer Tüte Bonbons für Ava und dem festen Plan, Martin „mal ordentlich was zu essen“ zu geben. ${room ? 'Sie schläft im neuen Gästezimmer und ist begeistert.' : 'Sie schläft auf dem Sofa. „Ach, das geht schon!“ – ein Gästezimmer (2. Etage) wäre schön.'}<br>Oma passt auf Ava auf – Olivia und Martin haben einen freien Abend!<br><span class="pos">😊+${room ? 10 : 5} 👧+10 💕+6</span>${room ? '' : ' <span class="neg">⚡−6</span>'}`), [{ t: '🍰 Willkommen, Oma!', main: true }]);
+  await modal(ev('oma', '👵 Oma Stefania kommt zu Besuch!', `Olivias Mama kommt mit zwei Kuchen, einer Tüte Bonbons für Ava und dem festen Plan, ihrem Schwiegersohn Martin „mal ordentlich was zu essen“ zu geben. ${room ? 'Sie schläft im neuen Gästezimmer und ist begeistert.' : 'Sie schläft auf dem Sofa. „Ach, das geht schon!“ – ein Gästezimmer (2. Etage) wäre schön.'}<br>Oma passt auf Ava auf – Olivia und Martin haben einen freien Abend!<br><span class="pos">😊+${room ? 10 : 5} 👧+10 💕+6</span>${room ? '' : ' <span class="neg">⚡−6</span>'}`), [{ t: '🍰 Willkommen, Oma!', main: true }]);
 }
 async function janVisit() {
   S.jan++; S.guests.push('jan'); renderPeople();
   const open = PROJ.filter((p) => !S.done[p.id] && (S.proj[p.id] || 0) > 0 && (S.proj[p.id] || 0) < p.steps);
   let txt;
-  if (open.length) { const p = open[0]; S.proj[p.id]++; txt = `Jan krempelt sofort die Ärmel hoch und hilft bei <b>${p.n}</b>: ein Bauschritt geschafft – gratis! ${(S.proj[p.id] >= p.steps) ? '' : ''}`; }
-  else { apply({ ava: 10 }, []); txt = 'Gerade gibt es keine Baustelle – also spielt Jan den ganzen Nachmittag mit Ava Pferdchen. <span class="pos">👧+10</span>'; }
+  if (open.length) { const p = open[0]; S.proj[p.id]++; txt = `Opa Jan krempelt sofort die Ärmel hoch und hilft bei <b>${p.n}</b>: ein Bauschritt geschafft – gratis! ${(S.proj[p.id] >= p.steps) ? '' : ''}`; }
+  else { apply({ ava: 10 }, []); txt = 'Gerade gibt es keine Baustelle – also spielt Opa Jan den ganzen Nachmittag mit Ava Pferdchen. <span class="pos">👧+10</span>'; }
   apply({ glueck: 5 }, []);
-  await modal(ev('jan', '🧰 Jan kommt zu Besuch!', txt + ' <span class="pos">😊+5</span>'), [{ t: '🙌 Danke, Jan!', main: true }]);
+  await modal(ev('jan', '🧰 Opa Jan kommt zu Besuch!', txt + ' <span class="pos">😊+5</span>'), [{ t: '🙌 Danke, Papa!', main: true }]);
   const done = PROJ.filter((p) => !S.done[p.id] && (S.proj[p.id] || 0) >= p.steps);
   for (const p of done) await finishProject(p);
 }

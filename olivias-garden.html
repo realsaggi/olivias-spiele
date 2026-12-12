@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#3f9f5a">
+<title>Olivia's Garden</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌷</text></svg>">
+<style>
+:root{--grun:#3f9f5a;--grun2:#2a7a43;--pink:#e0457b;--ink:#2d3b2f;--cream:#fffaf0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:"Nunito","Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);background:linear-gradient(#d8f3ff,#f3fbe9);user-select:none;-webkit-user-select:none}
+button{font-family:inherit;cursor:pointer}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;overflow-y:auto}
+.screen.on{display:flex}
+.muted{color:#6f7d72;font-size:13px}
+/* ---------- Titel ---------- */
+#title{background:linear-gradient(#8fd3ff 0,#d9f2ff 46%,#9be07a 46%,#5aa845 100%);justify-content:center;padding:14px}
+#title .flowers{position:absolute;left:0;right:0;bottom:0;height:22%;font-size:30px;letter-spacing:6px;overflow:hidden;white-space:nowrap;line-height:1.3;opacity:.9}
+.tcard{position:relative;background:rgba(255,255,255,.93);border-radius:30px;padding:20px 18px;max-width:430px;width:100%;text-align:center;box-shadow:0 14px 40px rgba(30,60,20,.25);z-index:2}
+.tcard h1{margin:4px 0 0;font-size:clamp(34px,10vw,48px);color:var(--grun);text-shadow:0 3px 0 #c9efc9;letter-spacing:.5px;font-family:Georgia,"Times New Roman",serif;font-style:italic}
+.tcard h1 span{color:var(--pink)}
+.tpolas{display:flex;justify-content:center;gap:0;margin:10px 0 2px;min-height:0}
+.tpolas .pola{width:104px;margin:0 -8px}
+.tfaces{display:flex;justify-content:center;gap:6px;margin:10px 0}
+.lock{background:#fde6ef;border-radius:16px;padding:10px;margin-top:10px;font-size:14px}
+/* ---------- Knöpfe ---------- */
+.btn{border:0;border-radius:999px;padding:14px 26px;font-size:19px;font-weight:bold;color:#fff;background:linear-gradient(#64cc7f,var(--grun));box-shadow:0 5px 0 var(--grun2),0 8px 18px rgba(0,0,0,.18);margin:6px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--grun2)}
+.btn.pink{background:linear-gradient(#ff7aa8,var(--pink));box-shadow:0 5px 0 #a8255a}
+.btn.small{font-size:14px;padding:9px 16px}
+/* ---------- Hub ---------- */
+#hub{padding:8px;gap:8px}
+.topbar{width:min(100%,860px);display:flex;align-items:center;gap:6px}
+.pill{background:#fff;border-radius:999px;padding:7px 12px;font-weight:bold;font-size:16px;box-shadow:0 3px 10px rgba(0,0,0,.08);white-space:nowrap}
+.ibtn{border:0;background:#fff;border-radius:50%;width:40px;height:40px;font-size:19px;box-shadow:0 3px 10px rgba(0,0,0,.08);flex:none}
+.areabar{width:min(100%,860px);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.areabar h2{margin:0;font-size:17px;text-align:center;flex:1}
+.areabar h2 small{display:block;font-size:12px;color:#6f7d72}
+.arrow{border:0;background:#fff;border-radius:14px;width:38px;height:38px;font-size:18px;box-shadow:0 3px 8px rgba(0,0,0,.08)}
+.sheet{width:min(100%,860px);background:#fff;border-radius:24px;padding:10px;box-shadow:0 6px 20px rgba(0,0,0,.1);display:flex;flex-direction:column;gap:8px}
+.task{display:flex;align-items:center;gap:10px;background:#f6fbf4;border-radius:16px;padding:8px 10px;border-left:5px solid #9ad3a6}
+.task .ti{font-size:28px;width:38px;text-align:center}
+.task .tt{flex:1;line-height:1.2}
+.task .tt span{display:block;font-size:12px;color:#7a8a7d}
+.tbtn{border:0;border-radius:14px;padding:10px 14px;font-weight:bold;font-size:16px;color:#fff;background:linear-gradient(#ffcf4d,#f3a712);box-shadow:0 4px 0 #b47a00;min-width:70px}
+.tbtn:disabled{background:#d8ddd8;box-shadow:0 4px 0 #b9c0b9;color:#fff}
+.taskdone{text-align:center;padding:8px;font-weight:bold}
+#playBtn{border:0;border-radius:20px;padding:12px;font-size:21px;font-weight:bold;color:#fff;background:linear-gradient(#ff7aa8,var(--pink));box-shadow:0 5px 0 #a8255a;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+#playBtn small{font-size:12px;font-weight:normal;opacity:.9}
+#playBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #a8255a}
+.foot{font-size:12px;color:#7a8a7d;text-align:center}
+.foot a{color:#7a8a7d}
+/* ---------- Garten-Szene ---------- */
+.garden{position:relative;width:min(100%,860px);height:min(52vh,100vw,560px);flex:none;border-radius:26px;overflow:hidden;box-shadow:0 10px 30px rgba(30,50,20,.25),inset 0 0 0 4px rgba(255,255,255,.5)}
+.sky{position:absolute;inset:0;background:linear-gradient(#7cc8ff,#dff4ff 48%)}
+.bg-pond .sky{background:linear-gradient(#a7b8ff,#ffd5c2 48%)}
+.bg-fest .sky{background:linear-gradient(#6f5bb5,#ff9e8a 32%,#ffd7a0 48%)}
+.sun{position:absolute;right:8%;top:6%;width:9%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff7b8,#ffd23d 60%,#ffb520);box-shadow:0 0 40px 16px rgba(255,214,70,.5)}
+.bg-pond .sun{background:radial-gradient(#fff2d0,#ffb36b);box-shadow:0 0 40px 16px rgba(255,170,110,.5);top:22%}
+.bg-fest .sun{background:radial-gradient(#fff,#fff3c4);width:6%;box-shadow:0 0 30px 10px rgba(255,255,220,.5);right:14%}
+.cloud{position:absolute;height:5%;background:#fff;border-radius:30px;opacity:.9;animation:drift linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:44%;height:180%;left:16%;top:-90%}.cloud::after{width:34%;height:150%;left:48%;top:-60%}
+@keyframes drift{from{transform:translateX(-20vw)}to{transform:translateX(110vw)}}
+.hills{position:absolute;left:-10%;right:-10%;bottom:46%;height:16%;background:radial-gradient(ellipse at 25% 100%,#a8dd88 60%,transparent 61%),radial-gradient(ellipse at 75% 100%,#8ccf6f 58%,transparent 59%)}
+.bg-fest .hills{filter:brightness(.85) saturate(.9)}
+.lawn{position:absolute;left:0;right:0;bottom:0;height:52%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 9%,rgba(0,0,0,.035) 9% 18%),linear-gradient(#93d86c,#5aa845)}
+.shaggy .lawn{background:linear-gradient(#9fbf62,#6e8f3a)}
+.bg-fest .lawn{filter:saturate(.9) brightness(.95)}
+.hedge{position:absolute;bottom:49%;height:9%;background:radial-gradient(circle at 10px 10px,#4f9a3f 9px,transparent 10px) 0 0/20px 16px,linear-gradient(#5aa845,#3f8530);border-radius:12px 12px 0 0}
+/* Vorgarten */
+.house{position:absolute;left:0;bottom:50%;width:34%;height:44%}
+.house .roof{position:absolute;left:-6%;right:-4%;top:0;height:38%;background:repeating-linear-gradient(0deg,#b04a37 0 9px,#963b2b 9px 11px);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.house .wall{position:absolute;left:0;right:0;bottom:0;height:64%;background:#f3e3cf;box-shadow:inset -10px 0 0 rgba(0,0,0,.05)}
+.house .win{position:absolute;top:16%;width:26%;height:34%;background:linear-gradient(135deg,#d6efff,#a5d4f5);border:4px solid #fff;border-radius:4px}
+.house .box{position:absolute;top:50%;width:30%;font-size:min(2.2vw,15px);text-align:center;background:#8a5a35;border-radius:3px;line-height:1.1}
+.house .door{position:absolute;left:44%;bottom:0;width:16%;height:56%;background:linear-gradient(#5f8f6a,#3f6f4a);border-radius:40% 40% 0 0;box-shadow:inset 0 0 0 3px rgba(255,255,255,.2)}
+.walk{position:absolute;left:0;right:0;bottom:0;height:5%;background:#cfc8bd;border-top:3px solid #b9b1a5}
+.pfence{position:absolute;bottom:4%;height:8%;background:linear-gradient(90deg,#fffaf0 0 55%,transparent 55%) 0 0/14px 100%;border-top:0}
+.pfence::after{content:"";position:absolute;left:0;right:0;top:35%;height:14%;background:#efe5d2}
+.pfence.l{left:0;width:42%}.pfence.r{right:0;width:42%}
+/* Terrasse */
+.backwall{position:absolute;left:0;bottom:50%;width:58%;height:40%;background:#efe1cc;box-shadow:inset 0 -6px 0 rgba(0,0,0,.06)}
+.backwall .glass{position:absolute;left:12%;bottom:0;width:34%;height:76%;background:linear-gradient(135deg,#dff3ff,#a8d6f2);border:5px solid #fff;box-shadow:inset 0 0 0 2px #cfe6f2}
+.backwall .eave{position:absolute;left:-2%;right:-2%;top:-6%;height:12%;background:#8a4a35;border-radius:4px}
+.bgtree{position:absolute;bottom:46%;z-index:0}
+.bgtree > div{transform-origin:bottom}
+.reeds{position:absolute;bottom:40%;font-size:min(5vw,34px);z-index:30}
+/* Objekte */
+.item{position:absolute;transform-origin:bottom center;filter:drop-shadow(0 6px 4px rgba(30,40,10,.25))}
+.item.tap,.freewrap.tap{cursor:pointer}
+.item.new{animation:popin .7s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes popin{0%{opacity:0;transform:translateX(-50%) scale(.2)}100%{opacity:1}}
+.freewrap{position:absolute;inset:0;pointer-events:none}
+.freewrap.tap{pointer-events:none}
+.freewrap.new{animation:fadein 1s both}
+@keyframes fadein{from{opacity:0}}
+.fr{position:absolute}
+.marker{position:absolute;transform:translateX(-50%);font-size:min(6vw,34px);z-index:120;animation:mark 1.2s ease-in-out infinite;pointer-events:none;filter:drop-shadow(0 0 6px #fff)}
+@keyframes mark{50%{transform:translateX(-50%) translateY(-8px) scale(1.15)}}
+.sparkles i{position:absolute;font-style:normal;font-size:24px;z-index:150;animation:spark .9s ease-out both;pointer-events:none}
+@keyframes spark{0%{transform:scale(0);opacity:1}70%{opacity:1}100%{transform:scale(1.8) translateY(-30px);opacity:0}}
+.puff{position:absolute;left:40%;top:0;width:18%;height:12%;border-radius:50%;background:rgba(240,240,240,.85);animation:puff 2.4s ease-out infinite;opacity:0}
+@keyframes puff{0%{opacity:.9;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(30%,-160%) scale(2)}}
+.swinggrp{transform-origin:top center;animation:swing 2.6s ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+.ripple{position:absolute;left:30%;top:30%;width:20%;height:30%;border:2px solid rgba(255,255,255,.7);border-radius:50%;animation:rip 3s ease-out infinite;opacity:0}
+@keyframes rip{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+.bulb{position:absolute;width:calc(var(--u)*1.4);height:calc(var(--u)*1.9);border-radius:50% 50% 45% 45%;transform:translate(-50%,0);animation:twinkle 2s ease-in-out infinite alternate;z-index:96}
+@keyframes twinkle{to{filter:brightness(1.5)}}
+.pennant{position:absolute;width:calc(var(--u)*3);height:calc(var(--u)*4);transform:translateX(-50%);clip-path:polygon(0 0,100% 0,50% 100%);z-index:95;box-shadow:inset 0 0 0 1px #0001}
+.fw{position:absolute;font-size:calc(var(--u)*7);z-index:97;animation:fw 2.5s ease-out infinite}
+@keyframes fw{0%{transform:scale(.2);opacity:0}20%{opacity:1}100%{transform:scale(1.4);opacity:0}}
+/* Figuren */
+.person{position:absolute;transform:translateX(-50%);transition:left 2s ease-in-out,bottom 2s ease-in-out;cursor:pointer}
+.doll{display:flex;flex-direction:column;align-items:center}
+.doll .bd{width:calc(var(--h)*.78);height:calc(var(--h)*.62);background:var(--c);border-radius:45% 45% 22% 22%;margin-top:-4px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+.doll .lg{display:flex;gap:4px;margin-top:-1px}
+.doll .lg i{width:calc(var(--h)*.17);height:calc(var(--h)*.3);background:#3b3f55;border-radius:0 0 4px 4px}
+.person.walk .doll,.person.walk .dog{animation:bob .35s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-3px) rotate(2deg)}}
+.dog{display:flex;flex-direction:column;align-items:center}
+.dog .bd{width:calc(var(--h)*1.15);height:calc(var(--h)*.5);background:linear-gradient(#c8874a,#a96a33);border-radius:40%;margin-top:-6px;position:relative}
+.dog .bd::before{content:"";position:absolute;left:30%;top:20%;width:40%;height:60%;background:#fff;border-radius:50%;opacity:.85}
+.dog .bd::after{content:"";position:absolute;right:-8px;top:-2px;width:12px;height:5px;background:#a96a33;border-radius:4px;transform-origin:left;animation:wag .3s ease-in-out infinite alternate}
+@keyframes wag{from{transform:rotate(-25deg)}to{transform:rotate(-65deg)}}
+.gbubble{position:absolute;transform:translateX(-50%);background:#fff;border-radius:14px;padding:6px 10px;font-size:13px;font-weight:bold;box-shadow:0 3px 10px rgba(0,0,0,.2);white-space:nowrap;z-index:200;animation:bpop .25s}
+@keyframes bpop{from{transform:translateX(-50%) scale(.6);opacity:0}}
+/* ---------- Spielbrett ---------- */
+#game{padding:8px 6px;background:linear-gradient(#bfe8ff,#e9f9df 55%,#b9e39a)}
+#game::before{content:"🌷 🌼 🌸 🌻 🌷 🌼 🌸";position:fixed;left:0;right:0;bottom:4px;text-align:center;font-size:26px;letter-spacing:10px;opacity:.6;pointer-events:none}
+.ghead{width:min(96vw,520px);display:flex;align-items:center;justify-content:space-between;color:var(--grun2);font-weight:bold;font-size:14px;margin-bottom:4px}
+.hud{width:min(96vw,520px);display:flex;gap:8px}
+.hudbox{background:rgba(255,255,255,.92);border-radius:18px;padding:6px 10px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.hudbox b.big{display:block;font-size:26px;line-height:1.1}
+.hudbox span{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#7a8a7d}
+#hudGoals{flex:1;display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+.goal{display:flex;align-items:center;gap:3px;font-size:18px}
+.goal .ico{font-size:26px}
+.goal.ok{color:var(--grun)}
+.goal.big{font-size:22px}.goal.big .ico{font-size:34px}
+.goals{display:flex;gap:16px;justify-content:center;margin:10px 0}
+#boardwrap{position:relative;margin:8px 0;padding:6px;border-radius:22px;background:linear-gradient(#8a5d3b,#6a4429);box-shadow:inset 0 0 0 4px #a87a50,0 10px 24px rgba(40,25,10,.35);touch-action:none}
+#board{position:relative}
+.cellbg{position:absolute;border-radius:10px;background:rgba(255,240,200,.16)}
+.cellbg.g1,.cellbg.g2{z-index:3;pointer-events:none;background:linear-gradient(transparent 45%,rgba(90,170,60,.55));box-shadow:inset 0 -6px 0 rgba(70,140,40,.6)}
+.cellbg.g1::after,.cellbg.g2::after{content:"🌱";position:absolute;left:-2px;bottom:-4px;font-size:14px}
+.cellbg.g2{background:linear-gradient(rgba(60,140,40,.25),rgba(50,120,30,.8));box-shadow:inset 0 0 0 3px rgba(60,130,40,.8)}
+.cellbg.g2::after{content:"🌿";font-size:16px}
+.tile{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;transition:transform .2s ease-in;will-change:transform;z-index:2}
+.tile .in{width:88%;height:88%;border-radius:30%;display:flex;align-items:center;justify-content:center;position:relative;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12),inset 0 3px 0 rgba(255,255,255,.6),0 3px 5px rgba(0,0,0,.2)}
+.tile .em{line-height:1;filter:drop-shadow(0 2px 1px rgba(0,0,0,.2))}
+.t0 .in{background:linear-gradient(#ffe0ee,#ff9fc6)}
+.t1 .in{background:linear-gradient(#ffd9d6,#ff8b84)}
+.t2 .in{background:linear-gradient(#ffe8c8,#ffb45e)}
+.t3 .in{background:linear-gradient(#dbf5c8,#86cf5c)}
+.t4 .in{background:linear-gradient(#d6efff,#6db8f0)}
+.t5 .in{background:linear-gradient(#fff5c2,#ffd84a)}
+.t8 .in{background:linear-gradient(#d9b98f,#a87a50);box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+.t10 .in{background:linear-gradient(#b7a8d6,#7d6aa8)}
+.t11 .in{background:linear-gradient(#fff,#e8e1d6);box-shadow:0 0 0 3px #ffcf4d,0 3px 6px rgba(0,0,0,.2)}
+.t9 .in{background:conic-gradient(#ff5e8a,#ffc83d,#7ee081,#5ec8ff,#b78af0,#ff5e8a)}
+.tile.sel .in{outline:4px solid #fff;animation:pulse .6s infinite alternate}
+@keyframes pulse{to{transform:scale(1.1)}}
+.tile.hint .in{animation:wig .5s infinite alternate}
+@keyframes wig{from{transform:rotate(-10deg) scale(1.05)}to{transform:rotate(10deg) scale(1.05)}}
+.tile.pop .in{animation:tpop .25s forwards}
+@keyframes tpop{50%{transform:scale(1.3)}to{transform:scale(0);opacity:0}}
+.tile.hit .in{animation:hit .3s}
+@keyframes hit{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.sp-row .in::after,.sp-col .in::after{content:"";position:absolute;inset:8%;border-radius:30%;background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,255,255,.75) 5px 9px)}
+.sp-col .in::after{background:repeating-linear-gradient(90deg,transparent 0 5px,rgba(255,255,255,.75) 5px 9px)}
+.sp-bomb .in{box-shadow:0 0 0 3px #fff,0 0 12px 4px #ffd34d,inset 0 -4px 0 rgba(0,0,0,.12)}
+.sp-bomb .in::before{content:"✨";position:absolute;top:-6px;right:-4px;font-size:15px}
+.sp-dog .in{box-shadow:0 0 0 3px #fff,0 0 10px 3px #c8874a}
+.dogb{position:absolute;right:-8%;bottom:-8%;line-height:0}
+.flydog{position:absolute;z-index:20;transition:left .5s ease-in-out,top .5s ease-in-out;animation:spin .5s linear}
+@keyframes spin{to{transform:rotate(360deg)}}
+.beam{position:absolute;z-index:5;background:linear-gradient(90deg,transparent,#e8fff0,transparent);border-radius:10px;animation:beam .35s forwards;pointer-events:none}
+@keyframes beam{from{opacity:1}to{opacity:0;transform:scale(1.2)}}
+.floattext{position:absolute;z-index:30;font-weight:bold;color:#fff;text-shadow:0 2px 0 var(--grun2),0 0 6px rgba(0,0,0,.4);pointer-events:none;animation:ft 1s forwards;font-size:21px;white-space:nowrap}
+@keyframes ft{to{transform:translateY(-50px);opacity:0}}
+#boardHint{background:#fff;border-radius:14px;padding:6px 12px;font-size:14px;font-weight:bold;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+.gbar{display:flex;gap:8px;align-items:center}
+.boost{position:relative;border:0;width:54px;height:54px;border-radius:18px;background:#fff;font-size:28px;box-shadow:0 4px 0 #cfd8cf}
+.boost.on{background:#fff3c4;box-shadow:0 0 0 3px #f3a712}
+.boost i{position:absolute;right:-6px;top:-6px;background:var(--pink);color:#fff;font-style:normal;font-size:12px;font-weight:bold;border-radius:10px;padding:2px 6px}
+/* ---------- Dialog & Modal ---------- */
+#talk{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:rgba(20,40,20,.35);padding:12px}
+#talk.on{display:flex}
+#bubbleBox{background:#fff;border-radius:24px;padding:14px 16px 10px;max-width:560px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.35);display:flex;gap:14px;align-items:flex-start;animation:in .2s;margin-bottom:10px;border:4px solid #e8f5e3}
+#bubbleBox .nm{font-weight:bold;color:var(--grun2);margin-bottom:4px}
+#bubbleBox .nm small{font-weight:normal;color:#8a9a8d}
+#bubbleBox .tx{font-size:17px;line-height:1.4}
+#bubbleBox .weiter{font-size:12px;color:#aaa;text-align:right;margin-top:6px}
+#ov{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(20,40,20,.5);padding:12px}
+#ov.on{display:flex}
+#mbox{background:var(--cream);border-radius:28px;padding:20px;max-width:460px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:in .25s;max-height:92vh;overflow:auto}
+@keyframes in{from{transform:scale(.85);opacity:0}}
+#mbox h2{margin:4px 0 6px;color:var(--grun2)}
+#mbox .big{font-size:54px}
+.mbtns{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.mbtn{border:0;border-radius:16px;padding:13px;font-size:16px;font-weight:bold;color:#fff;background:linear-gradient(#64cc7f,var(--grun));box-shadow:0 4px 0 var(--grun2)}
+.mbtn.grey{background:#e8ece8;color:#4b5a4e;box-shadow:0 4px 0 #c9d1c9}
+.mbtn:disabled{opacity:.45}
+.variants{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.vopt{border:3px solid #e2ebe2;background:#fff;border-radius:18px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:bold;font-size:13px}
+.vopt.on{border-color:var(--grun);box-shadow:0 0 0 3px #c9efc9}
+.vprev{height:76px;display:flex;align-items:flex-end;justify-content:center;font-size:44px}
+.faces{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:6px 0}
+.pola{background:#fff;padding:6px 6px 22px;border-radius:4px;box-shadow:0 6px 16px rgba(0,0,0,.25);position:relative;display:inline-block}
+.pola img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.pola span{position:absolute;left:0;right:0;bottom:3px;font-size:12px;font-weight:bold;color:#555;text-align:center}
+.pola.big{width:88%;margin:8px auto}
+.pola.big img{aspect-ratio:auto;max-height:52vh;object-fit:contain}
+.polarow{display:flex;justify-content:center;gap:4px}
+.polarow .pola{width:24%}
+.album{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.album .ph{aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:#eef3ec;display:flex;align-items:center;justify-content:center;font-size:28px}
+.album img{width:100%;height:100%;object-fit:cover}
+.conf{position:fixed;top:-40px;z-index:90;pointer-events:none;font-size:26px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#2d3b2f;color:#fff;padding:10px 16px;border-radius:14px;font-weight:bold;z-index:95;animation:in .2s}
+@media (max-width:520px){.pill{font-size:14px;padding:6px 10px}.areabar h2{font-size:15px}.task .tt b{font-size:14px}}
+</style>
+</head>
+<body>
+
+<section class="screen on" id="title">
+  <div class="flowers">🌷🌼🌸🌻🌷🌼🌸🌻🌷🌼🌸🌻🌷🌼🌸🌻<br>🌿🌷🌿🌼🌿🌸🌿🌻🌿🌷🌿🌼🌿🌸🌿🌻</div>
+  <div class="tcard">
+    <div style="font-size:44px">🌷🏡🌳</div>
+    <h1>Olivia's <span>Garden</span></h1>
+    <div class="muted">Ein Garten-Abenteuer mit der ganzen Familie</div>
+    <div class="tpolas" id="tPolas"></div>
+    <div class="tfaces" id="tFaces"></div>
+    <p style="margin:4px 0 10px">Aus einem verwilderten Garten wird ein Paradies: Löse Level, sammle Sterne ⭐ und gestalte Vorgarten, Terrasse, Avas Spielplatz, Teich und das große Gartenfest – mit Nachbarn, Freunden und einem gar nicht so wütenden Wolf.</p>
+    <button class="btn" id="tStart">▶ Los geht's!</button>
+    <div class="lock" id="tLock" style="display:none">🔐 Mit dem <b>Familien-Passwort</b> bekommen Olivia, Martin, Ava und Elmo ihre echten Gesichter.<br><button class="btn pink small" id="tUnlock" style="margin-top:8px">📷 Fotos freischalten</button></div>
+  </div>
+</section>
+
+<section class="screen" id="hub">
+  <div class="topbar">
+    <span class="pill">⭐ <span id="hStars">0</span></span>
+    <span class="pill">🪙 <span id="hCoins">0</span></span>
+    <span style="flex:1"></span>
+    <button class="ibtn" id="camBtn" style="display:none" title="Fotos freischalten">📷</button>
+    <button class="ibtn" id="designBtn" title="Umgestalten">🎨</button>
+    <button class="ibtn" id="albumBtn" title="Fotoalbum">📸</button>
+    <button class="ibtn" id="soundBtn" title="Ton">🔊</button>
+  </div>
+  <div class="areabar">
+    <button class="arrow" id="prevArea">◀</button>
+    <h2><span id="areaName"></span><small>Aufgaben: <span id="areaProg"></span></small></h2>
+    <button class="arrow" id="nextArea">▶</button>
+  </div>
+  <div class="garden" id="garden"></div>
+  <div class="sheet">
+    <div id="tasks"></div>
+    <button id="playBtn">▶ Level 1</button>
+  </div>
+  <div class="foot">Tippe auf Figuren, um mit ihnen zu reden · fertige Designs lassen sich antippen und ändern · <a href="#" id="resetLink">Neu anfangen</a></div>
+</section>
+
+<section class="screen" id="game">
+  <div class="ghead"><span id="gameTitle"></span><span id="hudLevel"></span></div>
+  <div class="hud">
+    <div class="hudbox"><b class="big" id="hudMoves">20</b><span>Züge</span></div>
+    <div class="hudbox" id="hudGoals"></div>
+  </div>
+  <div id="boardwrap"><div id="board"></div></div>
+  <div id="boardHint" style="display:none"></div>
+  <div class="gbar">
+    <button class="btn small" id="quitBtn" style="background:linear-gradient(#9aa79c,#7a887d);box-shadow:0 4px 0 #59655b">🌷 Garten</button>
+    <div id="boosters" class="gbar"></div>
+  </div>
+</section>
+
+<div id="talk"><div id="bubbleBox"></div></div>
+<div id="ov"><div id="mbox"></div></div>
+
+<script src="familie.js"></script>
+<script src="fotos.js" onerror="void 0"></script>
+<script src="fotos.enc.js" onerror="void 0"></script>
+<script src="garden-match.js"></script>
+<script src="garden-world.js"></script>
+</body>
+</html>

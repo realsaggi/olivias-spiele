@@ -5,16 +5,25 @@ window.FAM = (() => {
   const CH = {
     olivia:   { n: 'Olivia',               t: 'Panda-Prinzessin',      e: '👸🏼', bg: '#ffd1e6', b: '🐼' },
     martin:   { n: 'Ritter Martin',         t: 'der Edle',              e: '🧔🏻', bg: '#d6e4ff', b: '🛡️' },
-    stefania: { n: 'Königsmutter Stefania', t: 'die Weise',             e: '👵🏼', bg: '#fff1c2', b: '👑' },
+    stefania: { n: 'Königsmutter Stefania', t: 'Olivias Mama',          e: '👵🏼', bg: '#fff1c2', b: '👑' },
     ava:      { n: 'Königskind Ava',        t: 'die Mutige',            e: '👧🏼', bg: '#e3ffd9', b: '🥋' },
     wolfgang: { n: 'Der Wütende Wolfgang',  t: 'Zauberwolf',            e: '🐺', bg: '#d9d0f0', b: '⚡' },
     bambus:   { n: 'Meister Bambus',        t: 'Panda-Weiser',          e: '🐼', bg: '#e8f7e1', b: '🎋' },
     elmo:     { n: 'Elmo',                  t: 'bester Hund der Welt',  e: '🐶', bg: '#ffe6cc', b: '🦴' },
-    jan:      { n: 'Jan',                   t: 'Besuch',                e: '🧑🏻', bg: '#e0f4ff', b: '🧰' },
+    jan:      { n: 'Opa Jan',               t: 'Olivias Papa',          e: '👨🏼‍🦳', bg: '#e0f4ff', b: '🧰' },
     klee:     { n: 'Herr Klee',             t: 'Nachbar von nebenan',   e: '👴🏻', bg: '#eeeeee', b: '📏' },
     mieze:    { n: 'Mieze',                 t: 'Besuchskatze',          e: '🐱', bg: '#fff0e0', b: '🧶' },
+    manfred:  { n: 'Manfred',               t: 'Nachbar',               e: '👴🏼', bg: '#e6f3e0', b: '🌭' },
+    uschi:    { n: 'Uschi',                 t: 'Nachbarin',             e: '👵🏻', bg: '#fde7f0', b: '🍰' },
+    steffen:  { n: 'Steffen',               t: 'Nachbar von gegenüber', e: '👨🏻', bg: '#e3ecff', b: '🚜' },
+    katharina:{ n: 'Katharina',             t: 'Freundin',              e: '👩🏼', bg: '#fff0d9', b: '☕' },
+    markus:   { n: 'Markus',                t: 'Katharinas Mann',       e: '👨🏽', bg: '#e8e3ff', b: '🔨' },
+    elisabeth:{ n: 'Elisabeth',             t: 'große Freundin von Ava', e: '👧🏻', bg: '#ffe3f3', b: '🦄' },
+    anna:     { n: 'Anna',                  t: 'kleine Freundin von Ava', e: '👧🏼', bg: '#e3fff0', b: '🐞' },
+    maike:    { n: 'Maike',                 t: 'Olivias beste Freundin', e: '👩🏻‍🦰', bg: '#ffe6dc', b: '💃' },
+    larissa:  { n: 'Larissa',               t: 'Freundin',              e: '👱🏻‍♀️', bg: '#f0e6ff', b: '🎀' },
   };
-  CH.oma = { ...CH.stefania, n: 'Oma Stefania', t: 'Königsmutter' };
+  CH.oma = { ...CH.stefania, n: 'Oma Stefania', t: 'Olivias Mama' };
   CH.ritter = CH.martin;
 
   let fotos = {};
