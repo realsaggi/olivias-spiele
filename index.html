@@ -45,7 +45,7 @@ function draw() {
   document.getElementById('btnFotos').style.display = FAM.hasEnc() && !FAM.has() ? '' : 'none';
 }
 document.getElementById('btnFotos').onclick = () => FAM.askPassword((ok) => ok && draw());
-FAM.init().then(draw); draw();
+FAM.init().then(() => { draw(); FAM.autoAsk((ok) => ok && draw()); }); draw();
 </script>
 </body>
 </html>

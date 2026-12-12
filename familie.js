@@ -26,7 +26,9 @@ window.FAM = (() => {
     const inner = f
       ? `<img src="${f}" alt="${c.n}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`
       : `<span style="font-size:${Math.round(size * 0.62)}px;line-height:1">${c.e}</span>`;
-    return `<div class="fam-face ${cls}" title="${c.n}" style="position:relative;width:${size}px;height:${size}px;border-radius:50%;background:${c.bg};display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.25);border:3px solid #fff;flex:none">${inner}${c.b ? `<i style="position:absolute;right:-6px;bottom:-4px;font-style:normal;font-size:${Math.round(size * 0.34)}px">${c.b}</i>` : ''}</div>`;
+    const bw = size < 34 ? 2 : 3;
+    const badge = c.b && !/nobadge/.test(cls) ? `<i style="position:absolute;right:-6px;bottom:-4px;font-style:normal;font-size:${Math.round(size * 0.34)}px">${c.b}</i>` : '';
+    return `<div class="fam-face ${cls}" title="${c.n}" style="position:relative;width:${size}px;height:${size}px;border-radius:50%;background:${c.bg};display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.25);border:${bw}px solid #fff;flex:none">${inner}${badge}</div>`;
   }
 
   const b64 = (s) => Uint8Array.from(atob(s), (ch) => ch.charCodeAt(0));
@@ -78,8 +80,15 @@ window.FAM = (() => {
     d.querySelector('.fam-x').onclick = () => { d.remove(); onDone && onDone(false); };
   }
 
+  // Beim ersten Öffnen einmal pro Sitzung nach dem Passwort fragen
+  function autoAsk(onDone) {
+    if (!window.FOTOS_ENC || window.FOTOS || Object.keys(fotos).length) return;
+    try { if (sessionStorage.getItem('fam_asked')) return; sessionStorage.setItem('fam_asked', '1'); } catch (e) {}
+    askPassword(onDone);
+  }
+
   return {
-    CH, face, init, decrypt, askPassword,
+    CH, face, init, decrypt, askPassword, autoAsk,
     hasEnc: () => !!window.FOTOS_ENC && !window.FOTOS,
     has: () => Object.keys(fotos).length > 0,
     album: () => fotos.album || [],

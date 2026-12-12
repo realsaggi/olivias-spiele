@@ -10,8 +10,7 @@
 :root{--pink:#e0457b;--pink2:#ff8fb8;--lila:#6b3fa0;--gold:#ffc83d;--ink:#3a1f4a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden}
-body{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);
-  background:radial-gradient(circle at 20% 10%,#ffe3f1 0,#ffc6df 30%,#c9a7ff 70%,#8f6ad8 100%);user-select:none;-webkit-user-select:none}
+body{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);background:#ffd0e6;user-select:none;-webkit-user-select:none}
 button{font-family:inherit;cursor:pointer}
 .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;overflow-y:auto;padding:14px 10px 24px}
 .screen.on{display:flex}
@@ -22,7 +21,29 @@ h1{font-size:clamp(28px,8vw,46px);margin:8px 0 2px;color:#fff;text-shadow:0 3px 
 .btn.lila{background:linear-gradient(#9b6fe0,var(--lila));box-shadow:0 5px 0 #43226e}
 .btn.gold{background:linear-gradient(#ffe07a,#f3a712);color:#5a3200;box-shadow:0 5px 0 #b06c00}
 .btn.klein{padding:9px 16px;font-size:15px}
-.card{background:rgba(255,255,255,.88);border-radius:22px;padding:14px;box-shadow:0 8px 24px rgba(60,0,60,.18);width:min(96vw,520px);margin:8px 0}
+.card{background:rgba(255,255,255,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:22px;padding:14px;box-shadow:0 8px 24px rgba(60,0,60,.18);width:min(96vw,520px);margin:8px 0}
+
+/* Hintergrund */
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(180deg,#ffe9f4 0%,#ffd0e6 35%,#d9b8ff 75%,#a988e6 100%)}
+#bgphoto{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(16px) saturate(1.2);opacity:0;transition:opacity 1.2s,background-image .6s}
+#bgphoto.on{opacity:.42}
+#bg::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.35),transparent 60%)}
+.bamboo{position:absolute;bottom:0;height:92vh;width:auto;opacity:.85}
+.bamboo.l{left:-10px}.bamboo.r{right:-10px;transform:scaleX(-1)}
+.pagoda{position:absolute;left:50%;bottom:-6px;width:min(80vw,460px);transform:translateX(-50%);opacity:.22}
+.floaty{position:absolute;bottom:-40px;font-size:22px;opacity:.55;animation:up linear infinite}
+@keyframes up{to{transform:translateY(-110vh) rotate(200deg)}}
+.lantern{position:absolute;top:0;width:28px;animation:swing 4s ease-in-out infinite alternate;transform-origin:top center}
+.lantern i{display:block;width:2px;height:40px;background:#a33;margin:0 auto}
+.lantern b{display:block;width:28px;height:34px;border-radius:40%;background:radial-gradient(circle at 40% 35%,#ff8a8a,#d62f4b);box-shadow:0 0 16px rgba(255,90,90,.6)}
+@keyframes swing{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.polas{display:flex;justify-content:center;margin:6px 0 2px;height:150px;position:relative;width:min(96vw,440px)}
+.pola{position:absolute;top:0;background:#fff;padding:6px 6px 22px;border-radius:4px;box-shadow:0 8px 20px rgba(60,0,60,.3);width:118px;transition:transform .3s}
+.pola img{width:106px;height:110px;object-fit:cover;display:block}
+.pola span{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:11px;font-weight:bold;color:#7a4a6a}
+.chapimg{width:62px;height:62px;border-radius:14px;object-fit:cover;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.2);margin-left:auto;transform:rotate(3deg)}
+.lockchip{margin-left:auto;font-size:20px;opacity:.5;white-space:nowrap}
+body.ingame .lantern{display:none}
 /* Titel */
 .hero{display:flex;gap:10px;justify-content:center;margin:10px 0;flex-wrap:wrap}
 .float{animation:float 3s ease-in-out infinite}
@@ -56,11 +77,12 @@ h1{font-size:clamp(28px,8vw,46px);margin:8px 0 2px;color:#fff;text-shadow:0 3px 
 .hpbar i{display:block;height:100%;background:linear-gradient(90deg,#ff4d6d,#ffa94d);transition:width .4s}
 #bossface.hit{animation:hit .35s}
 @keyframes hit{25%{transform:translateX(-6px) rotate(-8deg)}75%{transform:translateX(6px) rotate(8deg)}}
-#boardwrap{position:relative;margin:6px 0;padding:6px;border-radius:20px;background:rgba(58,31,74,.35);box-shadow:inset 0 0 0 3px rgba(255,255,255,.5),0 10px 30px rgba(60,0,60,.3);touch-action:none}
+#boardwrap{position:relative;margin:6px 0;padding:6px;border-radius:22px;background:rgba(70,30,90,.32);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:inset 0 0 0 3px rgba(255,255,255,.5),0 10px 30px rgba(60,0,60,.3);touch-action:none}
 #board{position:relative}
 .cellbg{position:absolute;border-radius:12px;background:rgba(255,255,255,.22)}
-.cellbg.f1{background:linear-gradient(135deg,#c9f3ff,#8fd8f5);box-shadow:inset 0 0 0 2px #fff}
-.cellbg.f2{background:linear-gradient(135deg,#a3e4ff,#4fb3e0);box-shadow:inset 0 0 0 3px #fff,inset 0 0 10px #fff}
+.cellbg.f1,.cellbg.f2{z-index:3;pointer-events:none;background:linear-gradient(135deg,rgba(220,248,255,.55),rgba(120,200,240,.35));box-shadow:inset 0 0 0 3px rgba(255,255,255,.95),inset 0 0 12px rgba(255,255,255,.8)}
+.cellbg.f2{background:linear-gradient(135deg,rgba(200,240,255,.75),rgba(80,170,230,.55))}
+.cellbg.f2::after{content:'❄';position:absolute;right:2px;top:0;font-size:12px;color:#fff;text-shadow:0 0 3px #4fb3e0}
 .tile{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;transition:transform .2s ease-in;will-change:transform;z-index:2}
 .tile .in{width:88%;height:88%;border-radius:30%;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12),inset 0 3px 0 rgba(255,255,255,.6),0 3px 5px rgba(0,0,0,.18);position:relative}
 .tile .em{line-height:1;filter:drop-shadow(0 2px 1px rgba(0,0,0,.2))}
@@ -120,12 +142,14 @@ h1{font-size:clamp(28px,8vw,46px);margin:8px 0 2px;color:#fff;text-shadow:0 3px 
 </style>
 </head>
 <body>
+<div id="bg" aria-hidden="true"><div id="bgphoto"></div><div id="bgdeco"></div></div>
 
 <!-- TITEL -->
 <section class="screen on" id="title">
   <div style="height:3vh"></div>
   <h1>Olivias<br>Panda-Zauber</h1>
   <p class="sub">🍬 Ein süßes Abenteuer gegen den Wütenden Wolfgang 🐺</p>
+  <div class="polas" id="polas" style="display:none"></div>
   <div class="hero" id="heroFaces"></div>
   <div class="card" style="text-align:center">
     <p style="margin:4px 0 10px">Der <b>Wütende Wolfgang</b> hat Ritter Martin, Königsmutter Stefania und Königskind Ava verzaubert. Nur die <b>Panda-Prinzessin Olivia</b> kann sie mit süßer Bonbon-Magie befreien!</p>
@@ -238,14 +262,68 @@ function beep(freq = 520, dur = 0.08, type = 'sine', vol = 0.06) {
 }
 const chord = (base) => [0, 4, 7].forEach((s, i) => setTimeout(() => beep(base * Math.pow(2, s / 12), 0.12, 'triangle'), i * 60));
 
+
+/* ---------------- Hintergrund ---------------- */
+function bambooSVG() {
+  let g = '';
+  const stems = [[18, 10, '#5fae4a'], [46, 13, '#4c9a3a'], [74, 9, '#6cbf55']];
+  stems.forEach(([x, w, col], i) => {
+    const top = 40 + i * 70;
+    g += `<rect x="${x}" y="${top}" width="${w}" height="${600 - top}" rx="4" fill="${col}"/>`;
+    for (let y = top + 60; y < 600; y += 70) {
+      g += `<rect x="${x - 2}" y="${y}" width="${w + 4}" height="5" rx="2" fill="#3f7f30"/>`;
+      if ((y / 70 + i) % 2 < 1) g += `<path d="M${x + w} ${y} q 30 -6 46 -26 q -26 4 -46 22z" fill="#7cd060"/>`;
+      else g += `<path d="M${x} ${y} q -30 -4 -40 -24 q 22 2 40 20z" fill="#6fc456"/>`;
+    }
+  });
+  return `<svg viewBox="0 0 130 600" preserveAspectRatio="xMinYMax meet">${g}</svg>`;
+}
+function pagodaSVG() {
+  return `<svg viewBox="0 0 300 170"><g fill="#7a1f45">
+    <rect x="135" y="20" width="30" height="10"/><path d="M95 50 L150 26 L205 50 Q150 42 95 50z"/>
+    <rect x="115" y="50" width="70" height="28"/><path d="M75 88 L150 60 L225 88 Q150 78 75 88z"/>
+    <rect x="100" y="88" width="100" height="32"/><path d="M55 130 L150 98 L245 130 Q150 118 55 130z"/>
+    <rect x="80" y="130" width="140" height="40"/><rect x="140" y="140" width="20" height="30" fill="#ffd36b"/></g></svg>`;
+}
+function buildBg() {
+  let h = `<div class="bamboo l">${bambooSVG()}</div><div class="bamboo r">${bambooSVG()}</div><div class="pagoda">${pagodaSVG()}</div>`;
+  [14, 34, 66, 86].forEach((x, i) => h += `<div class="lantern" style="left:${x}%;animation-delay:-${i}s"><i style="height:${30 + (i % 2) * 24}px"></i><b></b></div>`);
+  const fl = ['🍬', '🍭', '🐼', '🧁', '💖', '🐱', '⭐'];
+  for (let i = 0; i < 12; i++) h += `<span class="floaty" style="left:${rnd(100)}%;animation-duration:${14 + rnd(14)}s;animation-delay:-${rnd(26)}s">${fl[i % fl.length]}</span>`;
+  $('#bgdeco').innerHTML = h;
+  document.querySelectorAll('.bamboo svg').forEach((v) => { v.style.height = '100%'; });
+}
+const CHAP_PHOTO = [0, 4, 2, 7];
+function setBgPhoto(i) {
+  const al = FAM.album(), el = $('#bgphoto');
+  if (!al.length || i == null || !al[i]) { el.classList.remove('on'); return; }
+  el.style.backgroundImage = `url(${al[i].src})`;
+  el.classList.add('on');
+}
+let titleRot = 0, titleT = null;
+function rotateTitleBg() {
+  clearInterval(titleT);
+  const al = FAM.album(); if (!al.length) return;
+  setBgPhoto(0);
+  titleT = setInterval(() => { if ($('#title').classList.contains('on')) setBgPhoto(++titleRot % al.length); }, 6000);
+}
+
 /* ---------------- Screens ---------------- */
-function show(id) { document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id)); }
+function show(id) { document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id)); document.body.classList.toggle('ingame', id === 'game'); }
 
 function renderTitle() {
   $('#heroFaces').innerHTML = ['martin', 'olivia', 'ava', 'stefania'].map((w, i) =>
     `<div class="float" style="animation-delay:${i * .4}s">${F(w, w === 'olivia' ? 96 : 70)}</div>`).join('') +
     `<div class="float" style="animation-delay:1.8s">${F('wolfgang', 70)}</div>`;
   $('#btnFotos').style.display = FAM.hasEnc() && !FAM.has() ? '' : 'none';
+  const al = FAM.album();
+  if (al.length) {
+    const pick = [[2, -9, '0%', 'Ava'], [0, 3, '50%', 'Wir zwei'], [6, 10, '100%', 'Elmo']];
+    $('#polas').innerHTML = pick.map(([i, r, x, t]) => al[i] ? `<div class="pola" style="left:calc(${x} - ${x === '0%' ? 0 : x === '50%' ? 59 : 118}px);transform:rotate(${r}deg)"><img src="${al[i].src}" alt=""><span>${t}</span></div>` : '').join('');
+    $('#polas').style.display = '';
+    $('#heroFaces').innerHTML = ['martin', 'olivia', 'ava', 'stefania', 'elmo', 'wolfgang'].map((w) => F(w, w === 'olivia' ? 62 : 46)).join('');
+    rotateTitleBg();
+  }
 }
 
 function freed(ch) { return save.unlocked > (ch + 1) * 3; }
@@ -260,7 +338,7 @@ function renderMap() {
       const i = ci * 3 + k, L = LEVELS[i], st = save.stars[i] || 0;
       return `<button class="lv ${L.boss ? 'boss' : ''}" data-lv="${i}" ${i + 1 > save.unlocked ? 'disabled' : ''}>${L.boss ? '🐺' : i + 1}<small>${'★'.repeat(st)}${'☆'.repeat(3 - st)}</small></button>`;
     }).join('');
-    return `<div class="card"><div class="chap">${F(ch.who, 56, ci < 3 && !freed(ci) ? 'cursed' : '')}<div><h3>${ch.icon} Kapitel ${ci + 1}: ${ch.name}</h3><p>${ci < 3 && freed(ci) ? '✅ Befreit!' : ch.desc}</p></div></div><div class="lvls">${btns}</div></div>`;
+    return `<div class="card"><div class="chap">${F(ch.who, 56, ci < 3 && !freed(ci) ? 'cursed' : '')}<div><h3>${ch.icon} Kapitel ${ci + 1}: ${ch.name}</h3><p>${ci < 3 && freed(ci) ? '✅ Befreit!' : ch.desc}</p></div>${FAM.album().length ? ((ci < 3 ? freed(ci) : save.done) ? `<img class="chapimg" src="${FAM.album()[CHAP_PHOTO[ci]].src}" alt="">` : '<span class="lockchip">🔒📸</span>') : ''}</div><div class="lvls">${btns}</div></div>`;
   }).join('');
   document.querySelectorAll('.lv').forEach((b) => b.onclick = () => startLevel(+b.dataset.lv));
   $('#endlessCard').style.display = save.done ? '' : 'none';
@@ -402,6 +480,7 @@ function startLevel(i, isEndless = false) {
     if (i === 11) intro.push(...STORY.boss);
   }
   setup();
+  setBgPhoto(isEndless ? 16 : CHAP_PHOTO[L.ch]);
   show('game');
   layout();
   if (intro.length && !(save.stars[i] > 0)) talk(intro, () => resetIdle());
@@ -796,7 +875,7 @@ async function win() {
   if (first) save.unlocked = LI + 2;
   // Fotoalbum
   const albumBefore = save.album;
-  save.album = Math.max(save.album, Math.min(15, LI + 1));
+  save.album = Math.max(save.album, Math.min(FAM.album().length || 15, LI + 1));
   store();
   chord(659); setTimeout(() => chord(784), 250);
   confetti(30);
@@ -846,7 +925,7 @@ function endEndless() {
 }
 
 function payout() {
-  save.done = true; save.album = 15; store();
+  save.done = true; save.album = Math.max(19, FAM.album().length); store();
   confetti(80, ['🍬', '💰', '🐼', '🍭', '💎', '🧁', '🐱', '💖']);
   $('#msgBox').innerHTML = `<div style="font-size:15px;color:#8a6a98;font-weight:bold">KÖNIGLICHE AUSZAHLUNG</div>
     <h2 style="font-size:26px">Olivia hat gewonnen! 👑</h2>
@@ -920,13 +999,15 @@ $('#btnAlbum').onclick = showAlbum;
 $('#btnAlbum2').onclick = showAlbum;
 $('#btnHow').onclick = showHow;
 $('#btnFotos').onclick = () => FAM.askPassword((ok) => ok && renderTitle());
-$('#btnBackTitle').onclick = () => { renderTitle(); show('title'); };
+$('#btnStart').addEventListener('click', () => setBgPhoto(null));
+$('#btnBackTitle').onclick = () => { renderTitle(); show('title'); rotateTitleBg(); };
 $('#btnQuit').onclick = () => { clearTimeout(idleT); renderMap(); show('map'); };
 $('#btnSound').onclick = () => { soundOn = !soundOn; $('#btnSound').textContent = soundOn ? '🔊' : '🔇'; };
 $('#btnHint').onclick = () => { clearTimeout(idleT); showHint(); };
 $('#btnEndless').onclick = () => startLevel(0, true);
 
-FAM.init().then(renderTitle);
+buildBg();
+FAM.init().then(() => { renderTitle(); FAM.autoAsk((ok) => ok && renderTitle()); });
 renderTitle();
 </script>
 </body>
