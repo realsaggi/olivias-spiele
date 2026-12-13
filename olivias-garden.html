@@ -182,17 +182,57 @@ button{font-family:inherit;cursor:pointer}
 .bg-winter .backwall .eave{box-shadow:0 calc(var(--u)*-1) 0 #fff}
 .bg-winter .fg{filter:grayscale(1) brightness(2.3)}
 .bg-winter .fg::after{content:"❄  ❄"}
-.bg-winter .person::after{background:radial-gradient(closest-side,rgba(60,80,120,.3),transparent)}
-/* Figuren: Schatten, Arme, Atmen */
-.person::after{content:"";position:absolute;left:10%;right:10%;bottom:-6%;height:12%;border-radius:50%;background:radial-gradient(closest-side,rgba(20,40,10,.38),transparent);z-index:-1}
-.doll,.dog{animation:breathe 2.6s ease-in-out infinite;animation-delay:var(--d,0s);transform-origin:bottom center}
-@keyframes breathe{50%{transform:scaleY(1.035) translateY(-1px)}}
-.doll .bd{position:relative}
-.doll .bd::before,.doll .bd::after{content:"";position:absolute;top:10%;width:24%;height:70%;border-radius:40%;background:var(--c);filter:brightness(.88);transform-origin:top center}
-.doll .bd::before{left:-14%;transform:rotate(16deg)}
-.doll .bd::after{right:-14%;transform:rotate(-16deg)}
-.person.talking .doll .bd::after{animation:wave .35s ease-in-out infinite alternate}
-@keyframes wave{from{transform:rotate(-150deg)}to{transform:rotate(-110deg)}}
+/* Figuren: plastisch, mit Laufbewegung */
+.fig{position:relative;width:calc(var(--h)*1.15);height:calc(var(--h)*1.98);animation:breathe 2.6s ease-in-out infinite;animation-delay:var(--d,0s);transform-origin:50% 92%}
+.fig.kid{height:calc(var(--h)*1.82)}
+@keyframes breathe{50%{transform:scaleY(1.03)}}
+.fig .head,.dfig .head{position:absolute;left:50%;top:0;width:var(--h);height:var(--h);transform:translateX(-50%);z-index:4;animation:nod 4.5s ease-in-out infinite;animation-delay:var(--d,0s)}
+.dfig .head{left:30%;top:0}
+@keyframes nod{0%,70%,100%{transform:translateX(-50%) rotate(0)}80%{transform:translateX(-50%) rotate(-7deg)}90%{transform:translateX(-50%) rotate(5deg)}}
+.fig .head::after,.dfig .head::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.5),rgba(255,255,255,0) 34%),radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 58%,rgba(0,0,0,.2) 100%)}
+.fig .torso{position:absolute;left:50%;top:calc(var(--h)*.84);width:calc(var(--h)*.82);height:calc(var(--h)*.68);transform:translateX(-50%);z-index:3;border-radius:46% 46% 30% 30%;
+  background:var(--c);background:radial-gradient(circle at 34% 22%,color-mix(in srgb,var(--c) 55%,#fff) 0,var(--c) 48%,color-mix(in srgb,var(--c) 72%,#000) 100%)}
+.fig.kid .torso{height:calc(var(--h)*.6)}
+.fig .arm{position:absolute;top:6%;width:27%;height:76%;border-radius:999px;transform-origin:50% 12%;background:var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 78%,#000),var(--c) 60%,color-mix(in srgb,var(--c) 85%,#fff))}
+.fig .arm::after{content:"";position:absolute;left:50%;bottom:-14%;width:92%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe2cc,#e8b48f)}
+.fig .arm.l{left:-15%;transform:rotate(14deg);z-index:-1}
+.fig .arm.r{right:-15%;transform:rotate(-14deg);z-index:-1}
+.fig .legs{position:absolute;left:50%;top:calc(var(--h)*1.42);width:calc(var(--h)*.58);height:calc(var(--h)*.46);transform:translateX(-50%);z-index:2}
+.fig.kid .legs{top:calc(var(--h)*1.34);height:calc(var(--h)*.4)}
+.fig .legs i{position:absolute;top:0;width:40%;height:100%;border-radius:45% 45% 30% 30%;transform-origin:50% 8%;background:var(--p);background:linear-gradient(90deg,color-mix(in srgb,var(--p) 75%,#000),var(--p) 55%,color-mix(in srgb,var(--p) 80%,#fff))}
+.fig .legs i::after{content:"";position:absolute;bottom:-14%;left:-22%;width:144%;height:34%;border-radius:55% 55% 35% 35%;background:radial-gradient(circle at 35% 30%,#7a5a48,#3f2a20)}
+.fig.kid .legs i::after{background:radial-gradient(circle at 35% 30%,#fff,#d9dde6)}
+.fig .legs i.l{left:4%}.fig .legs i.r{right:4%}
+.shd{position:absolute;left:50%;bottom:calc(var(--h)*-.1);width:calc(var(--h)*1.15);height:calc(var(--h)*.3);transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(25,45,15,.34),rgba(25,45,15,0));z-index:0;pointer-events:none}
+.bg-winter .shd{background:radial-gradient(closest-side,rgba(50,70,110,.3),rgba(50,70,110,0))}
+/* Laufen: Beine und Arme schwingen, Körper hüpft leicht und lehnt sich in Laufrichtung */
+.person.walk .fig,.person.walk .dfig{animation:hop .22s ease-in-out infinite alternate}
+@keyframes hop{from{transform:rotate(var(--lean,0deg))}to{transform:translateY(-5%) rotate(var(--lean,0deg))}}
+.person.walk .shd{animation:shd .22s ease-in-out infinite alternate}
+@keyframes shd{to{transform:translateX(-50%) scale(.82);opacity:.75}}
+.person.walk .legs i.l{animation:legA .44s ease-in-out infinite alternate}
+.person.walk .legs i.r{animation:legB .44s ease-in-out infinite alternate}
+@keyframes legA{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}
+@keyframes legB{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+.person.walk .arm.l{animation:armA .44s ease-in-out infinite alternate}
+.person.walk .arm.r{animation:armB .44s ease-in-out infinite alternate}
+@keyframes armA{from{transform:rotate(-20deg)}to{transform:rotate(34deg)}}
+@keyframes armB{from{transform:rotate(-34deg)}to{transform:rotate(20deg)}}
+.person.talking .arm.r{animation:wave .35s ease-in-out infinite alternate;z-index:5}
+@keyframes wave{from{transform:rotate(-160deg)}to{transform:rotate(-115deg)}}
+/* Elmo */
+.dfig{position:relative;width:calc(var(--h)*1.7);height:calc(var(--h)*1.45);animation:breathe 2.2s ease-in-out infinite;animation-delay:var(--d,0s);transform-origin:50% 92%}
+.dfig .shd{width:calc(var(--h)*1.7)}
+.dbody{position:absolute;left:18%;top:calc(var(--h)*.62);width:calc(var(--h)*1.25);height:calc(var(--h)*.56);border-radius:48% 52% 45% 45%;z-index:3;background:radial-gradient(circle at 35% 25%,#e3a766,#b8763c 55%,#8a5228)}
+.dbody::before{content:"";position:absolute;left:18%;bottom:6%;width:44%;height:52%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#efe6dc)}
+.dl{position:absolute;top:70%;width:14%;height:62%;border-radius:40% 40% 45% 45%;background:linear-gradient(90deg,#8a5228,#b8763c);transform-origin:50% 0;z-index:-1}
+.dl::after{content:"";position:absolute;bottom:-8%;left:-10%;width:120%;height:28%;border-radius:50%;background:#f4ece2}
+.dl.a{left:8%}.dl.b{left:26%}.dl.c{left:62%}.dl.e{left:78%}
+.tail{position:absolute;right:-10%;top:4%;width:22%;height:14%;border-radius:999px;background:#b8763c;transform-origin:0 50%;animation:tail .3s ease-in-out infinite alternate}
+@keyframes tail{from{transform:rotate(-30deg)}to{transform:rotate(-70deg)}}
+.person.walk .dl.a,.person.walk .dl.c{animation:legA .3s ease-in-out infinite alternate}
+.person.walk .dl.b,.person.walk .dl.e{animation:legB .3s ease-in-out infinite alternate}
+.bg .fig,.bg .dfig,.bg .head{animation-play-state:running}
 .bg .person{transition:none}
 /* Bau-Wolke */
 .build{position:absolute;z-index:190;transform:translateX(-50%);width:calc(var(--u)*22);height:calc(var(--u)*15);pointer-events:none}
@@ -226,7 +266,11 @@ button{font-family:inherit;cursor:pointer}
 #credits .credpics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:30px 0}
 #credits .credpics .pola{width:100%}
 #credX{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:3;padding:12px 22px}
-@media (prefers-reduced-motion:reduce){.bird,.bfly,.petal,.soap,.ffly,.flake,.sun::before,.doll,.dog{animation:none!important}}
+.sw{transform-origin:50% 100%;animation:sway 3.2s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.bgtree{transform-origin:50% 100%;animation:treesway 7s ease-in-out infinite alternate}
+@keyframes treesway{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+@media (prefers-reduced-motion:reduce){.bird,.bfly,.petal,.soap,.ffly,.flake,.sun::before,.fig,.dfig,.head,.sw,.bgtree,.tail{animation:none!important}}
 /* ---------- Spielbrett ---------- */
 #game{padding:8px 6px;background:linear-gradient(#9fd8ff,#e6f6ff 60%)}
 #game > *:not(#gameScene){position:relative;z-index:2}

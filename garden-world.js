@@ -6,7 +6,7 @@
   const rnd = (n) => Math.floor(Math.random() * n);
   const U = (n) => `calc(var(--u) * ${n})`;
   const P = (css, inner = '') => `<div style="position:absolute;${css}">${inner}</div>`;
-  const E = (e, size, css = '') => `<span style="position:absolute;font-size:${U(size)};line-height:1;${css}">${e}</span>`;
+  const E = (e, size, css = '', cls = '') => `<span ${cls ? `class="${cls}" ` : ''}style="position:absolute;font-size:${U(size)};line-height:1;${css}">${e}</span>`;
 
   /* ================= Spielstand ================= */
   const KEY = 'oliviasgarden_v1';
@@ -75,8 +75,8 @@
     gnome: () => ({ w: 5, h: 9, html: P('left:15%;top:0;width:70%;height:42%;background:#e0453b;clip-path:polygon(50% 0,100% 100%,0 100%)') + P('left:22%;top:36%;width:56%;height:22%;border-radius:50%;background:#f6c9a6') + P('left:16%;top:50%;width:68%;height:22%;border-radius:0 0 50% 50%;background:#fff') + P('left:12%;top:64%;width:76%;height:36%;border-radius:35% 35% 12% 12%;background:#3d6fb5') }),
     bench: (c) => ({ w: 17, h: 10, html: P(`left:6%;top:0;width:88%;height:34%;border-radius:${U(0.8)};background:repeating-linear-gradient(0deg,${c} 0 40%,${darker(c)} 40% 50%)`) + P(`left:1%;top:42%;width:98%;height:18%;border-radius:${U(0.6)};background:${c};box-shadow:0 ${U(0.6)} 0 ${darker(c, .6)}`) + P(`left:10%;top:60%;width:6%;height:40%;background:${darker(c, .5)}`) + P(`right:10%;top:60%;width:6%;height:40%;background:${darker(c, .5)}`) }),
     doghouse: (c) => ({ w: 14, h: 13, html: P(`left:-6%;top:0;width:112%;height:46%;background:${c};clip-path:polygon(50% 0,100% 100%,0 100%)`) + P('left:6%;bottom:0;width:88%;height:58%;background:#e8b96d;border-radius:2px') + P('left:34%;bottom:0;width:32%;height:40%;background:#5e3a22;border-radius:50% 50% 0 0') + P(`left:0;right:0;top:44%;text-align:center;font-weight:bold;color:#fff;font-size:${U(1.6)};text-shadow:0 1px 2px #0006`, 'ELMO') }),
-    flowerbed: (f) => ({ w: 26, h: 10, html: P('left:0;bottom:0;width:100%;height:46%;border-radius:50%/60%;background:linear-gradient(#8a5d3b,#6a4429);box-shadow:inset 0 3px 0 #a87a50') + [6, 22, 38, 54, 70, 84].map((x, i) => E(f, 5.5, `left:${x - 4}%;bottom:${28 + (i % 2) * 12}%`)).join('') }),
-    herbs: () => ({ w: 18, h: 9, html: P('left:0;bottom:0;width:100%;height:46%;border-radius:8px;background:#7a5136;border-top:4px solid #a8744c') + E('🌿', 5, 'left:4%;bottom:30%') + E('🌱', 5, 'left:30%;bottom:34%') + E('🪴', 5, 'left:55%;bottom:28%') + E('🌿', 5, 'left:76%;bottom:34%') }),
+    flowerbed: (f) => ({ w: 26, h: 10, html: P('left:0;bottom:0;width:100%;height:46%;border-radius:50%/60%;background:linear-gradient(#8a5d3b,#6a4429);box-shadow:inset 0 3px 0 #a87a50') + [6, 22, 38, 54, 70, 84].map((x, i) => E(f, 5.5, `left:${x - 4}%;bottom:${28 + (i % 2) * 12}%;animation-delay:-${i * 0.7}s`, 'sw')).join('') }),
+    herbs: () => ({ w: 18, h: 9, html: P('left:0;bottom:0;width:100%;height:46%;border-radius:8px;background:#7a5136;border-top:4px solid #a8744c') + E('🌿', 5, 'left:4%;bottom:30%', 'sw') + E('🌱', 5, 'left:30%;bottom:34%;animation-delay:-1s', 'sw') + E('🪴', 5, 'left:55%;bottom:28%') + E('🌿', 5, 'left:76%;bottom:34%;animation-delay:-2s', 'sw') }),
     tableset: (c) => ({ w: 32, h: 12, html: P(`left:24%;top:30%;width:52%;height:13%;border-radius:${U(0.6)};background:${c};box-shadow:0 ${U(0.5)} 0 ${darker(c, .6)}`) + P(`left:30%;top:43%;width:4%;height:57%;background:${darker(c, .55)}`) + P(`right:30%;top:43%;width:4%;height:57%;background:${darker(c, .55)}`) + E('☕', 3.2, 'left:34%;top:4%') + E('🍰', 3.6, 'left:52%;top:2%') + P(`left:0;top:20%;width:18%;height:34%;border-radius:${U(0.5)};background:${c}`) + P(`left:0;top:56%;width:18%;height:10%;background:${darker(c)}`) + P(`left:2%;top:64%;width:3%;height:36%;background:${darker(c, .5)}`) + P(`left:13%;top:64%;width:3%;height:36%;background:${darker(c, .5)}`) + P(`right:0;top:20%;width:18%;height:34%;border-radius:${U(0.5)};background:${c}`) + P(`right:0;top:56%;width:18%;height:10%;background:${darker(c)}`) + P(`right:2%;top:64%;width:3%;height:36%;background:${darker(c, .5)}`) + P(`right:13%;top:64%;width:3%;height:36%;background:${darker(c, .5)}`) }),
     parasol: (c) => ({ w: 22, h: 26, html: P('left:48%;top:18%;width:4%;height:82%;background:#8a8a8a') + P(`left:0;top:0;width:100%;height:36%;border-radius:100% 100% 8% 8%/100% 100% 8% 8%;background:repeating-linear-gradient(90deg,${c} 0 14%,#fff 14% 28%);box-shadow:0 ${U(0.6)} ${U(1)} #0003`) + P('left:47%;top:-4%;width:6%;height:6%;border-radius:50%;background:#ddd') }),
     grill: (c) => ({ w: 11, h: 16, html: P(`left:6%;top:34%;width:88%;height:30%;background:${c};border-radius:0 0 50% 50%/0 0 100% 100%`) + P(`left:2%;top:30%;width:96%;height:7%;background:${darker(c, 1.2)};border-radius:4px`) + P(`left:14%;top:62%;width:5%;height:38%;background:#444;transform:rotate(12deg)`) + P(`right:14%;top:62%;width:5%;height:38%;background:#444;transform:rotate(-12deg)`) + E('🔥', 3.5, 'left:22%;top:12%') + E('🌭', 3.5, 'left:52%;top:14%') + '<i class="puff"></i><i class="puff" style="animation-delay:1s"></i>' }),
@@ -323,6 +323,7 @@
 
   /* ================= Szene zeichnen ================= */
   const COLORS = { olivia: '#e0457b', martin: '#3d6fb5', ava: '#f2a33a', stefania: '#8e6bbf', jan: '#2f7f6f', klee: '#7d7d7d', manfred: '#6a8f3a', uschi: '#d96fa0', steffen: '#3a7bd5', katharina: '#e08a3c', markus: '#5a5fb0', elisabeth: '#ff7aa8', anna: '#6cc0a0', maike: '#c0392b', larissa: '#9b59b6', wolfgang: '#6e6a8a' };
+  const PANTS = { olivia: '#3d5a99', martin: '#33384d', ava: '#f07fae', stefania: '#6b5a8a', jan: '#4a4f5a', klee: '#5b5b5b', manfred: '#5a6b3a', uschi: '#7a4a6a', steffen: '#2f4f7f', katharina: '#4a5a8a', markus: '#3a3f5a', elisabeth: '#9b6fe0', anna: '#3fa58a', maike: '#2f2f3f', larissa: '#5a4a8a', wolfgang: '#4b4766' };
   const SPOTS = [[30, 6], [44, 22], [60, 10], [70, 26], [36, 36], [54, 40], [82, 20], [20, 20], [64, 44], [12, 8], [90, 32], [48, 4]];
   function cast(ai) {
     const c = ['olivia', 'martin', 'ava'];
@@ -427,8 +428,10 @@
     const d = document.createElement('div');
     d.className = 'person'; d.dataset.id = id;
     d.style.left = x + '%'; d.style.bottom = y + '%'; d.style.zIndex = 100 - y; d.style.setProperty('--d', (-Math.random() * 3).toFixed(2) + 's');
-    d.innerHTML = dog ? `<div class="dog" style="--h:${h}px">${F('elmo', h, 'nobadge')}<div class="bd"></div></div>`
-      : `<div class="doll" style="--h:${h}px;--c:${COLORS[id] || '#888'}">${F(id, h, id === 'wolfgang' || id === 'klee' ? '' : 'nobadge')}<div class="bd"></div><div class="lg"><i></i><i></i></div></div>`;
+    const kid = ['ava', 'anna', 'elisabeth'].includes(id);
+    d.innerHTML = dog
+      ? `<div class="dfig" style="--h:${h}px"><div class="shd"></div><div class="dbody"><i class="dl a"></i><i class="dl b"></i><i class="dl c"></i><i class="dl e"></i><i class="tail"></i></div><div class="head">${F('elmo', h, 'nobadge')}</div></div>`
+      : `<div class="fig${kid ? ' kid' : ''}" style="--h:${h}px;--c:${COLORS[id] || '#888'};--p:${PANTS[id] || '#46507a'}"><div class="shd"></div><div class="legs"><i class="l"></i><i class="r"></i></div><div class="torso"><i class="arm l"></i><i class="arm r"></i></div><div class="head">${F(id, h, id === 'wolfgang' || id === 'klee' ? '' : 'nobadge')}</div></div>`;
     d.onclick = (e) => { e.stopPropagation(); d.classList.add('talking'); setTimeout(() => d.classList.remove('talking'), 2400); bubble(d, LINES[id] ? LINES[id][rnd(LINES[id].length)] : 'Hallo!'); };
     sc.appendChild(d);
   }
@@ -443,6 +446,7 @@
     sc.querySelectorAll('.person').forEach((p) => {
       if (Math.random() < 0.4) {
         const [x, y] = p.dataset.id === 'elmo' ? [10 + rnd(80), 2 + rnd(30)] : SPOTS[rnd(SPOTS.length)];
+        p.style.setProperty('--lean', (x >= parseFloat(p.style.left) ? 5 : -5) + 'deg');
         p.classList.add('walk'); p.style.left = x + '%'; p.style.bottom = y + '%'; p.style.zIndex = 100 - y;
         setTimeout(() => p.classList.remove('walk'), 2000);
       }

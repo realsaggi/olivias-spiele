@@ -157,7 +157,6 @@ header h1{font-size:19px;margin:0 6px;letter-spacing:.3px}
 .bubbleS::after{content:"";position:absolute;left:50%;bottom:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0;transform:translateX(-50%)}
 @keyframes pop{from{transform:translate(-50%,-80%) scale(.6);opacity:0}}
 /* Leben im Haus */
-.person::after{content:"";position:absolute;left:12%;right:12%;bottom:-3px;height:7px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,20,10,.35),transparent);z-index:-1}
 .doll,.dog{animation:breathe 2.6s ease-in-out infinite;animation-delay:var(--d,0s);transform-origin:bottom center}
 @keyframes breathe{50%{transform:scaleY(1.045) translateY(-1px)}}
 .doll .bd::before,.doll .bd::after{content:"";position:absolute;top:10%;width:24%;height:70%;border-radius:40%;background:var(--c);filter:brightness(.86);transform-origin:top center}
@@ -202,7 +201,57 @@ header h1{font-size:19px;margin:0 6px;letter-spacing:.3px}
   box-shadow:0 -34px 0 1px var(--c),17px -29px 0 1px var(--c),29px -17px 0 1px var(--c),34px 0 0 1px var(--c),29px 17px 0 1px var(--c),17px 29px 0 1px var(--c),0 34px 0 1px var(--c),-17px 29px 0 1px var(--c),-29px 17px 0 1px var(--c),-34px 0 0 1px var(--c),-29px -17px 0 1px var(--c),-17px -29px 0 1px var(--c)}
 @keyframes fwh{0%{transform:scale(.05);opacity:0}12%{opacity:1}70%{opacity:.9}100%{transform:scale(1.25) translateY(8px);opacity:0}}
 .endbanner{position:absolute;left:50%;top:40%;transform:translateX(-50%);background:#fff;color:#c0245c;font-weight:bold;font-size:18px;padding:8px 18px;border-radius:20px;box-shadow:0 0 30px rgba(255,220,150,.9);white-space:nowrap;animation:pop .5s}
-@media (prefers-reduced-motion:reduce){.doll,.dog,.lamp,.tree .crown,.hbird,.hbfly,.sun::before{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.fig,.dfig,.head,.tail,.lamp,.tree .crown,.hbird,.hbfly,.sun::before{animation:none!important}}
+/* Figuren: plastisch, mit Laufbewegung */
+.fig{position:relative;width:calc(var(--h)*1.15);height:calc(var(--h)*1.98);animation:breathe 2.6s ease-in-out infinite;animation-delay:var(--d,0s);transform-origin:50% 92%}
+.fig.kid{height:calc(var(--h)*1.82)}
+@keyframes breathe{50%{transform:scaleY(1.03)}}
+.fig .head,.dfig .head{position:absolute;left:50%;top:0;width:var(--h);height:var(--h);transform:translateX(-50%);z-index:4;animation:nod 4.5s ease-in-out infinite;animation-delay:var(--d,0s)}
+.dfig .head{left:30%;top:0}
+@keyframes nod{0%,70%,100%{transform:translateX(-50%) rotate(0)}80%{transform:translateX(-50%) rotate(-7deg)}90%{transform:translateX(-50%) rotate(5deg)}}
+.fig .head::after,.dfig .head::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.5),rgba(255,255,255,0) 34%),radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 58%,rgba(0,0,0,.2) 100%)}
+.fig .torso{position:absolute;left:50%;top:calc(var(--h)*.84);width:calc(var(--h)*.82);height:calc(var(--h)*.68);transform:translateX(-50%);z-index:3;border-radius:46% 46% 30% 30%;
+  background:var(--c);background:radial-gradient(circle at 34% 22%,color-mix(in srgb,var(--c) 55%,#fff) 0,var(--c) 48%,color-mix(in srgb,var(--c) 72%,#000) 100%)}
+.fig.kid .torso{height:calc(var(--h)*.6)}
+.fig .arm{position:absolute;top:6%;width:27%;height:76%;border-radius:999px;transform-origin:50% 12%;background:var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 78%,#000),var(--c) 60%,color-mix(in srgb,var(--c) 85%,#fff))}
+.fig .arm::after{content:"";position:absolute;left:50%;bottom:-14%;width:92%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe2cc,#e8b48f)}
+.fig .arm.l{left:-15%;transform:rotate(14deg);z-index:-1}
+.fig .arm.r{right:-15%;transform:rotate(-14deg);z-index:-1}
+.fig .legs{position:absolute;left:50%;top:calc(var(--h)*1.42);width:calc(var(--h)*.58);height:calc(var(--h)*.46);transform:translateX(-50%);z-index:2}
+.fig.kid .legs{top:calc(var(--h)*1.34);height:calc(var(--h)*.4)}
+.fig .legs i{position:absolute;top:0;width:40%;height:100%;border-radius:45% 45% 30% 30%;transform-origin:50% 8%;background:var(--p);background:linear-gradient(90deg,color-mix(in srgb,var(--p) 75%,#000),var(--p) 55%,color-mix(in srgb,var(--p) 80%,#fff))}
+.fig .legs i::after{content:"";position:absolute;bottom:-14%;left:-22%;width:144%;height:34%;border-radius:55% 55% 35% 35%;background:radial-gradient(circle at 35% 30%,#7a5a48,#3f2a20)}
+.fig.kid .legs i::after{background:radial-gradient(circle at 35% 30%,#fff,#d9dde6)}
+.fig .legs i.l{left:4%}.fig .legs i.r{right:4%}
+.shd{position:absolute;left:50%;bottom:calc(var(--h)*-.1);width:calc(var(--h)*1.15);height:calc(var(--h)*.3);transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(25,45,15,.34),rgba(25,45,15,0));z-index:0;pointer-events:none}
+/* Laufen: Beine und Arme schwingen, Körper hüpft leicht und lehnt sich in Laufrichtung */
+.person.walk .fig,.person.walk .dfig{animation:hop .22s ease-in-out infinite alternate}
+@keyframes hop{from{transform:rotate(var(--lean,0deg))}to{transform:translateY(-5%) rotate(var(--lean,0deg))}}
+.person.walk .shd{animation:shd .22s ease-in-out infinite alternate}
+@keyframes shd{to{transform:translateX(-50%) scale(.82);opacity:.75}}
+.person.walk .legs i.l{animation:legA .44s ease-in-out infinite alternate}
+.person.walk .legs i.r{animation:legB .44s ease-in-out infinite alternate}
+@keyframes legA{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}
+@keyframes legB{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+.person.walk .arm.l{animation:armA .44s ease-in-out infinite alternate}
+.person.walk .arm.r{animation:armB .44s ease-in-out infinite alternate}
+@keyframes armA{from{transform:rotate(-20deg)}to{transform:rotate(34deg)}}
+@keyframes armB{from{transform:rotate(-34deg)}to{transform:rotate(20deg)}}
+.person.talking .arm.r{animation:wave .35s ease-in-out infinite alternate;z-index:5}
+@keyframes wave{from{transform:rotate(-160deg)}to{transform:rotate(-115deg)}}
+/* Elmo */
+.dfig{position:relative;width:calc(var(--h)*1.7);height:calc(var(--h)*1.45);animation:breathe 2.2s ease-in-out infinite;animation-delay:var(--d,0s);transform-origin:50% 92%}
+.dfig .shd{width:calc(var(--h)*1.7)}
+.dbody{position:absolute;left:18%;top:calc(var(--h)*.62);width:calc(var(--h)*1.25);height:calc(var(--h)*.56);border-radius:48% 52% 45% 45%;z-index:3;background:radial-gradient(circle at 35% 25%,#e3a766,#b8763c 55%,#8a5228)}
+.dbody::before{content:"";position:absolute;left:18%;bottom:6%;width:44%;height:52%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#efe6dc)}
+.dl{position:absolute;top:70%;width:14%;height:62%;border-radius:40% 40% 45% 45%;background:linear-gradient(90deg,#8a5228,#b8763c);transform-origin:50% 0;z-index:-1}
+.dl::after{content:"";position:absolute;bottom:-8%;left:-10%;width:120%;height:28%;border-radius:50%;background:#f4ece2}
+.dl.a{left:8%}.dl.b{left:26%}.dl.c{left:62%}.dl.e{left:78%}
+.tail{position:absolute;right:-10%;top:4%;width:22%;height:14%;border-radius:999px;background:#b8763c;transform-origin:0 50%;animation:tail .3s ease-in-out infinite alternate}
+@keyframes tail{from{transform:rotate(-30deg)}to{transform:rotate(-70deg)}}
+.person.walk .dl.a,.person.walk .dl.c{animation:legA .3s ease-in-out infinite alternate}
+.person.walk .dl.b,.person.walk .dl.e{animation:legB .3s ease-in-out infinite alternate}
+.person .zz{z-index:6}
 /* Planung */
 .panel{background:#fff;border-radius:24px;padding:12px;margin-top:10px;box-shadow:0 6px 20px rgba(60,40,20,.10)}
 .slots{display:flex;gap:8px;align-items:stretch}
@@ -464,8 +513,9 @@ function fitHouse() {
 const people = {};
 const COLORS = { olivia: '#e0457b', martin: '#3d6fb5', ava: '#f2a33a', oma: '#8e6bbf', jan: '#2f9e8f', klee: '#7d7d7d' };
 const dly = () => `--d:-${(Math.random() * 3).toFixed(2)}s`;
-const dollHtml = (id, h) => `<div class="doll" style="--h:${h}px;--c:${COLORS[id] || '#888'};${dly()}">${F(id, h, id === 'klee' ? '' : 'nobadge')}<div class="bd"></div><div class="lg"><i></i><i></i></div></div><span class="zz">💤</span>`;
-const dogHtml = (h) => `<div class="dog" style="--h:${h}px;${dly()}">${F('elmo', h, 'nobadge')}<div class="bd"></div></div><span class="zz">💤</span>`;
+const PANTS = { olivia: '#3d5a99', martin: '#33384d', ava: '#f07fae', oma: '#6b5a8a', jan: '#4a4f5a', klee: '#5b5b5b' };
+const dollHtml = (id, h) => `<div class="fig${id === 'ava' ? ' kid' : ''}" style="--h:${h}px;--c:${COLORS[id] || '#888'};--p:${PANTS[id] || '#46507a'};${dly()}"><div class="shd"></div><div class="legs"><i class="l"></i><i class="r"></i></div><div class="torso"><i class="arm l"></i><i class="arm r"></i></div><div class="head">${F(id, h, id === 'klee' ? '' : 'nobadge')}</div></div><span class="zz">💤</span>`;
+const dogHtml = (h) => `<div class="dfig" style="--h:${h}px;${dly()}"><div class="shd"></div><div class="dbody"><i class="dl a"></i><i class="dl b"></i><i class="dl c"></i><i class="dl e"></i><i class="tail"></i></div><div class="head">${F('elmo', h, 'nobadge')}</div></div><span class="zz">💤</span>`;
 function availRooms() {
   const r = ['wohn', 'kueche', 'schlaf', 'bad', 'garten', 'garten'];
   if (S.done.etage2) r.push('buero', 'gast');
@@ -524,6 +574,7 @@ function moveTo(el, p, speed = 7) {
     if (!q) { el.classList.remove('walk'); el.style.transition = ''; el._walkT = null; return; }
     const d = Math.max(250, Math.hypot(q.x - cx, q.y - cy) * speed);
     el.style.transition = `left ${d}ms linear, top ${d}ms linear`;
+    el.style.setProperty('--lean', Math.abs(q.x - cx) < 3 ? '0deg' : (q.x > cx ? '5deg' : '-5deg'));
     setPos(el, q); cx = q.x; cy = q.y;
     el._walkT = setTimeout(step, d);
   };
