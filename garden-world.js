@@ -36,28 +36,32 @@
         if (pat === 'checker') on = r >= 2 && (r + c) % 2 === 0;
         if (pat === 'ring') on = r >= 1 && r <= 6 && c >= 1 && c <= 6 && (r === 1 || r === 6 || c === 1 || c === 6);
         if (pat === 'herz') on = [[1, 1], [1, 2], [1, 5], [1, 6], [2, 0], [2, 3], [2, 4], [2, 7], [3, 0], [3, 7], [4, 1], [4, 6], [5, 2], [5, 5], [6, 3], [6, 4]].some(([y, x]) => y === r && x === c) || (r >= 2 && r <= 5 && c >= 1 && c <= 6 && Math.abs(c - 3.5) <= 5.5 - r);
-        if (on) g[r][c] = n > 11 && R() < 0.15 + tier * 0.75 ? 2 : 1;
+        if (on) g[r][c] = n > 6 && R() < 0.25 + tier * 0.6 ? 2 : 1;
       }
       return g;
     };
     const pats = ['bottom', 'center', 'diamond', 'herz', 'checker', 'ring', 'sides'];
-    const addCrates = (cnt, rmin = 3) => { const hp2 = n > 8 ? 0.3 + tier * 0.6 : 0; for (let i = 0; i < cnt; i++) { const p = free(rmin, 7); if (p) def.crateCells.push([p[0], p[1], R() < hp2 ? 2 : 1]); } };
+    const addCrates = (cnt, rmin = 3) => { const hp2 = n > 6 ? 0.35 + tier * 0.55 : 0; for (let i = 0; i < cnt; i++) { const p = free(rmin, 7); if (p) def.crateCells.push([p[0], p[1], R() < hp2 ? 2 : 1]); } };
     const addBones = (cnt) => { const cols = [...Array(N).keys()].sort(() => R() - 0.5).slice(0, cnt); def.boneCols = cols; cols.forEach((c, i) => used.add((i % 2) * N + c)); };
+    const late = n > 6;
+    const W = () => (def.grassMap || []).flat().reduce((a, b) => a + b, 0), H = () => def.crateCells.reduce((a, c) => a + c[2], 0);
+    const clampM = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(v)));
     switch (kind) {
-      case 'first': def.moves = 22; colors(2).forEach((t) => def.goals.push({ k: 'col', t, n: 10 })); break;
-      case 'col': { const k = n >= 16 ? 3 : 2; colors(k).forEach((t) => def.goals.push({ k: 'col', t, n: 10 + Math.round(tier * 14) + ri(4) - (k === 3 ? 2 : 0) })); def.moves = 18 + ri(2) + (k === 3 ? 1 : 0); break; }
-      case 'grass': def.grassMap = grassOf(n === 2 ? 'bottom' : pats[ri(pats.length)]); def.goals.push({ k: 'grass' }); def.moves = 20 + ri(3); break;
-      case 'crate': addCrates(n === 3 ? 6 : 8 + Math.round(tier * 12) + ri(3), n > 30 ? 2 : 3); def.goals.push({ k: 'crate' }); def.moves = 19 + ri(3); break;
-      case 'bone': addBones(2 + (n > 18 ? 1 : 0) + (n > 38 ? 1 : 0)); def.goals.push({ k: 'bone', n: def.boneCols.length });
-        if (n > 12) def.goals.push({ k: 'col', t: colors(1)[0], n: 12 + Math.round(tier * 14) });
-        def.moves = 17 + def.boneCols.length * 2 + ri(3); break;
-      case 'mix': def.grassMap = grassOf(pats[ri(pats.length)]); def.grassMap.forEach((row) => row.forEach((v, i) => { if (v && R() < 0.35) row[i] = 0; }));
-        addCrates(4 + Math.round(tier * 8)); def.goals.push({ k: 'grass' }, { k: 'crate' }); def.moves = 22 + ri(3); break;
-      case 'boss': for (let i = 0; i < 4 + Math.round(tier * 5); i++) { const p = free(3, 7); if (p) def.thistleCells.push(p); }
+      case 'first': def.moves = 16; colors(2).forEach((t) => def.goals.push({ k: 'col', t, n: 12 })); break;
+      case 'col': { const k = n >= 12 ? 3 : 2; colors(k).forEach((t) => def.goals.push({ k: 'col', t, n: 13 + Math.round(tier * 8) + ri(3) - (k === 3 ? 2 : 0) })); def.moves = 16 + ri(2) + (k === 3 ? 1 : 0); break; }
+      case 'grass': def.grassMap = grassOf(n === 2 ? 'bottom' : pats[ri(pats.length)]); def.goals.push({ k: 'grass' }); def.moves = clampM(8 + W() * 0.26, 15, 28); break;
+      case 'crate': addCrates(n === 3 ? 8 : 9 + Math.round(tier * 7) + ri(3), n > 30 ? 2 : 3); def.goals.push({ k: 'crate' }); def.moves = clampM(8 + H() * 0.55, 15, 26); break;
+      case 'bone': addBones(2 + (n > 12 ? 1 : 0)); def.goals.push({ k: 'bone', n: def.boneCols.length });
+        if (late) def.goals.push({ k: 'col', t: colors(1)[0], n: 12 + Math.round(tier * 8) });
+        def.moves = 14 + def.boneCols.length * 2 + ri(2); break;
+      case 'mix': def.grassMap = grassOf(pats[ri(pats.length)]); def.grassMap.forEach((row) => row.forEach((v, i) => { if (v && R() < 0.3) row[i] = 0; }));
+        addCrates(5 + Math.round(tier * 6)); def.goals.push({ k: 'grass' }, { k: 'crate' }); def.moves = clampM(8 + W() * 0.22 + H() * 0.45, 17, 28); break;
+      case 'boss': for (let i = 0; i < 6 + Math.round(tier * 3); i++) { const p = free(2, 7); if (p) def.thistleCells.push(p); }
+        def.thistleHp = n >= 20 ? 2 : 1;
         if (n >= 30) { addBones(1); def.goals.push({ k: 'bone', n: 1 }); }
-        def.goals.unshift({ k: 'thistle' }); def.moves = 22 + ri(3); break;
+        def.goals.unshift({ k: 'thistle' }); def.moves = 18 + ri(2) + (def.thistleHp > 1 ? 3 : 0) + (n >= 30 ? 2 : 0); break;
     }
-    def.moves = Math.max(15, def.moves - Math.round(tier * 5));
+    def.moves += n <= 5 ? 3 : 0;
     def.intro = { 1: 'basics', 2: 'grass', 3: 'crate', 4: 'bone', 6: 'dog', 10: 'thistle' }[n];
     return def;
   }
@@ -90,8 +94,25 @@
     hammock: (c) => ({ w: 28, h: 15, html: P('left:0;top:0;width:5%;height:100%;background:#8a5a35') + P('right:0;top:0;width:5%;height:100%;background:#8a5a35') + P(`left:5%;top:24%;width:90%;height:50%;border-bottom:${U(2.4)} solid ${c};border-radius:0 0 50% 50%/0 0 100% 100%;box-sizing:border-box`) + P(`left:5%;top:24%;width:90%;height:50%;border-bottom:${U(0.6)} dashed #fff8;border-radius:0 0 50% 50%/0 0 100% 100%;box-sizing:border-box`) }),
     longtable: (c) => ({ w: 46, h: 12, html: P(`left:0;top:26%;width:100%;height:24%;border-radius:${U(0.6)};background:${c};box-shadow:0 ${U(0.6)} 0 #0002`) + P('left:6%;top:50%;width:3%;height:50%;background:#6d4c36') + P('right:6%;top:50%;width:3%;height:50%;background:#6d4c36') + P('left:48%;top:50%;width:3%;height:50%;background:#6d4c36') + ['🍰', '🥗', '🍉', '🧁', '🍗', '🥨', '🍓'].map((e, i) => E(e, 3.4, `left:${4 + i * 13.5}%;top:-2%`)).join('') }),
     buffet: () => ({ w: 22, h: 13, html: P('left:0;top:34%;width:100%;height:20%;border-radius:4px;background:#fff;box-shadow:0 3px 0 #0002') + P('left:0;top:44%;width:100%;height:12%;background:repeating-linear-gradient(90deg,#f4a7c4 0 10%,#fff 10% 20%)') + P('left:8%;top:54%;width:4%;height:46%;background:#6d4c36') + P('right:8%;top:54%;width:4%;height:46%;background:#6d4c36') + E('🎂', 4.5, 'left:6%;top:-2%') + E('🍰', 3.6, 'left:34%;top:6%') + E('🥗', 3.6, 'left:54%;top:6%') + E('🍹', 3.6, 'left:74%;top:4%') }),
-    dancefloor: (c) => ({ w: 34, h: 8, html: P(`left:6%;top:0;width:88%;height:100%;transform:skewX(-24deg);border-radius:4px;background:${c};box-shadow:0 ${U(0.6)} 0 #0003`) + E('🎶', 3, 'left:20%;top:-60%') + E('💃', 4, 'left:62%;top:-90%') }),
+    dancefloor: (c) => ({ w: 34, h: 9, html: P(`left:0;top:0;width:100%;height:100%;border-radius:50%;background:${c};box-shadow:0 ${U(0.8)} 0 #6d4c36,inset 0 0 ${U(2)} rgba(0,0,0,.25)`) + P('left:14%;top:18%;width:24%;height:46%;border-radius:50%;background:radial-gradient(rgba(255,120,200,.75),transparent 70%);animation:twinkle 1s infinite alternate') + P('left:56%;top:28%;width:26%;height:50%;border-radius:50%;background:radial-gradient(rgba(120,200,255,.75),transparent 70%);animation:twinkle 1.3s infinite alternate') + E('🎶', 3, 'left:22%;top:-80%') }),
     sign: () => ({ w: 18, h: 16, html: P('left:46%;top:40%;width:8%;height:60%;background:#8a5a35') + P(`left:0;top:0;width:100%;height:48%;border-radius:${U(0.8)};background:#fff7e0;border:${U(0.6)} solid #c9a46a;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:bold;font-size:${U(1.9)};color:#8a5a35;line-height:1.1`, 'Herzlich<br>willkommen,<br>Herr Klee! 🍎') }),
+    snowman: (c) => ({ w: 13, h: 21, html: ['0;width:80%;left:10%;height:46', '38%;width:60%;left:20%;height:36', '66%;width:44%;left:28%;height:27'].map((x) => P(`bottom:${x}%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d9e4f0)`)).join('')
+      + P('left:39%;bottom:79%;width:6%;height:4%;border-radius:50%;background:#222') + P('left:55%;bottom:79%;width:6%;height:4%;border-radius:50%;background:#222')
+      + P('left:48%;bottom:74%;width:22%;height:4%;background:#ff8a1f;clip-path:polygon(0 0,100% 50%,0 100%)') + P(`left:24%;bottom:64%;width:52%;height:7%;border-radius:${U(0.5)};background:${c}`)
+      + P(`left:58%;bottom:46%;width:12%;height:20%;border-radius:${U(0.4)};background:${c}`) + P(`left:27%;bottom:89%;width:46%;height:13%;border-radius:50% 50% 12% 12%;background:${c}`)
+      + P('left:-12%;bottom:50%;width:32%;height:3%;background:#7a563a;transform:rotate(-25deg)') + P('right:-12%;bottom:50%;width:32%;height:3%;background:#7a563a;transform:rotate(25deg)') }),
+    birdhouse: () => ({ w: 11, h: 19, html: P('left:45%;top:38%;width:10%;height:62%;background:#7a563a') + P('left:2%;top:6%;width:96%;height:16%;background:#c0503b;clip-path:polygon(50% 0,100% 100%,0 100%)') + P('left:2%;top:2%;width:96%;height:8%;background:#fff;border-radius:50%')
+      + P('left:12%;top:21%;width:76%;height:22%;background:#e2b46a') + P('left:39%;top:26%;width:22%;height:11%;border-radius:50%;background:#5e3a22') + E('🐦', 3, 'left:-26%;top:12%') + E('🐦', 2.6, 'left:84%;top:30%;transform:scaleX(-1)') }),
+    xmastree: (k) => {
+      const cols = k === 'silber' ? ['#e9eef5', '#5e8fd6'] : k === 'bunt' ? ['#ff5e8a', '#ffd36b', '#5ec8ff', '#7ee081'] : ['#d62f3a', '#ffcf4d'];
+      return { w: 19, h: 32, html: P('left:44%;bottom:0;width:12%;height:10%;background:#7a563a') + [[0, 8, 100, 34], [10, 30, 80, 30], [20, 50, 60, 28], [31, 68, 38, 24]].map(([l, b, w, h]) => P(`left:${l}%;bottom:${b}%;width:${w}%;height:${h}%;background:linear-gradient(#3f9f5a,#25683a);clip-path:polygon(50% 0,100% 100%,0 100%)`)).join('')
+        + [[28, 14], [62, 16], [45, 26], [22, 32], [70, 33], [38, 44], [58, 47], [48, 60], [36, 59]].map(([x, y], i) => `<i class="ball" style="left:${x}%;bottom:${y}%;background:${cols[i % cols.length]};color:${cols[i % cols.length]};animation-delay:-${i * 0.4}s"></i>`).join('')
+        + E('⭐', 4.4, 'left:36%;top:-7%') + E('🎁', 3.6, 'left:-14%;bottom:-2%') + E('🎁', 3, 'left:84%;bottom:-2%') };
+    },
+    sledhill: () => ({ w: 32, h: 14, html: P('left:0;bottom:0;width:100%;height:100%;border-radius:60% 60% 0 0/100% 100% 0 0;background:radial-gradient(circle at 40% 25%,#fff,#d6e2ee)') + P('left:18%;bottom:0;width:30%;height:56%;background:repeating-linear-gradient(-30deg,transparent 0 6px,rgba(160,180,210,.35) 6px 8px);border-radius:50% 50% 0 0') + E('🛷', 5.2, 'left:52%;bottom:46%;transform:rotate(-14deg)') + E('⛄', 3.2, 'left:6%;bottom:30%') }),
+    stall: (c) => ({ w: 21, h: 21, html: P(`left:0;top:0;width:100%;height:26%;background:repeating-linear-gradient(90deg,${c} 0 12%,#fff 12% 24%);border-radius:${U(0.8)} ${U(0.8)} 0 0`) + P(`left:0;top:25%;width:100%;height:7%;background:radial-gradient(circle at 50% 0,${c} 60%,transparent 62%) 0 0/${U(3)} 100%`)
+      + P('left:6%;top:30%;width:6%;height:70%;background:#8a5a35') + P('right:6%;top:30%;width:6%;height:70%;background:#8a5a35') + P('left:0;top:62%;width:100%;height:14%;background:#b07c4c;border-radius:3px;box-shadow:0 3px 0 #7a4e2c')
+      + E('☕', 3, 'left:14%;top:45%') + E('🍪', 3, 'left:42%;top:45%') + E('🧣', 3, 'left:68%;top:45%') + [20, 50, 80].map((x) => `<i class="bulb" style="left:${x}%;top:31%;background:#ffe7a0;box-shadow:0 0 ${U(1.6)} ${U(0.6)} #ffe7a0"></i>`).join('') }),
     broken: () => ({ w: 16, h: 8, html: P('left:0;bottom:0;width:60%;height:30%;background:#9a9086;transform:rotate(-8deg)') + P('left:50%;bottom:10%;width:46%;height:24%;background:#8a8076;transform:rotate(14deg)') + E('🌿', 4, 'left:30%;bottom:20%') }),
   };
   // Freie Objekte (direkt in der Szene)
@@ -130,7 +151,8 @@
       return h;
     },
     tufts() { return [[30, 30], [62, 18], [72, 40], [40, 12], [86, 28], [55, 44], [24, 8], [80, 8]].map(([x, y]) => E('🌾', 4.5, `left:${x}%;bottom:${y}%;z-index:${100 - y}`)).join(''); },
-    fireworks() { return [[14, 12], [50, 6], [84, 14], [32, 20], [68, 22]].map(([x, y], i) => `<span class="fw" style="left:${x}%;top:${y}%;animation-delay:${i * 0.5}s">${['🎆', '🎇', '✨'][i % 3]}</span>`).join('') + E('🎈', 5, 'left:6%;bottom:30%;z-index:90') + E('🎈', 4.5, 'left:94%;bottom:36%;z-index:90'); },
+    fireworks() { const cols = ['#ff5e8a', '#ffd36b', '#7ee081', '#5ec8ff', '#c48af0']; return [[16, 10], [50, 6], [82, 12], [33, 18], [66, 20]].map(([x, y], i) => `<i class="fw" style="left:${x}%;top:${y}%;--c:${cols[i]};animation-delay:${i * 0.55}s"></i>`).join('') + E('🎈', 5, 'left:6%;bottom:30%;z-index:90') + E('🎈', 4.5, 'left:94%;bottom:36%;z-index:90'); },
+    xmas() { return FREE.lights('bunt') + E('🎁', 5, 'left:44%;bottom:5%;z-index:96') + E('🎁', 4, 'left:51%;bottom:3%;z-index:97') + E('🎁', 4.4, 'left:38%;bottom:2%;z-index:97') + '<div class="fr xbanner">Frohe Weihnachten!</div>'; },
   };
 
   /* ================= Gartenbereiche & Aufgaben ================= */
@@ -261,11 +283,40 @@
           before_d: [['martin', 'Alle sind da. Fast alle …'], ['wolfgang', '*räusper* Darf ich … reinkommen? Ich hab Blumen mitgebracht. Okay, es ist Unkraut. Aber hübsches Unkraut.']],
           after: [['ava', 'Für dich, Wolfgang! Ein Blumenkranz!'], ['wolfgang', 'Für … für mich? Mir hat noch nie jemand einen Blumenkranz geschenkt. *schnief*'], ['wolfgang', 'Ich bin jetzt nicht mehr der Wütende Wolfgang. Ich bin der … Wunderbare Wolfgang!'], ['elmo', 'WUFF! (Er darf bleiben. Aber die Würstchen gehören MIR.)'], ['olivia', 'Was für ein Garten. Was für ein Tag. Danke, ihr Lieben!']] },
       ],
+      done: [['olivia', 'Was für ein Sommer! Das vergessen wir nie.'], ['ava', 'Mama, und wann schneit es endlich?'], ['martin', 'Bald, Schatz. Und dann wird unser Garten ein Wintermärchen.']],
+    },
+    {
+      id: 'winter', name: 'Winterzauber', icon: '⛄', bg: 'winter',
+      intro: [
+        ['ava', 'ES SCHNEIT! Mama! Papa! Elmo! Alles ist weiß!'],
+        ['elmo', 'WUFF! (Was ist das kalte Zeug? Ich MUSS es fressen!)'],
+        ['olivia', 'Unser erster Winter im Garten. Bis Weihnachten machen wir ein kleines Wintermärchen daraus.'],
+        ['martin', 'Mit Schneemann, Weihnachtsbaum und Punsch. Und alle sind eingeladen.'],
+      ],
+      tasks: [
+        { id: 'schneemann', n: 'Schneemann bauen', cost: 3, x: 28, y: 22, item: 'snowman', s: 1.1, variants: [['Roter Schal', '#d62f3a', '🧣'], ['Panda-Mütze', '#2b2b2b', '🐼'], ['Rosa Mütze', '#f48fb1', '🩷']],
+          after: [['ava', 'Der heißt Herr Frosty! Und er ist mein Freund.'], ['elmo', '*schnüffel* (Die Karotte gehört MIR.)'], ['martin', 'Elmo, nein! Das ist seine Nase!']] },
+        { id: 'vogelhaus', n: 'Futterhaus für die Vögel', cost: 3, x: 82, y: 34, item: 'birdhouse', s: 1,
+          before_d: [['uschi', 'Im Winter haben die Meisen Hunger. Ich hab euch Meisenknödel mitgebracht – und Plätzchen für euch.']],
+          after: [['manfred', 'Da! Ein Rotkehlchen! Uschi, hol das Fernglas!'], ['ava', 'Psst, Opa Manfred, sonst fliegt es weg!']] },
+        { id: 'baum', n: 'Weihnachtsbaum schmücken', cost: 3, x: 56, y: 36, item: 'xmastree', s: 1, variants: [['Rot & Gold', 'rot', '❤️'], ['Silber & Blau', 'silber', '🩵'], ['Kunterbunt', 'bunt', '🌈']],
+          before_d: [['stefania', 'Olivia, schau mal: Diese Kugeln hingen schon an deinem ersten Weihnachtsbaum.'], ['olivia', 'Mama … die gibt es noch?'], ['jan', 'Deine Mutter wirft nichts weg. Gar nichts.']],
+          after: [['ava', 'Oma, darf ich den Stern oben draufsetzen?'], ['jan', 'Komm, ich heb dich hoch. Hepp!']] },
+        { id: 'rodeln', n: 'Rodelhügel', cost: 4, x: 18, y: 6, item: 'sledhill', s: 1,
+          before_d: [['markus', 'Wir haben Schlitten mitgebracht! Martin, du schaufelst, ich baue die Bahn.']],
+          after: [['elisabeth', 'Ava, setz dich vorne hin, ich lenke!'], ['anna', 'Ich auch! Ich auch!'], ['katharina', 'Und die Papas ziehen den Schlitten wieder hoch.'], ['martin', 'Das ist das beste Krafttraining seit Jahren.']] },
+        { id: 'bude', n: 'Punsch-Bude', cost: 4, x: 86, y: 8, item: 'stall', s: 1, variants: [['Rot-Weiß', '#d62f3a', '❤️'], ['Grün-Weiß', '#3f9f5a', '💚'], ['Blau-Weiß', '#3d6fb5', '💙']],
+          after: [['maike', 'Kinderpunsch für die Kleinen, Glühwein für die Großen!'], ['larissa', 'Und Lebkuchenherzen für alle.'], ['steffen', 'Ich hab Holz für die Feuerschale gehackt.'], ['klee', 'Ich … habe Plätzchen gebacken. Nach dem Rezept meiner Mutter.'], ['olivia', 'Herr Klee, die sind ja köstlich!']] },
+        { id: 'bescherung', n: 'Weihnachtsabend im Garten', cost: 4, free: 'xmas',
+          before_d: [['martin', 'Alle sind da. Die Lichter brennen. Fehlt nur noch …'], ['wolfgang', 'HO HO HOOO! … äh, ich meine: AUUUH! Der Weihnachtswolf ist da!'], ['wolfgang', 'Ich hab für jeden ein Geschenk. Selbst gestrickt. Die Socken haben nur … unterschiedlich viele Löcher.']],
+          after: [['ava', 'Danke, Wolfgang! Du bist der beste Wolf der Welt!'], ['elmo', 'WUFF! (Er hat mir einen Knochen gestrickt. Ich mag ihn jetzt.)'], ['stefania', 'Kinder, was für ein schönes Fest.'], ['olivia', 'Aus einem verwilderten Garten ist ein Zuhause für alle geworden. Frohe Weihnachten, ihr Lieben!']] },
+      ],
       done: [],
     },
   ];
   const ALLTASKS = AREAS.flatMap((a, ai) => a.tasks.map((t) => ({ ...t, area: ai })));
-  const isDone = (id) => S.done[id] !== undefined;
+  let DREAM = false; // Traumgarten für Titel und Abspann: alles fertig
+  const isDone = (id) => DREAM || S.done[id] !== undefined;
   const areaDone = (ai) => AREAS[ai].tasks.every((t) => isDone(t.id));
   const currentArea = () => { for (let i = 0; i < AREAS.length; i++) if (!areaDone(i)) return i; return AREAS.length - 1; };
   const maxView = () => Math.min(AREAS.length - 1, currentArea());
@@ -286,6 +337,11 @@
       if (d('einladung')) c.push('klee'); if (d('feier')) c.push('wolfgang');
     }
     if (ai === 2 && d('kletterbaum')) c.push('wolfgang');
+    if (ai === 5) {
+      if (d('vogelhaus')) c.push('uschi', 'manfred'); if (d('baum')) c.push('stefania', 'jan');
+      if (d('rodeln')) c.push('katharina', 'markus', 'elisabeth', 'anna'); if (d('bude')) c.push('maike', 'larissa', 'steffen', 'klee');
+      if (d('bescherung')) c.push('wolfgang');
+    }
     return c;
   }
   const LINES = {
@@ -307,21 +363,32 @@
     terrace: () => `<div class="backwall"><div class="glass"></div><div class="glass" style="left:56%"></div><div class="eave"></div></div><div class="hedge" style="left:56%;right:0"></div>`,
     play: () => `<div class="hedge" style="left:0;right:0"></div><div class="bgtree" style="left:4%;width:var(--t);height:calc(var(--t)*1.4)">${D.tree('').html}</div><div class="bgtree" style="left:58%;width:var(--t);height:calc(var(--t)*1.4)">${D.tree('🍎').html}</div>`,
     pond: () => `<div class="hedge" style="left:0;right:0;opacity:.9"></div><div class="reeds" style="left:2%">🌾🌾</div><div class="reeds" style="right:2%">🌾🌾🌾</div>`,
-    fest: () => `<div class="hedge" style="left:0;right:0"></div><div class="bgtree big" style="left:38%;width:calc(var(--t)*1.6);height:calc(var(--t)*2)">${D.tree('').html}</div>`,
+    fest: () => `<div class="hedge" style="left:0;right:0"></div><div class="bgtree" style="left:40%;width:calc(var(--t)*1.15);height:calc(var(--t)*1.5)">${D.tree('').html}</div>`,
+    winter: () => `<div class="backwall"><div class="glass"></div><div class="glass" style="left:56%"></div><div class="eave"></div></div><div class="hedge snowy" style="left:56%;right:0"></div>`,
   };
 
-  function renderScene(ai, newId) {
-    const sc = $('#garden'), a = AREAS[ai];
-    sc.className = 'garden bg-' + a.bg + (ai === 0 && !isDone('rasen') ? ' shaggy' : '');
+  function ambient(a) {
+    let h = '';
+    if (a.bg !== 'winter') for (let i = 0; i < 2; i++) h += `<i class="bird" style="top:${7 + i * 6}%;animation-delay:-${i * 11 + rnd(5)}s;animation-duration:${24 + i * 6}s"><b></b><b></b></i>`;
+    if (a.bg !== 'winter' && a.bg !== 'fest') for (let i = 0; i < 3; i++) h += `<i class="bfly" style="left:${12 + i * 30}%;bottom:${16 + rnd(26)}%;animation-delay:-${i * 2.3}s;animation-duration:${9 + i * 2}s"><b>🦋</b></i>`;
+    if (a.bg === 'front' || a.bg === 'terrace') for (let i = 0; i < 6; i++) h += `<i class="petal" style="left:${rnd(100)}%;animation-delay:-${rnd(12)}s;animation-duration:${9 + rnd(6)}s">🌸</i>`;
+    if (a.bg === 'play') for (let i = 0; i < 9; i++) h += `<i class="soap" style="left:${12 + rnd(76)}%;animation-delay:-${rnd(9)}s;animation-duration:${6 + rnd(5)}s;--s:${(0.6 + Math.random()).toFixed(2)}"></i>`;
+    if (a.bg === 'pond' || a.bg === 'fest' || a.bg === 'winter') for (let i = 0; i < 12; i++) h += `<i class="ffly${a.bg === 'winter' ? ' warm' : ''}" style="left:${rnd(100)}%;bottom:${6 + rnd(42)}%;animation-delay:-${rnd(6)}s;animation-duration:${4 + rnd(4)}s"></i>`;
+    if (a.bg === 'winter') for (let i = 0; i < 34; i++) h += `<i class="flake" style="left:${rnd(100)}%;animation-delay:-${rnd(12)}s;animation-duration:${7 + rnd(7)}s;font-size:${U((1.2 + Math.random() * 2).toFixed(1))}">❄</i>`;
+    return h + '<div class="fg l"></div><div class="fg r"></div><div class="vign"></div>';
+  }
+  function renderScene(ai, newId, el, bg) {
+    const sc = el || $('#garden'), a = AREAS[ai];
+    sc.className = 'garden bg-' + a.bg + (ai === 0 && !isDone('rasen') ? ' shaggy' : '') + (bg ? ' bg' : '');
     sc.style.setProperty('--u', sc.clientHeight / 100 + 'px');
     sc.style.setProperty('--t', sc.clientHeight * 0.3 + 'px');
     let h = '<div class="sky"><div class="sun"></div><div class="cloud" style="top:8%;width:12%;animation-duration:70s"></div><div class="cloud" style="top:16%;width:16%;animation-duration:95s;animation-delay:-40s"></div></div><div class="hills"></div><div class="lawn"></div>';
     h += BG[a.bg]();
     if (ai === 0 && !isDone('rasen')) h += FREE.tufts();
-    const next = availableTasks().map((t) => t.id);
+    const next = bg ? [] : availableTasks().map((t) => t.id);
     a.tasks.forEach((t) => {
       const done = isDone(t.id), v = t.variants ? t.variants[S.done[t.id] || 0] : null;
-      const cls = (t.id === newId ? ' new' : '') + (t.variants && done ? ' tap' : '');
+      const cls = (t.id === newId ? ' new' : '') + (t.variants && done && !bg ? ' tap' : '');
       if (t.free) {
         if (done) h += `<div class="freewrap${cls}" data-task="${t.id}">${FREE[t.free](v ? v[1] : t.freeArg)}</div>`;
         else if (t.freeBefore) h += FREE[t.freeBefore]();
@@ -331,31 +398,38 @@
       let item = null;
       if (done) item = D[t.item](t.item === 'pond' ? isDone('fische') : v ? v[1] : undefined);
       else if (t.before) item = D[t.before]();
-      if (item) h += `<div class="item${cls}" data-task="${done ? t.id : ''}" style="left:${t.x}%;bottom:${t.y}%;width:${U(item.w)};height:${U(item.h)};transform:translateX(-50%) scale(${t.s || 1});z-index:${Math.round(100 - t.y)}">${item.html}</div>`;
+      if (item) h += `<div class="item${cls}${done ? '' : ' old'}" data-task="${done ? t.id : ''}" style="left:${t.x}%;bottom:${t.y}%;width:${U(item.w)};height:${U(item.h)};transform:translateX(-50%) scale(${t.s || 1});z-index:${Math.round(100 - t.y)}">${item.html}</div>`;
       if (!done && next.includes(t.id)) h += `<div class="marker" style="left:${t.x}%;bottom:${t.y + 4}%">✨</div>`;
     });
-    // Markierungen für Aufgaben ohne feste Position
     a.tasks.filter((t) => !isDone(t.id) && next.includes(t.id) && (t.free || t.lawn || t.upgrade)).forEach((t) => {
-      const pos = t.upgrade ? [50, 18] : t.lawn ? [60, 30] : t.free === 'path' ? [33, 30] : t.free === 'deck' ? [24, 40] : [50, 70];
+      const pos = spotOf(t);
       h += `<div class="marker" style="left:${pos[0]}%;bottom:${pos[1]}%">✨</div>`;
     });
-    if (newId) h += '<div class="sparkles">' + Array.from({ length: 14 }, (_, i) => `<i style="left:${20 + rnd(60)}%;top:${20 + rnd(60)}%;animation-delay:${i * 0.06}s">✨</i>`).join('') + '</div>';
+    if (ai === 4 && isDone('feier') && FAM.album().length) {
+      // Fotoleine mit echten Familienfotos beim Gartenfest
+      const al = FAM.album();
+      h += '<svg class="fr" style="left:0;top:0;width:100%;height:100%;z-index:93;pointer-events:none" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M3 34 Q 25 44 47 34" stroke="#7a563a" stroke-width=".35" fill="none"/></svg>';
+      [[7, 0], [17, 9], [27, 6], [37, 1]].forEach(([x, i], k) => { if (al[i]) h += `<div class="fr minipola" style="left:${x}%;top:${36 + (k === 1 || k === 2 ? 3 : 0)}%;transform:rotate(${[-6, 4, -3, 7][k]}deg)"><img src="${al[i].src}" alt=""></div>`; });
+    }
+    h += ambient(a);
+    if (newId) h += '<div class="sparkles">' + Array.from({ length: 16 }, (_, i) => `<i style="left:${20 + rnd(60)}%;top:${20 + rnd(60)}%;animation-delay:${i * 0.05}s">${['✨', '🌸', '⭐'][i % 3]}</i>`).join('') + '</div>';
     sc.innerHTML = h;
-    // Figuren
     const people = cast(ai);
     const spots = [...SPOTS].sort(() => Math.random() - 0.5);
     const hs = Math.round(sc.clientHeight * 0.075);
     people.forEach((id, i) => addPerson(sc, id, spots[i % spots.length], id === 'ava' || id === 'anna' || id === 'elisabeth' ? Math.round(hs * 0.82) : hs));
     addPerson(sc, 'elmo', [50 + rnd(30), 4 + rnd(10)], Math.round(hs * 0.9), true);
-    sc.querySelectorAll('.tap').forEach((el) => el.onclick = () => { const t = ALLTASKS.find((x) => x.id === el.dataset.task); if (t) pickVariant(t, true); });
+    if (!bg) sc.querySelectorAll('.tap').forEach((el2) => el2.onclick = () => { const t = ALLTASKS.find((x) => x.id === el2.dataset.task); if (t) pickVariant(t, true); });
   }
+  const spotOf = (t) => t.x != null ? [t.x, t.y] : t.upgrade ? [50, 16] : t.lawn ? [58, 28] : t.free === 'path' ? [33, 30] : t.free === 'deck' ? [24, 38] : [50, 46];
+  function dreamScene(ai, el) { DREAM = true; try { renderScene(ai, null, el, true); } finally { DREAM = false; } }
   function addPerson(sc, id, [x, y], h, dog) {
     const d = document.createElement('div');
     d.className = 'person'; d.dataset.id = id;
-    d.style.left = x + '%'; d.style.bottom = y + '%'; d.style.zIndex = 100 - y;
+    d.style.left = x + '%'; d.style.bottom = y + '%'; d.style.zIndex = 100 - y; d.style.setProperty('--d', (-Math.random() * 3).toFixed(2) + 's');
     d.innerHTML = dog ? `<div class="dog" style="--h:${h}px">${F('elmo', h, 'nobadge')}<div class="bd"></div></div>`
       : `<div class="doll" style="--h:${h}px;--c:${COLORS[id] || '#888'}">${F(id, h, id === 'wolfgang' || id === 'klee' ? '' : 'nobadge')}<div class="bd"></div><div class="lg"><i></i><i></i></div></div>`;
-    d.onclick = (e) => { e.stopPropagation(); bubble(d, LINES[id] ? LINES[id][rnd(LINES[id].length)] : 'Hallo!'); };
+    d.onclick = (e) => { e.stopPropagation(); d.classList.add('talking'); setTimeout(() => d.classList.remove('talking'), 2400); bubble(d, LINES[id] ? LINES[id][rnd(LINES[id].length)] : 'Hallo!'); };
     sc.appendChild(d);
   }
   function bubble(el, txt) {
@@ -387,7 +461,10 @@
     $('#hStars').textContent = S.stars;
     $('#hCoins').textContent = S.coins;
     $('#areaName').textContent = `${a.icon} ${a.name}`;
-    $('#areaProg').textContent = `${a.tasks.filter((t) => isDone(t.id)).length}/${a.tasks.length}`;
+    const nd = a.tasks.filter((t) => isDone(t.id)).length;
+    $('#areaProg').textContent = `${nd}/${a.tasks.length}`;
+    $('#areaBar').style.width = (nd / a.tasks.length * 100) + '%';
+    $('#giftBtn').classList.toggle('ready', giftReady());
     $('#prevArea').style.visibility = ai > 0 ? 'visible' : 'hidden';
     $('#nextArea').style.visibility = ai < maxView() ? 'visible' : 'hidden';
     $('#camBtn').style.display = FAM.hasEnc() && !FAM.has() ? '' : 'none';
@@ -439,8 +516,34 @@
   }
   const toast = (t) => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); };
 
+  /* ================= Tagesgeschenk ================= */
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+  const giftReady = () => S.introDone && S.lastGift !== today();
+  async function openGift() {
+    if (working) return;
+    if (!giftReady()) { toast('Das nächste Geschenk gibt es morgen 🎁'); return; }
+    S.lastGift = today();
+    const r = [['coins', 100], ['coins', 150], ['shovel', 1], ['mower', 1], ['coins', 80], ['shovel', 2]][rnd(6)];
+    if (r[0] === 'coins') S.coins += r[1]; else S.boosters[r[0]] = (S.boosters[r[0]] || 0) + r[1];
+    store(); renderHub(); confetti(20, ['🎁', '🌸', '⭐', '🪙', '💖']);
+    const who = ['martin', 'ava', 'elmo', 'stefania', 'jan', 'uschi', 'maike', 'steffen'][rnd(8)];
+    const nm = ({ ...(FAM.CH[who] || {}), ...(NAMES[who] || {}) }).n;
+    const txt = r[0] === 'coins' ? `+${r[1]} 🪙` : r[0] === 'shovel' ? `+${r[1]} 🪏 Schaufel` : '+1 🚜 Rasenmäher';
+    await modal(`<div class="big">🎁</div><h2>Tagesgeschenk!</h2><div class="faces">${F(who, 64)}</div><p>${nm} hat dir etwas vor die Tür gestellt:</p><p style="font-size:24px;margin:6px"><b>${txt}</b></p><p class="muted">Morgen wartet das nächste Geschenk.</p>`, [{ t: 'Danke! 💖' }]);
+  }
+
   /* ================= Aufgaben erledigen ================= */
   let working = false;
+  function buildFx(t) {
+    return new Promise((res) => {
+      const sc = $('#garden'), pos = spotOf(t);
+      const d = document.createElement('div'); d.className = 'build';
+      d.style.left = pos[0] + '%'; d.style.bottom = pos[1] + '%';
+      d.innerHTML = '<i></i><i></i><i></i><i></i><i></i><span>🔨</span>';
+      sc.appendChild(d); [0, 260, 520].forEach((ms) => setTimeout(() => beep(280 + ms / 8, 0.07), ms));
+      setTimeout(() => { d.classList.add('out'); res(); setTimeout(() => d.remove(), 600); }, 950);
+    });
+  }
   async function doTask(t) {
     if (working || S.stars < t.cost || isDone(t.id)) return;
     working = true;
@@ -450,8 +553,9 @@
     await talk(t.before_d);
     S.done[t.id] = 0; store();
     beep(660, 0.1); setTimeout(() => beep(880, 0.12), 120);
+    await buildFx(t);
     renderScene(t.area, t.id);
-    await new Promise((r) => setTimeout(r, 700));
+    await new Promise((r) => setTimeout(r, 900));
     if (t.variants) await pickVariant(t, false);
     await talk(t.after);
     working = false;
@@ -484,24 +588,44 @@
     const al = FAM.album(), from = Math.ceil(al.length * ai / AREAS.length), to = albumCount();
     const pics = al.slice(from, to).slice(0, 4);
     await talk(AREAS[ai].done);
-    if (ai < AREAS.length - 1) {
-      await modal(`<div class="big">🏅</div><h2>Bereich geschafft: ${AREAS[ai].name}!</h2>
-        ${pics.length ? `<p class="muted">📸 Neue Fotos im Album:</p><div class="polarow">${pics.map((p, i) => `<div class="pola" style="transform:rotate(${[-6, 4, -3, 6][i]}deg)"><img src="${p.src}" alt=""></div>`).join('')}</div>` : ''}
-        <p>Weiter geht es mit: <b>${AREAS[ai + 1].icon} ${AREAS[ai + 1].name}</b></p>`, [{ t: 'Weiter ▶' }]);
-      S.view = ai + 1; store(); renderHub();
-      await talk(AREAS[ai + 1].intro);
-    } else await finale();
+    if (ai === AREAS.length - 1) return finale();
+    const gold = AREAS[ai].id === 'fest';
+    if (gold) { S.coins += 500; store(); confetti(50, ['🏆', '🌸', '💖', '⭐', '🌻']); }
+    await modal((gold ? `<div class="big">🏆</div><h2>Die Goldene Gießkanne!</h2><p><b>Olivia's Garden</b> ist offiziell der schönste Garten der ganzen Straße! <b>+500 🪙</b></p>`
+      : `<div class="big">🏅</div><h2>Geschafft: ${AREAS[ai].name}!</h2>`)
+      + (pics.length ? `<p class="muted">Neue Fotos im Album:</p><div class="polarow">${pics.map((p, i) => `<div class="pola" style="transform:rotate(${[-6, 4, -3, 6][i]}deg)"><img src="${p.src}" alt=""></div>`).join('')}</div>` : '')
+      + `<p>Als Nächstes: <b>${AREAS[ai + 1].icon} ${AREAS[ai + 1].name}</b></p>`, [{ t: 'Weiter' }]);
+    S.view = ai + 1; store(); renderHub();
+    await talk(AREAS[ai + 1].intro);
+  }
+  const CREDITS = [['olivia', 'Gartenkönigin'], ['martin', 'Grillmeister und Schaukel-Anschubser'], ['ava', 'Chef-Rutschentesterin'], ['elmo', 'Oberbuddler und Würstchenwächter'],
+    ['stefania', 'Kräuter, Kuchen und Christbaumkugeln'], ['jan', 'Werkzeugkasten auf zwei Beinen'], ['uschi', 'Kuchen. Sehr viel Kuchen.'], ['manfred', 'Senf in fünf Sorten'], ['steffen', 'Rasenmäher und Brennholz'],
+    ['katharina', 'Kaffee und gute Laune'], ['markus', 'Spielhaus-Baumeister'], ['elisabeth', 'Schaukel-Lehrerin'], ['anna', 'Sandkuchen-Bäckerin'], ['maike', 'DJ Maike'], ['larissa', 'Spieleabend-Chefin'],
+    ['klee', 'Apfelkuchen und Plätzchen'], ['wolfgang', 'der Wunderbare Wolfgang']];
+  function credits() {
+    return new Promise((res) => {
+      const c = document.createElement('div'); c.id = 'credits';
+      const al = FAM.album();
+      const pics = al.length ? [0, 2, 6, 9, 12, 17].filter((i) => al[i]).map((i, k) => `<div class="pola" style="transform:rotate(${[-6, 5, -3, 7, -5, 3][k]}deg)"><img src="${al[i].src}" alt=""></div>`).join('') : '';
+      c.innerHTML = `<div id="credScene"></div><div class="roll"><div class="rin">
+        <div style="font-size:56px">🎄</div><h1>Olivia's Garden</h1><p class="ct">Frohe Weihnachten!</p>
+        ${CREDITS.map(([id, r]) => `<div class="cr">${F(id, 52, 'nobadge')}<div><b>${id === 'wolfgang' ? 'Wolfgang' : ({ ...(FAM.CH[id] || {}), ...(NAMES[id] || {}) }).n}</b><span>${r}</span></div></div>`).join('')}
+        ${pics ? `<div class="credpics">${pics}</div>` : ''}
+        <p class="ct">Danke fürs Spielen, Olivia! 💖</p><p style="font-size:44px;margin:0">🌷🐶🌷</p></div></div>
+        <button class="mbtn" id="credX">Zurück in den Garten</button>`;
+      document.body.appendChild(c);
+      dreamScene(5, c.querySelector('#credScene'));
+      c.querySelector('#credX').onclick = () => { c.remove(); res(); };
+    });
   }
   async function finale() {
     S.finale = true; S.coins += 1000; store();
-    confetti(90, ['🎉', '🌸', '🎆', '💖', '🐶', '🐺', '🌻', '🏆']);
-    const al = FAM.album();
-    await modal(`<div class="big">🏆</div><h2>Die Goldene Gießkanne!</h2>
-      <p><b>Olivia's Garden</b> ist offiziell der schönste Garten der ganzen Straße!</p>
+    confetti(90, ['❄️', '⭐', '💖', '🎁', '🌟', '🐶', '🐺', '🎄']);
+    await modal(`<div class="big">🎄</div><h2>Frohe Weihnachten aus Olivia's Garden!</h2>
+      <p>Aus einem verwilderten Garten ist ein Zuhause für alle geworden – für Familie, Nachbarn, Freunde, Elmo und sogar für einen wunderbaren Wolf.</p>
       <div class="faces">${['martin', 'olivia', 'ava', 'elmo'].map((w) => F(w, w === 'olivia' ? 64 : 50)).join('')}</div>
-      <div class="faces">${['stefania', 'jan', 'uschi', 'manfred', 'steffen', 'katharina', 'markus', 'elisabeth', 'anna', 'maike', 'larissa', 'klee', 'wolfgang'].map((w) => F(w, 34)).join('')}</div>
-      ${al[0] ? `<div class="pola big" style="transform:rotate(-2deg)"><img src="${al[0].src}" alt=""><span>Olivia & Martin 💖</span></div>` : ''}
-      <p>Belohnung: <b>+1.000 🪙</b> und alle Fotos im Album.</p>`, [{ t: 'Hurra! 🎉' }]);
+      <p>Belohnung: <b>+1.000 🪙</b> und alle Fotos im Album. Die Level gehen weiter, so lange du magst.</p>`, [{ t: 'Abspann ansehen 🎬' }]);
+    await credits();
   }
 
   /* ================= Level spielen ================= */
@@ -527,7 +651,8 @@
   }
   function startMatch() {
     show('game');
-    $('#gameTitle').textContent = AREAS[S.view].icon + ' ' + AREAS[S.view].name;
+    renderScene(currentArea(), null, $('#gameScene'), true);
+    { const ca = AREAS[currentArea()]; $('#gameTitle').textContent = ca.icon + ' ' + ca.name; }
     Match.setSound(S.sound);
     Match.start(curDef, {
       boosters: () => S.boosters,
@@ -538,7 +663,7 @@
         S.stars += st; S.coins += coins; S.level++; store();
         confetti(24);
         const lines = ['Super gemacht!', 'Wunderbar!', 'Blitzsauber!', 'Gartenprofi!', 'Elmo ist stolz auf dich!'];
-        await modal(`<div class="big">🌟</div><h2>${lines[rnd(lines.length)]}</h2><p style="font-size:20px"><b>+${st} ⭐</b> &nbsp; <b>+${coins} 🪙</b></p>${curDef.boss ? '<p>Wolfgang muss die Disteln wieder einsammeln. „Mist!“</p>' : ''}`, [{ t: 'Zum Garten 🌷' }]);
+        await modal(`<div class="winstars">${'<i>⭐</i>'.repeat(st === 2 ? 2 : 1)}</div><h2>${lines[rnd(lines.length)]}</h2><p style="font-size:20px"><b>+${st} ⭐</b> &nbsp; <b>+${coins} 🪙</b></p>${curDef.boss ? '<p>Wolfgang muss die Disteln wieder einsammeln. „Mist!“</p>' : ''}`, [{ t: 'Zum Garten 🌷' }]);
         show('hub'); renderHub();
       },
       onLose: async ({ goals }) => {
@@ -573,6 +698,7 @@
   function show(id) { document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id)); if (id !== 'game') Match.stop(); }
   function renderTitle() {
     const al = FAM.album();
+    if ($('#title').classList.contains('on')) dreamScene(3, $('#titleScene'));
     $('#tFaces').innerHTML = ['martin', 'olivia', 'ava', 'elmo'].map((w) => F(w, w === 'olivia' ? 76 : 58)).join('');
     $('#tPolas').innerHTML = al.length ? [[1, -8], [0, 3], [17, 9]].map(([i, r]) => al[i] ? `<div class="pola" style="transform:rotate(${r}deg)"><img src="${al[i].src}" alt=""></div>` : '').join('') : '';
     $('#tLock').style.display = FAM.hasEnc() && !FAM.has() ? '' : 'none';
@@ -588,6 +714,7 @@
   $('#prevArea').onclick = () => { S.view = Math.max(0, S.view - 1); renderHub(); };
   $('#nextArea').onclick = () => { S.view = Math.min(maxView(), S.view + 1); renderHub(); };
   $('#albumBtn').onclick = showAlbum;
+  $('#giftBtn').onclick = openGift;
   $('#designBtn').onclick = async () => {
     const list = AREAS[S.view].tasks.filter((t) => t.variants && isDone(t.id));
     if (!list.length) { toast('Hier gibt es noch nichts umzugestalten.'); return; }
@@ -597,11 +724,12 @@
   $('#soundBtn').onclick = () => { S.sound = !S.sound; store(); $('#soundBtn').textContent = S.sound ? '🔊' : '🔇'; };
   $('#soundBtn').textContent = S.sound ? '🔊' : '🔇';
   $('#quitBtn').onclick = async () => { const c = await modal('<h2>Level verlassen?</h2><p>Du kannst es jederzeit nochmal spielen.</p>', [{ t: 'Ja, zum Garten' }, { t: 'Weiterspielen', cls: 'grey' }]); if (c === 0) { show('hub'); renderHub(); } };
+  window.addEventListener('resize', () => { if ($('#title').classList.contains('on')) dreamScene(3, $('#titleScene')); });
   $('#resetLink').onclick = async (e) => { e.preventDefault(); const c = await modal('<h2>Neu anfangen?</h2><p>Der ganze Garten wird zurückgesetzt.</p>', [{ t: 'Ja, neu anfangen' }, { t: 'Abbrechen', cls: 'grey' }]); if (c === 0) { S = fresh(); store(); renderTitle(); show('title'); } };
 
   FAM.init().then(() => { renderTitle(); if ($('#hub').classList.contains('on')) renderHub(); FAM.autoAsk((ok) => ok && renderTitle()); });
   renderTitle();
 
   // für Tests
-  window.GARDEN = { makeLevel, AREAS, get S() { return S; }, set S(v) { S = v; }, renderHub, renderScene, doTask, ALLTASKS, playLevel, show, store };
+  window.GARDEN = { makeLevel, AREAS, credits, finale, get S() { return S; }, set S(v) { S = v; }, renderHub, renderScene, doTask, ALLTASKS, playLevel, show, store };
 })();

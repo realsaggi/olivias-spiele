@@ -213,6 +213,8 @@ const CHAPTERS = [
   { name: 'Königsmutter Stefania', who: 'stefania', desc: 'Eingefroren in einem Zuckerkristall', icon: '👑' },
   { name: 'Königskind Ava', who: 'ava', desc: 'Gefangen im Zuckerwatte-Turm', icon: '🎀' },
   { name: 'Der Wütende Wolfgang', who: 'wolfgang', desc: 'Der große Endkampf', icon: '⚡' },
+  { name: 'Wolfgangs Geheimnis', who: 'wolfgang', desc: 'Warum ist Wolfgang eigentlich so wütend?', icon: '📖' },
+  { name: 'Das große Panda-Fest', who: 'bambus', desc: 'Eine Überraschung für einen Wolf', icon: '🎂' },
 ];
 const LEVELS = [
   { ch: 0, name: 'Der Bonbon-Wald', moves: 22, types: 5, goals: [{ k: 'score', n: 2500 }], stars: [2500, 4500, 6500] },
@@ -227,6 +229,12 @@ const LEVELS = [
   { ch: 3, name: 'Die Grummel-Steine', moves: 26, types: 6, stones: 8, goals: [{ k: 'stone' }, { k: 'score', n: 4500 }], stars: [6000, 9000, 12000] },
   { ch: 3, name: 'Wolfgangs Vorgarten', moves: 28, types: 6, stones: 6, frost: 'ecken', goals: [{ k: 'frost' }, { k: 'col', t: 0, n: 20 }], stars: [7000, 10000, 13000] },
   { ch: 3, name: 'ENDKAMPF: Wolfgang!', moves: 35, types: 6, boss: 360, goals: [{ k: 'boss' }], stars: [8000, 12000, 16000] },
+  { ch: 4, name: 'Der Grummel-Wecker', moves: 24, types: 6, stones: 10, goals: [{ k: 'stone' }, { k: 'col', t: 0, n: 22 }], stars: [7000, 10000, 13000] },
+  { ch: 4, name: 'Wolfgangs Tagebuch', moves: 25, types: 6, frost: 'diamant', goals: [{ k: 'frost' }], stars: [7000, 10000, 13000] },
+  { ch: 4, name: 'Die einsame Höhle', moves: 26, types: 6, stones: 8, frost: 'rahmen2', goals: [{ k: 'frost' }, { k: 'stone' }], stars: [8000, 11000, 14000] },
+  { ch: 5, name: 'Einladungen verteilen', moves: 24, types: 6, goals: [{ k: 'col', t: 1, n: 24 }, { k: 'col', t: 3, n: 24 }, { k: 'col', t: 2, n: 16 }], stars: [7000, 10000, 13000] },
+  { ch: 5, name: 'Girlanden im Bambus', moves: 26, types: 6, frost: 'herz', goals: [{ k: 'frost' }, { k: 'col', t: 5, n: 18 }], stars: [8000, 11000, 14000] },
+  { ch: 5, name: 'Die Riesen-Torte', moves: 30, types: 6, frost: 'torte', stones: 6, goals: [{ k: 'frost' }, { k: 'stone' }, { k: 'score', n: 9000 }], stars: [9000, 13000, 17000] },
 ];
 
 function frostPattern(p) {
@@ -237,6 +245,10 @@ function frostPattern(p) {
     if (p === 'kreuz' && (r === 3 || r === 4 || c === 3 || c === 4)) f[r][c] = 1;
     if (p === 'turm' && c >= 2 && c <= 5) f[r][c] = (r >= 3 && r <= 4 && c >= 3 && c <= 4) ? 2 : 1;
     if (p === 'ecken' && r > 4 && (c < 3 || c > 4)) f[r][c] = r === 7 && (c === 0 || c === 7) ? 2 : 1;
+    const dm = Math.abs(r - 3.5) + Math.abs(c - 3.5);
+    if (p === 'diamant' && dm <= 4) f[r][c] = dm <= 1 ? 2 : 1;
+    if (p === 'herz' && ((r === 1 && [1, 2, 5, 6].includes(c)) || (r >= 2 && r <= 6 && Math.abs(c - 3.5) <= (r <= 3 ? 4 : 7.5 - r)))) f[r][c] = r === 3 && (c === 3 || c === 4) ? 2 : 1;
+    if (p === 'torte' && ((r === 2 && (c === 3 || c === 4)) || (r >= 3 && r <= 4 && c >= 2 && c <= 5) || r >= 5)) f[r][c] = r === 6 && c >= 1 && c <= 6 ? 2 : 1;
   }
   return f;
 }
@@ -293,7 +305,7 @@ function buildBg() {
   $('#bgdeco').innerHTML = h;
   document.querySelectorAll('.bamboo svg').forEach((v) => { v.style.height = '100%'; });
 }
-const CHAP_PHOTO = [0, 4, 2, 7];
+const CHAP_PHOTO = [0, 4, 2, 7, 9, 12];
 function setBgPhoto(i) {
   const al = FAM.album(), el = $('#bgphoto');
   if (!al.length || i == null || !al[i]) { el.classList.remove('on'); return; }
@@ -332,13 +344,14 @@ function renderMap() {
   const fam = [['olivia', true], ['martin', freed(0)], ['stefania', freed(1)], ['ava', freed(2)], ['elmo', true]];
   $('#famRow').innerHTML = fam.map(([w, ok]) =>
     `<div class="who"><div class="${ok ? '' : 'cursed'}">${F(w, 54)}</div>${ok ? FAM.CH[w].n.split(' ').pop() : '🔒 verzaubert'}</div>`).join('') +
-    `<div class="who"><div class="${save.done ? '' : ''}">${F('wolfgang', 54)}</div>${save.done ? '💤 schläft' : '😠 wütend'}</div>`;
+    `<div class="who"><div>${F('wolfgang', 54)}</div>${save.done2 ? '🎂 Freund' : save.done ? '💤 schläft' : '😠 wütend'}</div>`;
   $('#chapters').innerHTML = CHAPTERS.map((ch, ci) => {
+    if (ci >= 4 && !save.done) return '';
     const btns = [0, 1, 2].map((k) => {
       const i = ci * 3 + k, L = LEVELS[i], st = save.stars[i] || 0;
       return `<button class="lv ${L.boss ? 'boss' : ''}" data-lv="${i}" ${i + 1 > save.unlocked ? 'disabled' : ''}>${L.boss ? '🐺' : i + 1}<small>${'★'.repeat(st)}${'☆'.repeat(3 - st)}</small></button>`;
     }).join('');
-    return `<div class="card"><div class="chap">${F(ch.who, 56, ci < 3 && !freed(ci) ? 'cursed' : '')}<div><h3>${ch.icon} Kapitel ${ci + 1}: ${ch.name}</h3><p>${ci < 3 && freed(ci) ? '✅ Befreit!' : ch.desc}</p></div>${FAM.album().length ? ((ci < 3 ? freed(ci) : save.done) ? `<img class="chapimg" src="${FAM.album()[CHAP_PHOTO[ci]].src}" alt="">` : '<span class="lockchip">🔒📸</span>') : ''}</div><div class="lvls">${btns}</div></div>`;
+    return `<div class="card"><div class="chap">${F(ch.who, 56, ci < 3 && !freed(ci) ? 'cursed' : '')}<div><h3>${ch.icon} Kapitel ${ci + 1}: ${ch.name}</h3><p>${ci < 3 && freed(ci) ? '✅ Befreit!' : ci >= 4 && freed(ci) ? '✅ Geschafft!' : ch.desc}</p></div>${FAM.album().length ? ((ci === 3 ? save.done : freed(ci)) ? `<img class="chapimg" src="${FAM.album()[CHAP_PHOTO[ci]].src}" alt="">` : '<span class="lockchip">🔒📸</span>') : ''}</div><div class="lvls">${btns}</div></div>`;
   }).join('');
   document.querySelectorAll('.lv').forEach((b) => b.onclick = () => startLevel(+b.dataset.lv));
   $('#endlessCard').style.display = save.done ? '' : 'none';
@@ -415,6 +428,42 @@ const STORY = {
     ['ava', 'Mama ist die Beste! Bekomme ich jetzt Bonbons?'],
     ['stefania', 'Und der Panda-König hat eine Belohnung geschickt …'],
   ],
+  ch5: [
+    ['scene', '🐺💤 … 🐺😳'],
+    ['wolfgang', '*gähn* … Wo bin ich? … Oh nein. Ihr schon wieder.'],
+    ['olivia', 'Guten Morgen, Wolfgang. Gut geschlafen?'],
+    ['wolfgang', 'Pah! Ich bin immer noch WÜTEND! Grrr! … Ich weiß nur gerade nicht mehr so genau, warum.'],
+    ['bambus', 'Seine Grummel-Steine liegen noch überall herum. Räum sie weg – vielleicht findest du heraus, was ihn so wütend macht.'],
+  ],
+  secret: [
+    ['scene', '📖🐺 … 💧'],
+    ['ava', 'Mama, guck mal! Wolfgangs Tagebuch! Da steht: „Liebes Tagebuch, wieder hat mich niemand zum Geburtstag eingeladen.“'],
+    ['wolfgang', 'Gib das her! Das ist privat! … *schnief*'],
+    ['olivia', 'Wolfgang … bist du deshalb immer so wütend? Weil dich nie jemand einlädt?'],
+    ['wolfgang', '… Vielleicht. Ein bisschen. Und übermorgen hab ich Geburtstag. Da kommt sowieso keiner.'],
+    ['martin', 'Olivia, denkst du, was ich denke?'],
+    ['olivia', 'Eine Überraschungsparty! Im ganzen Panda-Reich!'],
+  ],
+  ch6: [
+    ['bambus', 'Pssst! Die Party ist eine Überraschung. Verteile die Einladungen an alle Pandas, Katzen und Elmos im Reich.'],
+    ['elmo', 'WUFF! (Ich trage die Einladungen aus! Und probiere schon mal die Würstchen.)'],
+  ],
+  cake: [
+    ['stefania', 'Eine Party braucht eine Torte. Und zwar die größte, die das Panda-Reich je gesehen hat!'],
+    ['ava', 'Mit Zuckerguss! Und Pandas obendrauf!'],
+    ['bambus', 'Schmilz den Zuckerguss und räum die letzten Grummel-Steine weg – dann ist die Riesen-Torte fertig.'],
+  ],
+  party: [
+    ['scene', '🎂🐼🎉🐱🎈'],
+    ['wolfgang', 'Was … ist das? Ballons? Torte? Und … ALLE sind da?'],
+    ['olivia', 'ÜBERRASCHUNG! Alles Gute zum Geburtstag, Wolfgang!'],
+    ['ava', 'Jetzt singen wir! Hoch soll er leben …'],
+    ['wolfgang', 'Ich … ich bin gar nicht mehr wütend. Ich bin … GLÜCKLICH! AUUUUUUH!'],
+    ['stefania', 'Hier, Wolfgang, das erste Stück Torte ist für dich. Und danach einen Kamillentee.'],
+    ['elmo', 'WUFF! (Und das zweite Stück ist für mich.)'],
+    ['martin', 'Ab heute heißt er nicht mehr der Wütende Wolfgang …'],
+    ['bambus', '… sondern der Wunderbare Wolfgang! Das Panda-Reich ist wieder vereint – und hat einen Freund mehr.'],
+  ],
 };
 
 /* ---------------- Spielzustand ---------------- */
@@ -478,6 +527,9 @@ function startLevel(i, isEndless = false) {
     if (i === 6) intro.push(...STORY.ch3);
     if (i === 9) intro.push(...STORY.ch4);
     if (i === 11) intro.push(...STORY.boss);
+    if (i === 12) intro.push(...STORY.ch5);
+    if (i === 15) intro.push(...STORY.ch6);
+    if (i === 17) intro.push(...STORY.cake);
   }
   setup();
   setBgPhoto(isEndless ? 16 : CHAP_PHOTO[L.ch]);
@@ -646,7 +698,7 @@ function shuffle(silent) {
     tiles.forEach((t, i) => { t.t = types[i]; paint(t); });
     tries++;
   } while ((findRuns().length || !findMove()) && tries < 60);
-  if (tries >= 60) grid.flat().forEach((t) => { if (t && matchable(t.t) && !t.sp) { t.t = rnd(L.types); paint(t); } });
+  for (let k = 0; tries >= 60 && k < 300 && (k === 0 || !findMove()); k++) grid.flat().forEach((t) => { if (t && matchable(t.t) && !t.sp) { t.t = rnd(L.types); paint(t); } });
   if (!silent) floatText('Neu gemischt! 🔀', N / 2, N / 2);
 }
 
@@ -894,7 +946,9 @@ async function win() {
     else if (LI === 5 && first) talk(STORY.freeStefania, after);
     else if (LI === 8 && first) talk(STORY.freeAva, after);
     else if (LI === 11) talk(STORY.final, payout);
-    else if (LI < 11 && LI + 1 < save.unlocked) { show('map'); renderMap(); }
+    else if (LI === 14 && first) talk(STORY.secret, after);
+    else if (LI === 17) talk(STORY.party, grandFinale);
+    else if (LI + 1 < save.unlocked) { show('map'); renderMap(); }
     else after();
   };
 }
@@ -948,8 +1002,25 @@ function payout() {
   $('#btnEnd').onclick = () => {
     $('#ovMsg').classList.remove('on');
     talk([['bambus', 'Neu freigeschaltet: die Zuckerwatte-Wiese! Dort kannst du endlos Rekorde jagen. Und im Album warten alle Fotos vom Panda-Tag.'],
-          ['wolfgang', '*schnarch* … Bonbons … sind … eigentlich … ganz … lecker … *schnarch*']], () => { renderMap(); show('map'); });
+          ['wolfgang', '*schnarch* … Bonbons … sind … eigentlich … ganz … lecker … *schnarch*'],
+          ['bambus', 'Psst – er murmelt im Schlaf etwas von einem Geburtstag … Auf der Karte wartet ein neues Kapitel!']], () => { renderMap(); show('map'); });
   };
+}
+
+function grandFinale() {
+  save.done2 = true; save.album = Math.max(save.album, FAM.album().length); store();
+  confetti(90, ['🎂', '🎈', '🐼', '🐺', '💖', '🍬', '🎉', '⭐']);
+  chord(659); setTimeout(() => chord(784), 300); setTimeout(() => chord(988), 600);
+  const al = FAM.album();
+  const pics = al.length ? [0, 2, 6, 9].filter((i) => al[i]).map((i, k) => `<img src="${al[i].src}" alt="" style="width:22%;aspect-ratio:1;object-fit:cover;border:4px solid #fff;border-radius:6px;box-shadow:0 3px 8px rgba(0,0,0,.25);transform:rotate(${[-6, 4, -3, 6][k]}deg)">`).join('') : '';
+  $('#msgBox').innerHTML = `<div style="font-size:50px">🎂🐺🎉</div><h2>Ende gut, alles süß!</h2>
+    <div style="display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin:8px 0">${['martin', 'olivia', 'ava', 'stefania', 'elmo', 'wolfgang', 'bambus'].map((w) => F(w, w === 'olivia' ? 60 : 44)).join('')}</div>
+    ${pics ? `<div style="display:flex;justify-content:center;gap:6px;margin:10px 0">${pics}</div>` : ''}
+    <p>Olivia hat das Panda-Reich gerettet, ihre Familie befreit – und aus einem wütenden Wolf einen Freund gemacht.</p>
+    <p class="muted">Die Zuckerwatte-Wiese bleibt offen für neue Rekorde.</p>
+    <button class="btn gold" id="btnEnd2">Danke fürs Spielen, Olivia! 💖</button>`;
+  $('#ovMsg').classList.add('on');
+  $('#btnEnd2').onclick = () => { $('#ovMsg').classList.remove('on'); renderMap(); show('map'); };
 }
 
 function confetti(n, set = ['🍬', '🍭', '🐼', '⭐', '💖', '🧁']) {

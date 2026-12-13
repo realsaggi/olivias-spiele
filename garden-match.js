@@ -41,7 +41,7 @@ window.Match = (() => {
     if (t.t === THISTLE) e = '🌵';
     if (t.t === BONE) e = '🦴';
     if (t.t === RAINBOW) e = '🌈';
-    t.el.className = `tile t${t.t}${t.sp && t.sp !== 'rainbow' ? ' sp-' + t.sp : ''}`;
+    t.el.className = `tile t${t.t}${t.sp && t.sp !== 'rainbow' ? ' sp-' + t.sp : ''}${t.t === THISTLE && t.hp > 1 ? ' tough' : ''}`;
     const dog = t.sp === 'dog' ? `<span class="dogb">${FAM.face('elmo', Math.round(cell * 0.46), 'nobadge')}</span>` : '';
     t.el.innerHTML = `<div class="in"><span class="em" style="font-size:${cell * 0.54}px">${e}</span>${dog}</div>`;
     t.el.style.width = t.el.style.height = cell + 'px';
@@ -65,7 +65,7 @@ window.Match = (() => {
   function drawGrass() {
     board.querySelectorAll('.cellbg').forEach((b) => {
       const g = grass[+b.dataset.r][+b.dataset.c];
-      b.className = 'cellbg' + (g ? ' g' + g : '');
+      b.className = 'cellbg' + ((+b.dataset.r + +b.dataset.c) % 2 ? ' dk' : '') + (g ? ' g' + g : '');
     });
   }
 
@@ -81,7 +81,7 @@ window.Match = (() => {
     grid = Array.from({ length: N }, () => Array(N).fill(null));
     const special = {};
     (def.crateCells || []).forEach(([r, c, hp]) => special[key(r, c)] = [CRATE, hp]);
-    (def.thistleCells || []).forEach(([r, c]) => special[key(r, c)] = [THISTLE, 1]);
+    (def.thistleCells || []).forEach(([r, c]) => special[key(r, c)] = [THISTLE, def.thistleHp || 1]);
     (def.boneCols || []).forEach((c, i) => special[key(i % 2, c)] = [BONE, 1]);
     for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
       const sp = special[key(r, c)];
@@ -235,7 +235,7 @@ window.Match = (() => {
       tiles.forEach((t, i) => { t.t = types[i]; paint(t); });
       tries++;
     } while ((findRuns().length || findSquares().length || !findMove()) && tries < 80);
-    if (tries >= 80) grid.flat().forEach((t) => { if (t && matchable(t.t) && !t.sp) { t.t = rnd(L.types); paint(t); } });
+    for (let k = 0; tries >= 80 && k < 300 && (k === 0 || !findMove()); k++) grid.flat().forEach((t) => { if (t && matchable(t.t) && !t.sp) { t.t = rnd(L.types); paint(t); } });
     if (!silent) floatText('Neu gemischt! 🔀', 3, 2);
   }
 
@@ -386,7 +386,7 @@ window.Match = (() => {
     t.el.classList.add('pop'); grid[r][c] = null; setTimeout(() => t.el.remove(), 260);
   }
   function damage(t, k) {
-    if (t.t === CRATE && t.hp > 1) { t.hp--; paint(t); t.el.classList.add('hit'); setTimeout(() => t.el.classList.remove('hit'), 300); return false; }
+    if ((t.t === CRATE || t.t === THISTLE) && t.hp > 1) { t.hp--; if (t.t === THISTLE) thistleHit = true; paint(t); t.el.classList.add('hit'); setTimeout(() => t.el.classList.remove('hit'), 300); return false; }
     removeTile(t, k); return true;
   }
 

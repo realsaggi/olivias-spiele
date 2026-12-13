@@ -156,6 +156,53 @@ header h1{font-size:19px;margin:0 6px;letter-spacing:.3px}
 .bubbleS{position:absolute;z-index:10;background:#fff;border-radius:14px;padding:5px 9px;font-size:12px;font-weight:bold;box-shadow:0 3px 8px rgba(0,0,0,.2);animation:pop .3s;white-space:nowrap;transform:translate(-50%,-100%)}
 .bubbleS::after{content:"";position:absolute;left:50%;bottom:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0;transform:translateX(-50%)}
 @keyframes pop{from{transform:translate(-50%,-80%) scale(.6);opacity:0}}
+/* Leben im Haus */
+.person::after{content:"";position:absolute;left:12%;right:12%;bottom:-3px;height:7px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,20,10,.35),transparent);z-index:-1}
+.doll,.dog{animation:breathe 2.6s ease-in-out infinite;animation-delay:var(--d,0s);transform-origin:bottom center}
+@keyframes breathe{50%{transform:scaleY(1.045) translateY(-1px)}}
+.doll .bd::before,.doll .bd::after{content:"";position:absolute;top:10%;width:24%;height:70%;border-radius:40%;background:var(--c);filter:brightness(.86);transform-origin:top center}
+.doll .bd::before{left:-14%;transform:rotate(16deg)}
+.doll .bd::after{right:-14%;transform:rotate(-16deg)}
+.person.talking .doll .bd::after{animation:armwave .35s ease-in-out infinite alternate}
+@keyframes armwave{from{transform:rotate(-150deg)}to{transform:rotate(-110deg)}}
+.storey:not(.locked):not(.keller)::after{content:"";position:absolute;left:1px;top:7px;bottom:-6px;width:5px;background:repeating-linear-gradient(0deg,#8a6040 0 2px,transparent 2px 7px);box-shadow:-1px 0 0 #8a6040,1px 0 0 #8a6040;opacity:.75;z-index:1}
+.lamp{transform-origin:top center;animation:lampswing 5s ease-in-out infinite alternate}
+@keyframes lampswing{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.room .f.tv{animation:tv 1.4s steps(2) infinite}
+@keyframes tv{0%{filter:drop-shadow(0 0 3px #9fd4ff)}50%{filter:drop-shadow(0 0 8px #c9b8ff) brightness(1.15)}}
+.steam{position:absolute;bottom:30px;width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.95);animation:smoke 2.4s ease-out infinite;opacity:0;z-index:2}
+.bubb{position:absolute;bottom:20px;width:7px;height:7px;border-radius:50%;border:1px solid rgba(110,170,230,.9);background:rgba(255,255,255,.55);animation:bubb 2.8s ease-in infinite;opacity:0;z-index:2}
+@keyframes bubb{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translate(7px,-42px)}}
+.room .f.pulse{animation:hpulse 1.8s ease-in-out infinite}
+@keyframes hpulse{50%{transform:scale(1.12);filter:drop-shadow(0 0 8px rgba(255,170,60,.9))}}
+.sun::before{content:"";position:absolute;inset:-130%;border-radius:50%;background:repeating-conic-gradient(rgba(255,250,210,.3) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 30%,transparent);mask:radial-gradient(closest-side,#000 30%,transparent);animation:spin 70s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tree .crown{animation:sway 6s ease-in-out infinite alternate;transform-origin:bottom center}
+@keyframes sway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+.hbird{position:absolute;left:-6%;z-index:1;display:flex;gap:1px;animation:flyby linear infinite}
+.hbird b{display:block;width:11px;height:6px;border-top:2px solid #3b4660;border-radius:50% 50% 0 0;transform-origin:bottom;animation:flap .45s ease-in-out infinite alternate}
+.hbird b:last-child{animation-delay:-.2s}
+@keyframes flyby{to{left:106%}}
+@keyframes flap{to{transform:scaleY(.35)}}
+.hbfly{position:absolute;font-size:15px;z-index:4;animation:flutter 9s ease-in-out infinite}
+.hbfly b{display:block;animation:wing .22s ease-in-out infinite alternate}
+@keyframes flutter{0%,100%{transform:translate(0,0)}25%{transform:translate(30px,-22px)}50%{transform:translate(56px,4px)}75%{transform:translate(18px,20px)}}
+@keyframes wing{to{transform:scaleX(.45)}}
+.hbuild{position:absolute;z-index:11;width:90px;height:60px;transform:translate(-50%,-90%);pointer-events:none}
+.hbuild i{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#e9e2d6);box-shadow:0 3px 6px rgba(0,0,0,.18);animation:puffy .32s ease-in-out infinite alternate}
+.hbuild i:nth-child(1){left:0;bottom:0;width:40%;height:55%}.hbuild i:nth-child(2){left:26%;bottom:16%;width:46%;height:72%;animation-delay:-.1s}
+.hbuild i:nth-child(3){right:0;bottom:0;width:40%;height:56%;animation-delay:-.2s}.hbuild i:nth-child(4){left:16%;bottom:-6%;width:34%;height:40%;animation-delay:-.15s}
+.hbuild span{position:absolute;left:58%;top:-22%;font-size:26px;transform-origin:20% 90%;animation:hammer .2s ease-in-out infinite alternate}
+.hbuild.out{animation:poof .5s forwards}
+@keyframes puffy{to{transform:scale(1.12) translateY(-4%)}}
+@keyframes hammer{from{transform:rotate(-35deg)}to{transform:rotate(15deg)}}
+@keyframes poof{to{transform:translate(-50%,-90%) scale(1.6);opacity:0}}
+.partyfx{position:absolute;inset:0;z-index:12;pointer-events:none}
+.fwh{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--c);opacity:0;animation:fwh 2.4s ease-out infinite;
+  box-shadow:0 -34px 0 1px var(--c),17px -29px 0 1px var(--c),29px -17px 0 1px var(--c),34px 0 0 1px var(--c),29px 17px 0 1px var(--c),17px 29px 0 1px var(--c),0 34px 0 1px var(--c),-17px 29px 0 1px var(--c),-29px 17px 0 1px var(--c),-34px 0 0 1px var(--c),-29px -17px 0 1px var(--c),-17px -29px 0 1px var(--c)}
+@keyframes fwh{0%{transform:scale(.05);opacity:0}12%{opacity:1}70%{opacity:.9}100%{transform:scale(1.25) translateY(8px);opacity:0}}
+.endbanner{position:absolute;left:50%;top:40%;transform:translateX(-50%);background:#fff;color:#c0245c;font-weight:bold;font-size:18px;padding:8px 18px;border-radius:20px;box-shadow:0 0 30px rgba(255,220,150,.9);white-space:nowrap;animation:pop .5s}
+@media (prefers-reduced-motion:reduce){.doll,.dog,.lamp,.tree .crown,.hbird,.hbfly,.sun::before{animation:none!important}}
 /* Planung */
 .panel{background:#fff;border-radius:24px;padding:12px;margin-top:10px;box-shadow:0 6px 20px rgba(60,40,20,.10)}
 .slots{display:flex;gap:8px;align-items:stretch}
@@ -363,6 +410,7 @@ function renderScene() {
   let sky = '<div class="sun"></div><div class="moon"></div>';
   for (let i = 0; i < 26; i++) sky += `<i class="star" style="left:${rnd(100)}%;top:${rnd(45)}%"></i>`;
   [[8, 70, 38], [18, 90, 52], [4, 56, 30]].forEach(([top, w, dur], i) => sky += `<div class="cloud" style="top:${top}%;width:${w}px;animation-duration:${dur}s;animation-delay:-${i * 13}s"></div>`);
+  if (s !== 'winter') for (let i = 0; i < 2; i++) sky += `<i class="hbird" style="top:${9 + i * 7}%;animation-duration:${22 + i * 7}s;animation-delay:-${i * 10 + rnd(6)}s"><b></b><b></b></i>`;
   sky += '<div class="hill h1"></div><div class="hill h2"></div>';
   [12, 28, 47, 63, 80, 92].forEach((x, i) => sky += `<div class="btree" style="left:${x}%;transform:scale(${0.7 + (i % 3) * 0.15})"><b></b><i></i></div>`);
   if (s === 'winter') for (let i = 0; i < 22; i++) sky += `<span class="snow" style="left:${rnd(100)}%;animation-duration:${5 + rnd(5)}s;animation-delay:-${rnd(8)}s">❄</span>`;
@@ -374,16 +422,16 @@ function renderScene() {
   const bild = (i, alt) => `<div class="bild">${al[i] ? `<img src="${al[i].src}" alt="">` : alt}</div>`;
   const lamp = '<div class="lamp"></div>';
   const room = (id, label, content, extra = '') => `<div class="room r-${id} ${extra}" data-r="${id}">${lamp}<span class="lbl">${label}</span>${content}</div>`;
-  const heat = d.heizung ? fe('♨️', 'l') + fe('🌍', 's')
+  const heat = d.heizung ? fe('♨️', 'l pulse') + fe('🌍', 's')
     : heatingBad() ? `<span class="alarm">${fe('🥶', 'l')}</span>` + fe('🔧', 's')
     : S.kaputt && S.notfix > 0 ? fe('🔥') + fe('🩹', 's') : fe('🔥') + fe('🛢️', 's');
   let h = `<div id="roofwrap"><div class="chimney">${(s === 'winter' || s === 'herbst') && !d.heizung && !heatingBad() ? '<i class="smoke"></i><i class="smoke"></i><i class="smoke"></i>' : ''}</div><div id="roof" class="${d.solar ? 'solar' : ''}"></div>${d.etage3 ? '<div class="dachfenster"></div>' : ''}</div>`;
   h += d.etage3 ? `<div class="storey">${room('dach', 'Dachstudio', fe('🧗‍♀️', 'l') + fe('🔭') + fe('🪴', 's'))}</div>`
     : `<div class="storey locked"><div class="room" data-r="dach">🚧 Dachboden – noch nicht ausgebaut</div></div>`;
-  h += d.etage2 ? `<div class="storey">${room('gast', 'Gästezimmer', fe('🛏️', 'l') + fe('🌸', 's') + fe('🧳', 's'))}${room('buero', 'Büro', fe('🖥️') + fe('📚', 's') + fe('🐼', 's') + bild(1, '🎓'))}</div>`
+  h += d.etage2 ? `<div class="storey">${room('gast', 'Gästezimmer', fe('🛏️', 'l') + fe('🌸', 's') + fe('🧳', 's'))}${room('buero', 'Büro', fe('🖥️', 'tv') + fe('📚', 's') + fe('🐼', 's') + bild(1, '🎓'))}</div>`
     : `<div class="storey locked"><div class="room" data-r="gast">🚧 2. Etage – Rohbau</div></div>`;
-  h += `<div class="storey">${room('schlaf', 'Schlafzimmer', fe('🛏️', 'l') + fe('🧸', 's') + fe('🛏️') + bild(0, '💕'))}${room('bad', 'Bad', fe('🛁', 'l') + fe('🪥', 's') + fe('🦆', 's'))}</div>`;
-  h += `<div class="storey"><div class="door"></div>${room('wohn', 'Wohnzimmer', (d.renov ? fe('🛋️', 'l') + fe('📺') + fe('🪴', 's') : fe('🛋️', 'l') + fe('📦') + fe('📦', 's')) + (d.smarthome ? fe('🤖', 's') : '') + (d.renov ? bild(2, '🐼') : ''), d.renov ? '' : 'alt')}${room('kueche', 'Küche', d.renov ? fe('🍳') + fe('🧁', 's') + fe('☕', 's') + fe('🐱', 's') : fe('🍳') + fe('🪣', 's'), d.renov ? '' : 'alt')}</div>`;
+  h += `<div class="storey">${room('schlaf', 'Schlafzimmer', fe('🛏️', 'l') + fe('🧸', 's') + fe('🛏️') + bild(0, '💕'))}${room('bad', 'Bad', fe('🛁', 'l') + fe('🪥', 's') + fe('🦆', 's') + '<i class="bubb" style="left:30%"></i><i class="bubb" style="left:38%;animation-delay:.9s"></i><i class="bubb" style="left:26%;animation-delay:1.8s"></i>')}</div>`;
+  h += `<div class="storey"><div class="door"></div>${room('wohn', 'Wohnzimmer', (d.renov ? fe('🛋️', 'l') + fe('📺', 'tv') + fe('🪴', 's') : fe('🛋️', 'l') + fe('📦') + fe('📦', 's')) + (d.smarthome ? fe('🤖', 's') : '') + (d.renov ? bild(2, '🐼') : ''), d.renov ? '' : 'alt')}${room('kueche', 'Küche', (d.renov ? fe('🍳') + fe('🧁', 's') + fe('☕', 's') + fe('🐱', 's') : fe('🍳') + fe('🪣', 's')) + '<i class="steam" style="left:32%"></i><i class="steam" style="left:36%;animation-delay:1.2s"></i>', d.renov ? '' : 'alt')}</div>`;
   h += `<div class="storey keller">${room('keller', 'Keller · ' + (d.heizung ? 'Wärmepumpe' : heatingBad() ? 'Heizung kaputt!' : 'alte Heizung'), heat + (d.strom ? fe('⚡', 's') : fe('🔌', 's')))}</div>`;
   $('#house').innerHTML = h;
   document.querySelectorAll('#house .room').forEach((r) => ROOMS[r.dataset.r] = r);
@@ -391,6 +439,7 @@ function renderScene() {
   // Garten
   let g = `<div class="tree"><div class="crown"></div><div class="trunk"></div></div><div class="fence">${'<i></i>'.repeat(12)}</div>`;
   if (s === 'fruehling' || s === 'sommer') g += `<div class="gi" style="left:34%;bottom:0;font-size:18px">${s === 'fruehling' ? '🌷🌼🌷' : '🌻🌸🌻'}</div>`;
+  if (s === 'fruehling' || s === 'sommer') g += '<i class="hbfly" style="left:10%;bottom:40%"><b>🦋</b></i><i class="hbfly" style="left:40%;bottom:60%;animation-delay:-4s;animation-duration:11s"><b>🦋</b></i>';
   if (s === 'winter') g += '<div class="gi" style="left:36%;bottom:0;font-size:30px">⛄</div>';
   if (s === 'herbst') g += '<div class="gi" style="left:36%;bottom:0;font-size:20px">🎃🍄</div>';
   if (d.huette) g += '<div class="huette"><div class="rf"></div><div class="bd"></div><div class="nm">ELMO</div></div>';
@@ -414,8 +463,9 @@ function fitHouse() {
 /* Figuren mit Foto-Gesichtern */
 const people = {};
 const COLORS = { olivia: '#e0457b', martin: '#3d6fb5', ava: '#f2a33a', oma: '#8e6bbf', jan: '#2f9e8f', klee: '#7d7d7d' };
-const dollHtml = (id, h) => `<div class="doll" style="--h:${h}px;--c:${COLORS[id] || '#888'}">${F(id, h, id === 'klee' ? '' : 'nobadge')}<div class="bd"></div><div class="lg"><i></i><i></i></div></div><span class="zz">💤</span>`;
-const dogHtml = (h) => `<div class="dog" style="--h:${h}px">${F('elmo', h, 'nobadge')}<div class="bd"></div></div><span class="zz">💤</span>`;
+const dly = () => `--d:-${(Math.random() * 3).toFixed(2)}s`;
+const dollHtml = (id, h) => `<div class="doll" style="--h:${h}px;--c:${COLORS[id] || '#888'};${dly()}">${F(id, h, id === 'klee' ? '' : 'nobadge')}<div class="bd"></div><div class="lg"><i></i><i></i></div></div><span class="zz">💤</span>`;
+const dogHtml = (h) => `<div class="dog" style="--h:${h}px;${dly()}">${F('elmo', h, 'nobadge')}<div class="bd"></div></div><span class="zz">💤</span>`;
 function availRooms() {
   const r = ['wohn', 'kueche', 'schlaf', 'bad', 'garten', 'garten'];
   if (S.done.etage2) r.push('buero', 'gast');
@@ -454,6 +504,31 @@ function renderPeople() {
   wander(true);
 }
 function setPos(el, p) { el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; }
+// Läuft über die Leiter am Hausrand von Etage zu Etage und durch die Haustür in den Garten
+function moveTo(el, p, speed = 7) {
+  clearTimeout(el._walkT);
+  const sb = $('#scene').getBoundingClientRect(), hb = $('#house').getBoundingClientRect();
+  const sx = hb.left - sb.left + 16 * (window.HK || 1), gy = roomPos('wohn').y;
+  const outside = (x) => x > hb.right - sb.left;
+  let cx = parseFloat(el.style.left), cy = parseFloat(el.style.top);
+  if (isNaN(cx) || isNaN(cy)) { setPos(el, p); return; }
+  const legs = [];
+  if (outside(cx) && Math.abs(cy - gy) > 4) legs.push({ x: cx, y: gy });
+  const fy = outside(cx) ? gy : cy, ty = outside(p.x) ? gy : p.y;
+  if (Math.abs(fy - ty) > 14) legs.push({ x: sx, y: fy }, { x: sx, y: ty });
+  if (outside(p.x) && Math.abs(p.y - ty) > 4) legs.push({ x: p.x, y: ty });
+  legs.push(p);
+  el.classList.add('walk');
+  const step = () => {
+    const q = legs.shift();
+    if (!q) { el.classList.remove('walk'); el.style.transition = ''; el._walkT = null; return; }
+    const d = Math.max(250, Math.hypot(q.x - cx, q.y - cy) * speed);
+    el.style.transition = `left ${d}ms linear, top ${d}ms linear`;
+    setPos(el, q); cx = q.x; cy = q.y;
+    el._walkT = setTimeout(step, d);
+  };
+  step();
+}
 function wander(instant) {
   if ($('#scene').classList.contains('night')) return;
   const rooms = availRooms();
@@ -464,13 +539,13 @@ function wander(instant) {
     else if (id === 'klee') room = 'zaun';
     else if ((id === 'oma' || id === 'jan') && S.done.etage2 && Math.random() < .4) room = 'gast';
     else room = rooms[rnd(rooms.length)];
-    if (!instant && Math.random() < 0.35) return; // manche bleiben stehen
+    if (!instant && (Math.random() < 0.35 || el._walkT)) return; // manche bleiben stehen
     const slot = used[room] = (used[room] ?? -1) + 1;
     let p = roomPos(room, slot % 3);
     if (id === 'klee') p = { x: p.x + 8, y: p.y };
     if (id === 'elmo' && room === 'zaun') p = { x: p.x - 36, y: p.y };
     if (instant) { el.style.transition = 'none'; setPos(el, p); el.offsetHeight; el.style.transition = ''; }
-    else { el.classList.add('walk'); setPos(el, p); setTimeout(() => el.classList.remove('walk'), 1800); }
+    else moveTo(el, p);
   });
 }
 function bedtime() {
@@ -478,10 +553,11 @@ function bedtime() {
   S.guests.forEach((g, i) => people[g] && setPos(people[g], roomPos(S.done.etage2 ? 'gast' : 'wohn', i)));
   if (people.elmo) setPos(people.elmo, roomPos(S.done.huette ? 'garten' : 'wohn', S.done.huette ? -0.6 : 2));
 }
-setInterval(() => wander(false), 3500);
+setInterval(() => wander(false), 4200);
 window.addEventListener('resize', () => { const k = window.HK; fitHouse(); if (Math.abs((window.HK || 1) - (k || 1)) > .05) renderPeople(); else wander(true); });
 function say(id, text) {
   const el = people[id]; if (!el) return;
+  el.classList.add('talking'); setTimeout(() => el.classList.remove('talking'), 2400);
   const b = document.createElement('div'); b.className = 'bubbleS'; b.textContent = text;
   b.style.left = el.style.left; b.style.top = (parseFloat(el.style.top) - 44) + 'px';
   $('#scene').appendChild(b); setTimeout(() => b.remove(), 2600);
@@ -643,8 +719,22 @@ async function runWeek() {
   wander(false);
 }
 
+const PROJ_ROOM = { heizung: 'keller', strom: 'wohn', renov: 'kueche', etage2: 'gast', etage3: 'dach', pool: 'pool', huette: 'garten', smarthome: 'wohn', solar: 'dach', garten: 'garten', streichen: 'schlaf' };
+function buildFx(id) {
+  return new Promise((res) => {
+    const room = PROJ_ROOM[id] || 'wohn';
+    const pos = room === 'pool' ? roomPos('garten', 1) : roomPos(room, 1);
+    const d = document.createElement('div'); d.className = 'hbuild';
+    d.style.left = pos.x + 'px'; d.style.top = pos.y + 'px';
+    d.innerHTML = '<i></i><i></i><i></i><i></i><span>🔨</span>';
+    $('#scene').appendChild(d);
+    setTimeout(() => { d.classList.add('out'); res(); setTimeout(() => d.remove(), 550); }, 1100);
+  });
+}
 async function finishProject(p) {
   S.done[p.id] = true;
+  await buildFx(p.id);
+  renderScene();
   apply({ glueck: 8 }, []);
   confetti(25);
   let extra = '';
@@ -792,7 +882,21 @@ async function randomEvent() {
 }
 
 /* ---------------- Ende nach 2 Jahren ---------------- */
+function celebrate() {
+  return new Promise((res) => {
+    const sc = $('#scene');
+    sc.classList.add('night');
+    const cols = ['#ff5e8a', '#ffd36b', '#7ee081', '#5ec8ff', '#c48af0'];
+    const f = document.createElement('div'); f.className = 'partyfx';
+    f.innerHTML = Array.from({ length: 7 }, (_, i) => `<i class="fwh" style="left:${8 + i * 14}%;top:${8 + (i % 3) * 9}%;--c:${cols[i % 5]};animation-delay:${(i * 0.4).toFixed(1)}s"></i>`).join('') + '<div class="endbanner">Zwei Jahre in unserem Haus 💖</div>';
+    sc.appendChild(f);
+    Object.values(people).forEach((el, i) => { const g = roomPos('garten', 0); moveTo(el, { x: g.x - 20 + i * 15, y: g.y }, 4); });
+    confetti(30, ['🎆', '🎇', '✨', '💖']);
+    setTimeout(() => res(f), 4500);
+  });
+}
 async function ending() {
+  const fx = await celebrate();
   const avg = Math.round(S.sumG / WEEKS);
   const nDone = PROJ.filter((p) => S.done[p.id]).length;
   const score = Math.round(avg * 0.45 + (S.herz + S.ava + S.elmo) / 3 * 0.2 + nDone / PROJ.length * 35);
@@ -813,11 +917,11 @@ async function ending() {
       <li>🥋 Judo-Stunden mit Ava: <b>${S.judo}</b></li>
       <li>🚲 Fahrrad-Kilometer: <b>${S.km}</b></li>
       <li>💑 Date-Abende: <b>${S.dates}</b></li>
-      <li>👵 Besuche von Oma Stefania: <b>${S.oma}</b> · 🧰 von Jan: <b>${S.jan}</b></li>
+      <li>👵 Besuche von Oma Stefania: <b>${S.oma}</b> · 🧰 von Opa Jan: <b>${S.jan}</b></li>
       <li>🐶 Herr Klee verjagt: <b>${S.klee}×</b>${S.kleeFreund ? ' – jetzt ist er ein Freund 🎂' : ''}</li>
     </ul>
     <p style="text-align:center;font-weight:bold">Und wenn sie nicht ausgezogen sind, dann wohnen sie dort noch heute. 💖</p>`,
-    [{ t: '🔄 Nochmal zwei Jahre spielen', main: true }, { t: 'Haus noch anschauen' }]).then((c) => { if (c === 0) { S = fresh(); store(); renderAll(); intro(); } });
+    [{ t: '🔄 Nochmal zwei Jahre spielen', main: true }, { t: 'Haus noch anschauen' }]).then((c) => { fx.remove(); $('#scene').classList.remove('night'); if (c === 0) { S = fresh(); store(); renderAll(); intro(); } else renderPeople(); });
 }
 
 /* ---------------- Start ---------------- */

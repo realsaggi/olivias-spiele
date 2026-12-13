@@ -8,48 +8,91 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐼</text></svg>">
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#3a1f4a;
-  background:radial-gradient(circle at 20% 10%,#ffe3f1 0,#ffc6df 35%,#b9e3c4 100%);display:flex;flex-direction:column;align-items:center;padding:20px 12px}
-h1{font-size:clamp(30px,8vw,48px);margin:10px 0 4px;color:#fff;text-shadow:0 3px 0 #e0457b,0 6px 14px rgba(80,0,60,.3);text-align:center}
-p.sub{margin:0 0 16px;font-weight:bold;color:#6b3f7a;text-align:center}
-.faces{display:flex;gap:8px;justify-content:center;margin:6px 0 18px;flex-wrap:wrap}
-a.game{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;background:#fff;border-radius:24px;padding:16px;width:min(94vw,480px);margin:8px 0;box-shadow:0 8px 24px rgba(60,0,60,.15);transition:transform .15s}
+body{margin:0;min-height:100vh;font-family:"Nunito","Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#3a1f4a;
+  background:radial-gradient(circle at 15% 0,#ffe3f1 0,transparent 45%),radial-gradient(circle at 100% 30%,#e3f4ff 0,transparent 40%),linear-gradient(#ffd3e6,#d9f0dc);
+  display:flex;flex-direction:column;align-items:center;padding:22px 12px 28px;overflow-x:hidden}
+.floaty{position:fixed;top:105vh;font-size:22px;opacity:.5;pointer-events:none;animation:up linear infinite;z-index:0}
+@keyframes up{to{transform:translateY(-125vh) rotate(30deg)}}
+header{position:relative;z-index:1;text-align:center}
+h1{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:clamp(38px,10vw,58px);margin:4px 0 2px;color:#fff;text-shadow:0 3px 0 #e0457b,0 8px 18px rgba(120,0,70,.3)}
+p.sub{margin:0 0 12px;font-weight:bold;color:#6b3f7a}
+.faces{display:flex;gap:8px;justify-content:center;margin:6px 0 6px;flex-wrap:wrap}
+.polas{display:flex;justify-content:center;margin:10px 0 4px}
+.pola{width:92px;background:#fff;padding:5px 5px 18px;border-radius:4px;box-shadow:0 6px 16px rgba(60,0,40,.25);margin:0 -6px}
+.pola img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.pola:nth-child(1){transform:rotate(-8deg)}.pola:nth-child(2){transform:translateY(-8px) rotate(3deg);z-index:2}.pola:nth-child(3){transform:rotate(8deg)}
+main{position:relative;z-index:1;display:flex;flex-direction:column;gap:14px;width:min(94vw,500px);margin-top:10px}
+a.game{display:block;text-decoration:none;color:inherit;background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 10px 26px rgba(60,0,60,.16);transition:transform .15s}
 a.game:active{transform:scale(.97)}
-a.game .ico{font-size:56px}
-a.game h2{margin:0 0 4px;font-size:21px;color:#e0457b}
-a.game p{margin:0;font-size:14px;line-height:1.35}
-button{margin-top:14px;border:0;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:bold;background:#6b3fa0;color:#fff;cursor:pointer;font-family:inherit}
-.muted{color:#7a5a88;font-size:12px;margin-top:18px;text-align:center}
+a.game:focus-visible{outline:4px solid #e0457b;outline-offset:3px}
+.banner{position:relative;height:96px;overflow:hidden;display:flex;align-items:flex-end;padding:0 16px 10px}
+.banner h2{position:relative;z-index:2;margin:0;font-size:25px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.18),0 3px 12px rgba(0,0,0,.25)}
+.banner .big{position:absolute;right:14px;bottom:4px;font-size:60px;z-index:2;filter:drop-shadow(0 4px 4px rgba(0,0,0,.2))}
+.neu{position:absolute;left:14px;top:12px;z-index:3;background:#fff;color:#2a7a43;font-weight:bold;font-size:12px;border-radius:10px;padding:3px 9px}
+.b-garden{background:radial-gradient(circle at 82% 18%,#fff3a8 0 6%,transparent 7%),linear-gradient(#8fd3ff 0 52%,#7ccc5e 52%,#4f9a3c)}
+.b-garden::before{content:"🌷🌼🌸🌻🌷🌼🌸🌻🌷🌼";position:absolute;left:0;bottom:30px;font-size:18px;letter-spacing:5px;white-space:nowrap;opacity:.9}
+.b-panda{background:radial-gradient(circle at 20% 20%,#ffd1e6,transparent 50%),linear-gradient(135deg,#c79ae6,#ff8fbf)}
+.b-panda::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 34px,rgba(70,160,70,.45) 34px 40px,transparent 40px 70px)}
+.b-haus{background:linear-gradient(#ffe2b8 0 55%,#9ad37a 55%)}
+.b-haus::before{content:"";position:absolute;left:42%;bottom:24px;width:70px;height:44px;background:#f3e3cf;box-shadow:inset 0 -12px 0 #e8d3b8}
+.b-haus::after{content:"";position:absolute;left:calc(42% - 8px);bottom:66px;width:86px;height:30px;background:#b04a37;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.txt{padding:12px 16px 14px}
+.txt p{margin:0;font-size:14.5px;line-height:1.45}
+.prog{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;font-weight:bold;color:#7a5a88}
+.bar{flex:1;height:8px;border-radius:5px;background:#f1e6f4;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#ff8fbf,#e0457b)}
+.g .bar i{background:linear-gradient(90deg,#7ccc5e,#3f9f5a)}
+.h .bar i{background:linear-gradient(90deg,#ffd36b,#f3a712)}
+button{margin-top:18px;border:0;border-radius:999px;padding:11px 20px;font-size:15px;font-weight:bold;background:#6b3fa0;color:#fff;cursor:pointer;font-family:inherit;position:relative;z-index:1}
+.muted{color:#7a5a88;font-size:12px;margin-top:16px;text-align:center;position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){.floaty{display:none}}
 </style>
 </head>
 <body>
-  <h1>Für Olivia 🐼💖</h1>
-  <p class="sub">Drei Spiele – mit Pandas, Katzen, Elmo und der ganzen Familie</p>
-  <div class="faces" id="faces"></div>
-  <a class="game" href="panda-zauber.html">
-    <div class="ico">🍬</div>
-    <div><h2>Olivias Panda-Zauber</h2><p>Bonbons tauschen, Reihen bilden und Ritter Martin, Königsmutter Stefania und Königskind Ava vom Wütenden Wolfgang befreien.</p></div>
-  </a>
-  <a class="game" href="unser-haus.html">
-    <div class="ico">🏡</div>
-    <div><h2>Unser Haus</h2><p>Zwei Jahre Familienleben: renovieren, Erdwärme, Pool, neue Etagen – und Elmo verjagt Herrn Klee.</p></div>
-  </a>
-  <a class="game" href="olivias-garden.html">
-    <div class="ico">🌷</div>
-    <div><h2>Olivia's Garden <small style="font-size:12px;background:#3f9f5a;color:#fff;border-radius:8px;padding:2px 6px;vertical-align:middle">NEU</small></h2><p>Knifflige Garten-Level lösen und aus dem verwilderten Garten ein Paradies machen – mit Ava, Elmo, Oma und Opa, den Nachbarn, Freunden und einem gar nicht so wütenden Wolf.</p></div>
-  </a>
+  <header>
+    <h1>Für Olivia</h1>
+    <p class="sub">Drei Spiele mit Pandas, Katzen, Elmo und der ganzen Familie</p>
+    <div class="faces" id="faces"></div>
+    <div class="polas" id="polas"></div>
+  </header>
+  <main>
+    <a class="game g" href="olivias-garden.html">
+      <div class="banner b-garden"><span class="neu">Neu</span><h2>Olivia's Garden</h2><span class="big">🌷</span></div>
+      <div class="txt"><p>Knifflige Garten-Level lösen und aus dem verwilderten Garten ein Paradies machen – mit Ava, Elmo, Oma und Opa, den Nachbarn, Freunden und einem gar nicht so wütenden Wolf.</p><div class="prog" id="pGarden"></div></div>
+    </a>
+    <a class="game" href="panda-zauber.html">
+      <div class="banner b-panda"><h2>Olivias Panda-Zauber</h2><span class="big">🐼</span></div>
+      <div class="txt"><p>Bonbons tauschen, Reihen bilden und Ritter Martin, Königsmutter Stefania und Königskind Ava vom Wütenden Wolfgang befreien – und danach sein Geheimnis lüften.</p><div class="prog" id="pPanda"></div></div>
+    </a>
+    <a class="game h" href="unser-haus.html">
+      <div class="banner b-haus"><h2>Unser Haus</h2><span class="big">🏡</span></div>
+      <div class="txt"><p>Zwei Jahre Familienleben: renovieren, Erdwärme, Pool, neue Etagen – und Elmo verjagt Herrn Klee.</p><div class="prog" id="pHaus"></div></div>
+    </a>
+  </main>
   <button id="btnFotos" style="display:none">📷 Familienfotos freischalten</button>
   <p class="muted">Tipp: Im Handy-Browser über „Zum Startbildschirm hinzufügen“ wie eine App speichern.</p>
 <script src="familie.js"></script>
 <script src="fotos.js" onerror="void 0"></script>
 <script src="fotos.enc.js" onerror="void 0"></script>
 <script>
+const get = (k) => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch (e) { return null; } };
+const prog = (id, pct, label) => { document.getElementById(id).innerHTML = `<span>${label}</span><span class="bar"><i style="width:${Math.max(3, Math.min(100, pct))}%"></i></span>`; };
+function progress() {
+  const g = get('oliviasgarden_v1'), p = get('pandazauber_v1'), h = get('unserhaus_v1');
+  if (g && g.level) { const n = Object.keys(g.done || {}).length; prog('pGarden', n / 36 * 100, g.finale ? '🏆 Durchgespielt' : `Level ${g.level} · ${n} von 36 Aufgaben`); } else prog('pGarden', 0, 'Noch nicht gespielt');
+  if (p && p.unlocked) prog('pPanda', p.done2 ? 100 : (p.unlocked - 1) / 18 * 100, p.done2 ? '🎂 Durchgespielt' : `Level ${Math.min(18, p.unlocked)} von 18`); else prog('pPanda', 0, 'Noch nicht gespielt');
+  if (h && h.week) prog('pHaus', Math.min(104, h.week - 1) / 104 * 100, h.week > 104 ? '🏡 Zwei Jahre geschafft' : `Woche ${h.week} von 104`); else prog('pHaus', 0, 'Noch nicht gespielt');
+}
 function draw() {
   document.getElementById('faces').innerHTML = ['martin', 'olivia', 'ava', 'elmo'].map((w) => FAM.face(w, w === 'olivia' ? 84 : 62)).join('');
+  const al = FAM.album();
+  document.getElementById('polas').innerHTML = al.length ? [5, 0, 6].map((i) => al[i] ? `<div class="pola"><img src="${al[i].src}" alt=""></div>` : '').join('') : '';
   document.getElementById('btnFotos').style.display = FAM.hasEnc() && !FAM.has() ? '' : 'none';
 }
+const fl = ['🐼', '🌷', '🍬', '🐱', '🌸', '🐶', '⭐'];
+for (let i = 0; i < 10; i++) { const s = document.createElement('span'); s.className = 'floaty'; s.textContent = fl[i % fl.length]; s.style.left = Math.random() * 100 + 'vw'; s.style.animationDuration = 16 + Math.random() * 14 + 's'; s.style.animationDelay = -Math.random() * 30 + 's'; document.body.appendChild(s); }
 document.getElementById('btnFotos').onclick = () => FAM.askPassword((ok) => ok && draw());
-FAM.init().then(() => { draw(); FAM.autoAsk((ok) => ok && draw()); }); draw();
+FAM.init().then(() => { draw(); FAM.autoAsk((ok) => ok && draw()); }); draw(); progress();
 </script>
 </body>
 </html>
