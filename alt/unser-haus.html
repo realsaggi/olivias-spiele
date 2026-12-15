@@ -834,10 +834,57 @@ function renderTitle() {
   $('#titleFaces').innerHTML = ['martin', 'olivia', 'ava', 'elmo'].map((w) => F(w, w === 'olivia' ? 78 : 60)).join('');
   $('#lockCard').style.display = FAM.hasEnc() && !FAM.has() ? '' : 'none';
 }
+/* ---------- Spielstand-Schutz (16.12.2026) ----------
+   Vor jedem Zurücksetzen wird der alte Stand gesichert, beim Start wird immer gefragt. */
+const BACKUPKEY = 'unserhaus_backup_v1';
+const readSave = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const _storeOrig = store;
+store = function () {
+  try {
+    const cur = readSave(SAVEKEY), bk = readSave(BACKUPKEY);
+    if (cur && cur.week > 1 && cur.week > S.week + 1 && (!bk || cur.week >= bk.week)) localStorage.setItem(BACKUPKEY, JSON.stringify(cur));
+  } catch (e) {}
+  _storeOrig();
+};
+function vorlage(w) {
+  const s = fresh();
+  const order = ['huette', 'streichen', 'garten', 'strom', 'heizung', 'smarthome', 'renov', 'pool', 'solar', 'etage2', 'etage3'];
+  order.slice(0, w >= 70 ? 9 : 8).forEach((id) => { s.done[id] = true; });
+  Object.assign(s, { week: w, money: w >= 70 ? 16000 : 14000, glueck: 78, energie: 72, herz: 80, ava: 82, elmo: 84, color: '#f3d9c4',
+    judo: Math.round(w / 6), km: w * 9, dates: Math.round(w / 8), klee: 3, kleeFreund: w >= 70, oma: 2, jan: 2, sumG: (w - 1) * 72 });
+  return s;
+}
 const hasSave = load();
-$('#btnCont').style.display = hasSave && S.week > 1 ? '' : 'none';
-$('#btnNew').onclick = () => { S = fresh(); store(); $('#titleScreen').remove(); renderAll(); intro(); };
-$('#btnCont').onclick = () => { $('#titleScreen').remove(); renderAll(); if (S.week > WEEKS) ending(); };
+const startGame = (state, neu) => { S = state; store(); $('#titleScreen').remove(); renderAll(); if (neu) intro(); else if (S.week > WEEKS) ending(); };
+(() => {
+  const box = $('#btnNew').parentNode, cont = $('#btnCont'), neu = $('#btnNew');
+  if (hasSave && S.week > 1) {
+    cont.style.display = '';
+    cont.innerHTML = `⏯ Auf diesem Handy weiterspielen<br><small style="font-weight:normal">Woche ${S.week} von ${WEEKS}</small>`;
+    box.insertBefore(cont, neu);
+    neu.style.background = 'linear-gradient(#cfd6dc,#aab4bd)'; neu.style.boxShadow = '0 3px 0 #7c8790'; neu.style.color = '#33404a';
+  } else cont.style.display = 'none';
+  const rest = document.createElement('div');
+  rest.style.cssText = 'margin-top:10px;padding:10px;border-radius:16px;background:#fff4e0;font-size:14px;text-align:left';
+  const bk = readSave(BACKUPKEY);
+  const opts = [];
+  if (bk && bk.week > 1 && !(hasSave && S.week >= bk.week)) opts.push(['bk', `💾 Gesicherten Spielstand laden (Woche ${bk.week})`]);
+  opts.push(['w56', '🏡 Mit dem halben Spiel weitermachen (Woche 56, 8 Projekte fertig)']);
+  opts.push(['w70', '🏡 Schon weiter: Woche 70 (9 Projekte fertig)']);
+  rest.innerHTML = `<b>🛟 Spielstand weg?</b> Hier kannst du zurückspringen:` +
+    opts.map(([k, t]) => `<button class="choice" data-r="${k}" style="display:block;width:100%;margin-top:6px;text-align:left">${t}</button>`).join('');
+  box.after(rest);
+  rest.querySelectorAll('[data-r]').forEach((b) => b.onclick = () => {
+    const k = b.dataset.r;
+    if (hasSave && S.week > 1 && !confirm(`Dein jetziger Stand (Woche ${S.week}) wird dabei gesichert. Weiter?`)) return;
+    startGame(k === 'bk' ? Object.assign(fresh(), readSave(BACKUPKEY)) : vorlage(k === 'w56' ? 56 : 70), false);
+  });
+  neu.onclick = () => {
+    if (hasSave && S.week > 1 && !confirm(`Wirklich ein neues Spiel? Dein Spielstand (Woche ${S.week}) wird gesichert und kann über „Spielstand weg?“ zurückgeholt werden.`)) return;
+    startGame(fresh(), true);
+  };
+  cont.onclick = () => startGame(S, false);
+})();
 $('#btnFotos').onclick = () => FAM.askPassword((ok) => ok && renderTitle());
 $('#camBtn').onclick = () => FAM.askPassword((ok) => ok && renderAll());
 FAM.init().then(() => { renderTitle(); FAM.autoAsk((ok) => ok && renderTitle()); });
