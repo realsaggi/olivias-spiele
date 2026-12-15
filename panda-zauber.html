@@ -564,7 +564,7 @@ function setup() {
   drawFrost();
 
 /* Einmaliger Geschenk-Bonus: 2 Bonus-Bomben (eigener Speicherplatz, Spielstand bleibt unberührt) */
-try { const BK = 'pandazauber_bonusbomben_v1'; let bn = localStorage.getItem(BK); if (bn === null) bn = '2';
+try { const BK = 'pandazauber_bonusbomben_v1'; let bn = localStorage.getItem(BK); if (bn === null) bn = '2'; if (!localStorage.getItem(BK + '_extra1')) { bn = String(+bn + 1); localStorage.setItem(BK + '_extra1', '1'); localStorage.setItem(BK, bn); }
   if (+bn > 0) { const cand = grid.flat().filter((x) => x && x.t < 6 && !x.sp); const bt = cand[Math.floor(Math.random() * cand.length)];
     if (bt) { bt.sp = 'bomb'; paint(bt); localStorage.setItem(BK, String(+bn - 1)); setTimeout(() => floatText('🎁 Bonus-Bombe für Profi-Panda Olivia!', 3, 0, 17), 700); } } } catch (e) {}
   grid.flat().forEach((t) => place(t, true));
