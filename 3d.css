@@ -1,0 +1,81 @@
+/* 3D-Optik für alle Olivia-Spiele – nur Aussehen, keine Spiel-Logik, Spielstände bleiben unberührt */
+
+/* ---------- Spielsteine: glänzende, gewölbte Bonbons ---------- */
+.tile .in{
+  box-shadow:
+    inset 0 -6px 0 rgba(0,0,0,.16),
+    inset 0 -10px 14px rgba(0,0,0,.10),
+    inset 0 8px 10px -4px rgba(255,255,255,.85),
+    0 4px 0 rgba(0,0,0,.10),
+    0 7px 10px rgba(0,0,0,.22) !important;
+  transform: translateZ(0);
+}
+.tile:not(.sp-bomb) .in::before{
+  content:"";position:absolute;left:14%;top:7%;width:46%;height:26%;
+  border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse at 40% 40%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%);
+  transform:rotate(-14deg);
+}
+.tile .em{
+  position:relative;z-index:1;
+  filter:drop-shadow(0 3px 0 rgba(0,0,0,.18)) drop-shadow(0 5px 4px rgba(0,0,0,.22)) !important;
+}
+.tile.sel .in{transform:translateY(-3px) scale(1.06)}
+
+/* ---------- Spielbrett: Rahmen mit Tiefe ---------- */
+#board{
+  border-radius:20px;
+  box-shadow:
+    0 0 0 6px rgba(255,255,255,.55),
+    0 0 0 9px rgba(0,0,0,.06),
+    0 12px 0 6px rgba(0,0,0,.10),
+    0 22px 36px rgba(0,0,0,.28),
+    inset 0 4px 14px rgba(0,0,0,.18);
+}
+.cellbg{box-shadow:inset 0 3px 6px rgba(0,0,0,.12),inset 0 -2px 0 rgba(255,255,255,.35)}
+
+/* ---------- Knöpfe: dicker, glänzender ---------- */
+.btn,.lv{position:relative;overflow:hidden}
+.btn::after,.lv::after{
+  content:"";position:absolute;left:8%;right:8%;top:3px;height:42%;
+  border-radius:999px;pointer-events:none;
+  background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0));
+}
+.btn{text-shadow:0 2px 0 rgba(0,0,0,.18)}
+
+/* ---------- Karten, Panels, Fenster: schwebend ---------- */
+.card,.panel,.modal,.box,.dlg{
+  box-shadow:
+    0 2px 0 rgba(255,255,255,.9) inset,
+    0 -3px 0 rgba(0,0,0,.05) inset,
+    0 6px 0 rgba(0,0,0,.06),
+    0 16px 34px rgba(40,0,40,.22) !important;
+}
+
+/* ---------- Figuren und Gesichter mit Schatten ---------- */
+.fam-face{filter:drop-shadow(0 4px 3px rgba(0,0,0,.28))}
+
+/* ---------- Unser Haus: Räume mit Raumtiefe ---------- */
+.room{
+  background-image:
+    linear-gradient(rgba(0,0,0,.10),rgba(0,0,0,0) 30%),
+    linear-gradient(90deg,rgba(0,0,0,.08),rgba(0,0,0,0) 12%,rgba(0,0,0,0) 88%,rgba(0,0,0,.08));
+}
+.room::after{
+  height:12px !important;
+  box-shadow:inset 0 3px 3px rgba(0,0,0,.25);
+  background:
+    linear-gradient(rgba(255,255,255,.18),rgba(0,0,0,.12)),
+    repeating-linear-gradient(90deg,#c58f5c 0 22px,#b07c4c 22px 24px) !important;
+}
+.room .f{filter:drop-shadow(0 4px 2px rgba(0,0,0,.30)) drop-shadow(0 1px 0 rgba(0,0,0,.2)) !important}
+
+/* ---------- Startseite: Spielkarten kippen leicht ---------- */
+a.game{
+  transition:transform .25s ease, box-shadow .25s ease;
+  box-shadow:0 6px 0 rgba(0,0,0,.08),0 14px 28px rgba(60,0,60,.20) !important;
+}
+a.game:active{transform:translateY(4px) scale(.98)}
+@media (hover:hover){a.game:hover{transform:perspective(600px) rotateX(4deg) translateY(-3px)}}
+
+@media (prefers-reduced-motion:reduce){a.game,a.game:hover{transition:none;transform:none}}

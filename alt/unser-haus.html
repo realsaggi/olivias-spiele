@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#4a8f5c">
+<title>Unser Haus – Das Familienleben-Spiel</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏡</text></svg>">
+<style>
+:root{--wall:#e8dccb;--ink:#2f3a2f;--grun:#3f8f5a;--pink:#e0457b;--sky1:#7cc7ff;--sky2:#e6f6ff;--gras1:#8fd16a;--gras2:#4f9c3a;--hill1:#a5dd85;--hill2:#7cc261;--erde:#8a6a4f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{font-family:"Nunito","Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);background:linear-gradient(#f3efe6,#e6efe2);user-select:none;-webkit-user-select:none;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:820px;margin:0 auto;padding:8px}
+/* Kopf */
+header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-bottom:8px;background:#fff;border-radius:22px;padding:8px 12px;box-shadow:0 4px 16px rgba(60,40,20,.10)}
+header .fam{display:flex;align-items:center;gap:0}
+header .fam > div{margin-left:-8px}
+header .fam > div:first-child{margin-left:0}
+header h1{font-size:19px;margin:0 6px;letter-spacing:.3px}
+.chip{background:#f5f1ea;border-radius:999px;padding:6px 12px;font-weight:bold;font-size:14px;white-space:nowrap}
+.chip.geld{background:#e8f6ea;color:#24753c}
+.chip.cam{border:0;background:#fde6ef;color:#b02a5f}
+.bars{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 8px}
+.bar{background:#fff;border-radius:14px;padding:5px 7px;box-shadow:0 2px 8px rgba(60,40,20,.08);font-size:11px}
+.bar .t{display:flex;justify-content:space-between;font-weight:bold;white-space:nowrap}
+.bar .track{height:9px;border-radius:5px;background:#eee8df;overflow:hidden;margin-top:4px}
+.bar .track i{display:block;height:100%;border-radius:5px;transition:width .7s,background .7s}
+/* ---------- Szene ---------- */
+#scene{position:relative;height:min(84vw,540px);border-radius:26px;overflow:hidden;box-shadow:0 10px 30px rgba(40,30,10,.25),inset 0 0 0 4px rgba(255,255,255,.5);
+  background:linear-gradient(var(--sky1),var(--sky2) 70%);transition:background 1.2s}
+#scene.s-fruehling{--sky1:#86cdfd;--sky2:#e9f7ff;--gras1:#9be07a;--gras2:#5aa845;--hill1:#b4e597;--hill2:#8ccf6f}
+#scene.s-sommer{--sky1:#4fb6ff;--sky2:#d8f1ff;--gras1:#86d65c;--gras2:#3f8f30;--hill1:#9bd877;--hill2:#6fbf4f}
+#scene.s-herbst{--sky1:#9fb7cc;--sky2:#f2e6d2;--gras1:#c9b25a;--gras2:#8f7a35;--hill1:#d9a75a;--hill2:#b9823b}
+#scene.s-winter{--sky1:#9fb2c6;--sky2:#eef3f7;--gras1:#ffffff;--gras2:#dfe8f0;--hill1:#f4f8fb;--hill2:#e1e9f1}
+.sun{position:absolute;right:7%;top:6%;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle,#fff6b0 0,#ffd53d 55%,#ffb31f 100%);box-shadow:0 0 40px 18px rgba(255,214,70,.55);z-index:0}
+.s-herbst .sun,.s-winter .sun{opacity:.55;box-shadow:0 0 30px 10px rgba(255,240,200,.4)}
+.moon{position:absolute;right:9%;top:7%;width:46px;height:46px;border-radius:50%;box-shadow:-12px 6px 0 0 #fff8d6;opacity:0;transition:opacity 1s;z-index:9}
+.star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:0;transition:opacity 1s;z-index:9;box-shadow:0 0 4px #fff}
+.cloud{position:absolute;height:26px;background:#fff;border-radius:30px;opacity:.92;animation:drift linear infinite;z-index:0;filter:drop-shadow(0 4px 4px rgba(0,0,0,.05))}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:44%;height:180%;left:16%;top:-90%}
+.cloud::after{width:34%;height:150%;left:48%;top:-60%}
+@keyframes drift{from{transform:translateX(-160px)}to{transform:translateX(900px)}}
+.hill{position:absolute;border-radius:50%;z-index:0;transition:background 1.2s}
+.h1{left:-15%;bottom:12%;width:75%;height:42%;background:var(--hill1)}
+.h2{right:-20%;bottom:12%;width:80%;height:36%;background:var(--hill2)}
+.btree{position:absolute;bottom:26%;z-index:0}
+.btree i{display:block;width:6px;height:18px;background:#7a5a3c;margin:0 auto;border-radius:2px}
+.btree b{display:block;width:30px;height:38px;border-radius:50% 50% 45% 45%;background:var(--gras2);margin-bottom:-4px;opacity:.85}
+.s-winter .btree b{background:#cfdbe6}
+.s-herbst .btree b{background:#c4772e}
+#ground{position:absolute;left:0;right:0;bottom:0;height:24%;background:linear-gradient(var(--gras1),var(--gras2) 22%,#7a5a3f 22%,#5e4330);z-index:1;transition:background 1.2s}
+#ground::before{content:"";position:absolute;left:0;right:0;top:-6px;height:12px;background:radial-gradient(circle at 6px 6px,var(--gras1) 5px,transparent 6px) 0 0/12px 12px repeat-x}
+.geo{position:absolute;bottom:8%;right:10%;width:28%;height:56%;border:3px dashed rgba(255,140,60,.75);border-radius:40% 40% 50% 50%;z-index:2;animation:geo 3s linear infinite}
+.geo::after{content:"";position:absolute;inset:18%;border:3px dashed rgba(255,170,80,.75);border-radius:40%}
+@keyframes geo{50%{border-color:rgba(255,200,80,.95)}}
+.path{position:absolute;bottom:12%;height:9%;z-index:2;display:flex;gap:6px}
+.path i{width:22px;height:9px;background:#cfc3b2;border-radius:50%;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
+.snow{position:absolute;top:-20px;color:#fff;animation:snow linear infinite;font-size:14px;z-index:8;text-shadow:0 0 3px rgba(0,0,0,.15)}
+@keyframes snow{to{transform:translateY(580px)}}
+.leaf{position:absolute;top:-20px;animation:snow linear infinite;font-size:14px;z-index:8}
+/* Haus */
+#house{position:absolute;left:3%;width:61%;bottom:calc(24% - 54px);z-index:3;display:flex;flex-direction:column;filter:drop-shadow(0 8px 10px rgba(40,25,10,.25))}
+#roofwrap{position:relative;height:74px;margin:0 -5%}
+#roof{position:absolute;inset:0;clip-path:polygon(50% 0,100% 100%,0 100%);
+  background:repeating-linear-gradient(0deg,#a6402f 0 10px,#8d3426 10px 12px),#a6402f}
+#roof::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 16px,rgba(0,0,0,.12) 16px 18px)}
+#roof.solar{background:linear-gradient(transparent 38%,#21426f 38%),repeating-linear-gradient(0deg,#a6402f 0 10px,#8d3426 10px 12px)}
+#roof.solar::after{background:linear-gradient(transparent 38%,transparent 38%),repeating-linear-gradient(90deg,transparent 0 22px,rgba(160,200,255,.45) 22px 24px),repeating-linear-gradient(0deg,transparent 0 12px,rgba(160,200,255,.35) 12px 13px)}
+.dachfenster{position:absolute;left:50%;top:38%;transform:translateX(-50%);width:26px;height:22px;background:#bfe4ff;border:3px solid #fff;border-radius:12px 12px 2px 2px;z-index:2}
+.chimney{position:absolute;right:22%;top:6px;width:20px;height:40px;background:repeating-linear-gradient(0deg,#9a5a43 0 7px,#7c4433 7px 8px);border-top:5px solid #5a3226;z-index:-1}
+.smoke{position:absolute;left:4px;top:-14px;width:12px;height:12px;border-radius:50%;background:rgba(240,240,240,.85);animation:smoke 3s ease-out infinite;opacity:0}
+.smoke:nth-child(2){animation-delay:1s}.smoke:nth-child(3){animation-delay:2s}
+@keyframes smoke{0%{opacity:.9;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(18px,-46px) scale(2.2)}}
+.storey{display:flex;background:var(--wall);padding:0 7px;border-bottom:6px solid #6d4c36;position:relative;transition:background 1s}
+.storey::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 9px,rgba(0,0,0,.035) 9px 10px);pointer-events:none}
+.room{flex:1;height:76px;position:relative;margin:7px 0 0;border-right:6px solid var(--wall);display:flex;align-items:flex-end;justify-content:center;gap:2px;padding-bottom:5px;overflow:hidden;box-shadow:inset 0 6px 10px rgba(0,0,0,.18);transition:filter 1s}
+.room:last-child{border-right:0}
+.room::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9px;background:repeating-linear-gradient(90deg,#c58f5c 0 22px,#b07c4c 22px 24px);z-index:0}
+.room .lbl{position:absolute;top:3px;left:6px;font-size:9px;font-weight:bold;letter-spacing:.5px;color:rgba(0,0,0,.42);text-transform:uppercase;z-index:2}
+.room .f{position:relative;z-index:1;font-size:26px;line-height:1;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+.room .f.s{font-size:18px}
+.room .f.l{font-size:32px}
+.lamp{position:absolute;top:0;left:50%;width:2px;height:12px;background:#555;z-index:2}
+.lamp::after{content:"";position:absolute;left:-7px;top:11px;width:16px;height:8px;border-radius:8px 8px 3px 3px;background:#f3d27a;transition:box-shadow 1s}
+.night .lamp::after{box-shadow:0 0 18px 10px rgba(255,214,120,.75),0 30px 60px 26px rgba(255,214,120,.25)}
+.bild{position:absolute;top:16px;right:12%;width:24px;height:18px;border:3px solid #8a6040;background:#fff;border-radius:2px;z-index:1;overflow:hidden;font-size:12px;text-align:center;line-height:14px}
+.bild img{width:100%;height:100%;object-fit:cover}
+.r-wohn{background:linear-gradient(90deg,#fbf3e4 0 12px,#f3e6cc 12px 24px) 0 0/24px 100%}
+.r-wohn.alt{background:#c7b79d}
+.r-kueche{background:conic-gradient(#ffffff 25%,#dcefea 0 50%,#ffffff 0 75%,#dcefea 0) 0 0/16px 16px}
+.r-kueche.alt{background:#b9b0a0}
+.r-schlaf{background:radial-gradient(#f6c2d4 2px,transparent 3px) 0 0/14px 14px,#fde8ef}
+.r-bad{background:conic-gradient(#bfe3f5 25%,#e6f6fd 0 50%,#bfe3f5 0 75%,#e6f6fd 0) 0 0/14px 14px}
+.r-gast{background:linear-gradient(90deg,#e6f6ea 0 10px,#d6efdc 10px 20px) 0 0/20px 100%}
+.r-buero{background:#f1ead9}
+.r-dach{background:repeating-linear-gradient(90deg,#e9cfa8 0 18px,#dcbf93 18px 20px)}
+.r-keller{background:#9a8f84;height:54px;margin-top:0;box-shadow:inset 0 4px 8px rgba(0,0,0,.35)}
+.r-keller::after{background:#6f655c}
+.r-keller .lbl{color:rgba(255,255,255,.6)}
+.storey.keller{background:#7d6a58;border-bottom:0}
+.storey.locked{background:transparent;padding:0}
+.storey.locked .room{background:repeating-linear-gradient(45deg,rgba(255,255,255,.55) 0 12px,rgba(230,200,150,.55) 12px 24px);border:3px dashed #b99a6a;box-shadow:none;align-items:center;font-size:12px;font-weight:bold;color:#7a6040;margin:7px 0 0}
+.storey.locked .room::after{display:none}
+.alarm{animation:shiver .4s infinite}
+@keyframes shiver{25%{transform:translateX(-1px)}75%{transform:translateX(1px)}}
+.door{position:absolute;bottom:0;left:7px;width:26px;height:46px;background:linear-gradient(#7d4f2f,#5e3a22);border-radius:12px 12px 0 0;z-index:2;box-shadow:inset 0 0 0 3px rgba(255,255,255,.15)}
+.door::after{content:"";position:absolute;right:5px;top:24px;width:4px;height:4px;border-radius:50%;background:#ffd36b}
+/* Garten */
+#garden{position:absolute;right:1%;bottom:24%;width:34%;height:44%;z-index:3}
+#garden .gi{position:absolute;line-height:1;filter:drop-shadow(0 4px 3px rgba(0,0,0,.2))}
+.fence{position:absolute;left:-4%;right:-4%;bottom:0;height:30px;display:flex;justify-content:space-between;z-index:1}
+.fence i{width:9px;height:30px;background:linear-gradient(#fffaf0,#e8dcc6);clip-path:polygon(50% 0,100% 18%,100% 100%,0 100%,0 18%);box-shadow:0 2px 0 rgba(0,0,0,.1)}
+.fence::after{content:"";position:absolute;left:0;right:0;top:11px;height:5px;background:#e8dcc6}
+.tree{position:absolute;right:4%;bottom:0;width:80px;z-index:2}
+.tree .crown{width:80px;height:84px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--gras1),var(--gras2));position:relative;box-shadow:inset -8px -10px 0 rgba(0,0,0,.08)}
+.s-herbst .tree .crown{background:radial-gradient(circle at 35% 35%,#f0a53a,#c55f22)}
+.s-winter .tree .crown{background:radial-gradient(circle at 35% 35%,#fff,#d8e3ec)}
+.s-fruehling .tree .crown::after{content:"🌸 🌸  🌸";position:absolute;inset:14px;font-size:13px;line-height:26px;letter-spacing:6px}
+.s-sommer .tree .crown::after{content:"🍎   🍎 🍎";position:absolute;inset:14px;font-size:13px;line-height:26px;letter-spacing:6px}
+.tree .trunk{width:14px;height:36px;margin:-6px auto 0;background:linear-gradient(90deg,#7a563a,#5c3f29);border-radius:3px}
+.pool{position:absolute;left:4%;bottom:-38%;width:48%;height:38%;border-radius:12px;background:linear-gradient(#7fe0ff,#2fa6e0);border:5px solid #f4f1ea;box-shadow:inset 0 4px 8px rgba(0,0,0,.25);overflow:hidden;z-index:2}
+.pool::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(110deg,transparent 0 10px,rgba(255,255,255,.35) 10px 13px);animation:wave 3s linear infinite}
+@keyframes wave{to{background-position:60px 0}}
+.s-winter .pool{background:linear-gradient(#e7f4fb,#c8dfea)}
+.s-winter .pool::after{animation:none}
+.huette{position:absolute;left:2%;bottom:0;width:52px;height:44px;z-index:2}
+.huette .rf{position:absolute;left:-6px;right:-6px;top:0;height:22px;background:#c0503b;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.huette .bd{position:absolute;left:2px;right:2px;bottom:0;height:26px;background:#e2b46a;border-radius:2px}
+.huette .bd::after{content:"";position:absolute;left:50%;bottom:0;width:18px;height:18px;transform:translateX(-50%);background:#5e3a22;border-radius:9px 9px 0 0}
+.huette .nm{position:absolute;left:50%;top:14px;transform:translateX(-50%);font-size:7px;font-weight:bold;color:#fff;letter-spacing:.5px}
+.beet{position:absolute;right:0;bottom:-30%;width:42%;height:20%;background:#7a5136;border-radius:4px;border-top:6px solid #a8744c;font-size:13px;text-align:center;z-index:2;line-height:14px}
+#night{position:absolute;inset:0;background:linear-gradient(rgba(12,18,60,.82),rgba(20,25,60,.6));opacity:0;transition:opacity .9s;pointer-events:none;z-index:7}
+#scene.night #night{opacity:1}
+#scene.night .moon,#scene.night .star{opacity:1}
+#scene.night .room{filter:brightness(1.05)}
+#scene.night #house{z-index:8}
+/* Figuren */
+.person{position:absolute;z-index:5;transition:left 1.8s ease-in-out,top 1.8s ease-in-out;transform:translate(-50%,-100%);pointer-events:none}
+#scene.night .person{z-index:8}
+.doll{display:flex;flex-direction:column;align-items:center}
+.doll .bd{width:calc(var(--h) * .78);height:calc(var(--h) * .62);background:var(--c);border-radius:45% 45% 22% 22%;margin-top:-4px;position:relative;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+.doll .lg{display:flex;gap:4px;margin-top:-1px}
+.doll .lg i{width:calc(var(--h) * .17);height:calc(var(--h) * .3);background:#3b3f55;border-radius:0 0 4px 4px}
+.person.walk .doll{animation:bob .35s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-3px) rotate(2deg)}}
+.dog{display:flex;flex-direction:column;align-items:center}
+.dog .bd{width:calc(var(--h) * 1.15);height:calc(var(--h) * .5);background:linear-gradient(#c8874a,#a96a33);border-radius:40%;margin-top:-6px;position:relative}
+.dog .bd::before{content:"";position:absolute;left:30%;top:20%;width:40%;height:60%;background:#fff;border-radius:50%;opacity:.85}
+.dog .bd::after{content:"";position:absolute;right:-8px;top:-2px;width:12px;height:5px;background:#a96a33;border-radius:4px;transform:rotate(-30deg);transform-origin:left;animation:wag .3s ease-in-out infinite alternate}
+@keyframes wag{to{transform:rotate(-60deg)}}
+.person .zz{position:absolute;right:-10px;top:-14px;font-size:16px;display:none}
+#scene.night .person .zz{display:block}
+.bubbleS{position:absolute;z-index:10;background:#fff;border-radius:14px;padding:5px 9px;font-size:12px;font-weight:bold;box-shadow:0 3px 8px rgba(0,0,0,.2);animation:pop .3s;white-space:nowrap;transform:translate(-50%,-100%)}
+.bubbleS::after{content:"";position:absolute;left:50%;bottom:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0;transform:translateX(-50%)}
+@keyframes pop{from{transform:translate(-50%,-80%) scale(.6);opacity:0}}
+/* Planung */
+.panel{background:#fff;border-radius:24px;padding:12px;margin-top:10px;box-shadow:0 6px 20px rgba(60,40,20,.10)}
+.slots{display:flex;gap:8px;align-items:stretch}
+.slot{flex:1;min-height:64px;border:3px dashed #d9e4d9;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:13px;text-align:center;padding:4px;color:#93a396;background:#f8fbf8;font-weight:bold}
+.slot.full{border-style:solid;border-color:#9fd3ae;color:var(--ink);background:linear-gradient(#f2fbf4,#e3f4e7);cursor:pointer}
+.slot .x{font-size:10px;color:#c0392b;display:block;font-weight:normal}
+.go{border:0;border-radius:18px;padding:12px 16px;font-size:16px;font-weight:bold;color:#fff;background:linear-gradient(#5fc47a,var(--grun));box-shadow:0 5px 0 #2a6a3d;min-width:112px}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #2a6a3d}
+.go:disabled{opacity:.5}
+.tabs{display:flex;gap:6px;margin:12px 0 8px;overflow-x:auto;padding-bottom:2px}
+.tab{border:0;border-radius:999px;padding:9px 14px;background:#f1f4f0;font-weight:bold;font-size:14px;white-space:nowrap;color:#4b5a4e}
+.tab.on{background:var(--grun);color:#fff;box-shadow:0 3px 0 #2a6a3d}
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.act{border:0;border-radius:16px;padding:9px 10px;text-align:left;background:#f7faf7;box-shadow:0 3px 0 #dfe8df,0 1px 6px rgba(0,0,0,.04);font-size:13px;line-height:1.25;position:relative;border-left:5px solid #9fd3ae}
+.act:active{transform:translateY(2px)}
+.act b{display:block;font-size:14px}
+.act .em{font-size:26px;float:left;margin:0 7px 2px 0}
+.act .fx{color:#5b6b5e;font-size:11px;display:block;margin-top:4px;clear:both}
+.act:disabled{opacity:.42}
+.act.proj{background:#fffaf0;box-shadow:0 3px 0 #f1dfbb;border-left-color:#f3a712}
+.act.done{background:#eef9f0;border-left-color:#3f8f5a}
+.prog{height:7px;background:#efe4cf;border-radius:4px;overflow:hidden;margin-top:5px;clear:both}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#ffcb4d,#f39c12)}
+/* Modal */
+.ov{position:fixed;inset:0;background:rgba(25,35,25,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:12px;backdrop-filter:blur(2px)}
+.ov.on{display:flex}
+.box{background:#fffdf8;border-radius:26px;padding:18px;max-width:470px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:in .25s;max-height:90vh;overflow:auto}
+@keyframes in{from{transform:scale(.85);opacity:0}}
+.box h2{margin:4px 0 8px;font-size:21px}
+.box .head{display:flex;gap:12px;align-items:center}
+.box p{line-height:1.45}
+.choices{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.choice{border:0;border-radius:16px;padding:12px;font-size:15px;font-weight:bold;background:#eef6ef;box-shadow:0 3px 0 #cfe0d1;text-align:left}
+.choice.main{background:linear-gradient(#5fc47a,var(--grun));color:#fff;box-shadow:0 4px 0 #2a6a3d;text-align:center}
+.log{list-style:none;padding:0;margin:6px 0;font-size:14px}
+.log li{padding:6px 0;border-bottom:1px dashed #e6e0d4}
+.pos{color:#24853f;font-weight:bold}.neg{color:#c0392b;font-weight:bold}
+.colors{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.colors button{height:62px;border-radius:16px;border:4px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.2);font-weight:bold;font-size:12px}
+.muted{color:#7a8a7d;font-size:13px}
+.polaroid{background:#fff;padding:8px 8px 26px;box-shadow:0 6px 18px rgba(0,0,0,.25);border-radius:4px;transform:rotate(-2deg);margin:8px auto;max-width:86%;position:relative}
+.polaroid img{width:100%;max-height:36vh;object-fit:cover;display:block}
+.polaroid span{position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:13px;font-weight:bold;color:#555}
+/* Titel */
+#titleScreen{position:fixed;inset:0;z-index:40;background:linear-gradient(#86cdfd,#e9f7ff 58%,#9be07a 58%,#5aa845);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+#titleScreen .box{text-align:center}
+.faces{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+.lockcard{background:#fde6ef;border-radius:16px;padding:10px;margin:10px 0 0;font-size:14px}
+.conf{position:fixed;top:-40px;z-index:70;pointer-events:none;font-size:26px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media (max-width:520px){#scene{height:min(118vw,540px)}.slots{flex-wrap:wrap}.go{flex-basis:100%;min-height:48px}.slot{min-height:56px}.room{height:60px}.room .f{font-size:20px}.room .f.l{font-size:24px}.room .f.s{font-size:14px}#roofwrap{height:54px}.bars{grid-template-columns:repeat(3,1fr)}.act{font-size:12px}header h1{font-size:16px}.bild{display:none}#house{bottom:calc(24% - 44px)}.r-keller{height:44px}}
+</style>
+</head>
+<body>
+<div id="titleScreen">
+  <div class="box">
+    <div style="font-size:54px">🏡</div>
+    <h2 style="font-size:28px;margin:0">Unser Haus</h2>
+    <p class="muted" style="margin:2px 0 6px">Das Familienleben-Spiel für Olivia</p>
+    <div class="faces" id="titleFaces"></div>
+    <p>Zwei Jahre im eigenen Haus: renovieren, streichen, Stromleitungen und Erdwärme, einen Pool im Sommer und sogar zwei neue Etagen. Dazu Judo, Klettern und Fahrradtouren mit Ava, Besuch von Oma Stefania und Opa Jan (Olivias Eltern) – und Elmo hält den grummeligen Herrn Klee vom Grundstück fern.</p>
+    <p class="muted">Jede Runde ist eine Woche. Plane bis zu 3 Aktivitäten und mach alle glücklich!</p>
+    <div class="choices">
+      <button class="choice main" id="btnNew">▶ Neues Spiel</button>
+      <button class="choice main" id="btnCont" style="display:none;background:linear-gradient(#ffb04d,#e8890c);box-shadow:0 3px 0 #9c5a00">⏯ Weiterspielen</button>
+    </div>
+    <div class="lockcard" id="lockCard" style="display:none">🔐 Mit dem <b>Familien-Passwort</b> bekommen alle Figuren eure echten Gesichter – Olivia, Martin, Ava und Elmo.<br>
+      <button class="choice main" id="btnFotos" style="margin-top:8px;width:100%;background:linear-gradient(#ff7aa8,#e0457b);box-shadow:0 4px 0 #a8255a">📷 Familienfotos freischalten</button></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <header>
+    <div style="display:flex;align-items:center"><div class="fam" id="famHead"></div><h1>Unser Haus</h1></div>
+    <span class="chip" id="dateChip"></span>
+    <span class="chip geld" id="moneyChip"></span>
+    <button class="chip cam" id="camBtn" style="display:none">📷 Fotos</button>
+  </header>
+  <div class="bars" id="bars"></div>
+  <div id="scene" class="s-fruehling">
+    <div id="sky"></div>
+    <div id="ground"></div>
+    <div id="house"></div>
+    <div id="garden"></div>
+    <div id="night"></div>
+  </div>
+  <div class="panel">
+    <div class="slots">
+      <div class="slot" data-s="0">Wochenabende</div>
+      <div class="slot" data-s="1">Samstag</div>
+      <div class="slot" data-s="2">Sonntag</div>
+      <button class="go" id="btnGo">Woche<br>starten ▶</button>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="acts" id="acts"></div>
+  </div>
+  <p class="muted" style="text-align:center">Spielstand wird automatisch auf diesem Gerät gespeichert. · <a href="#" id="lnkReset" style="color:#7a8a7d">Neu anfangen</a></p>
+</div>
+
+<div class="ov" id="ov"><div class="box" id="box"></div></div>
+
+<script src="familie.js"></script>
+<script src="fotos.js" onerror="void 0"></script>
+<script src="fotos.enc.js" onerror="void 0"></script>
+<script>
+'use strict';
+const $ = (s) => document.querySelector(s);
+const F = FAM.face;
+const rnd = (n) => Math.floor(Math.random() * n);
+const clamp = (v) => Math.max(0, Math.min(100, Math.round(v)));
+const eur = (n) => n.toLocaleString('de-DE') + ' €';
+const WEEKS = 104;
+const START = new Date(2027, 2, 1); // 1. März 2027
+
+/* ---------------- Projekte ---------------- */
+const PROJ = [
+  { id: 'huette', n: 'Hundehütte für Elmo', e: '🏠', cost: 400, steps: 1, info: 'Elmo wird langsamer hungrig und verteidigt das Grundstück noch mutiger.' },
+  { id: 'streichen', n: 'Haus neu streichen', e: '🎨', cost: 1800, steps: 2, info: 'Du darfst die neue Farbe aussuchen!' },
+  { id: 'garten', n: 'Garten mit Hochbeeten & Katzenecke', e: '🌻', cost: 1200, steps: 1, info: 'Gemüse für Ava, ein Plätzchen für Besuchskatze Mieze.' },
+  { id: 'strom', n: 'Neue Stromleitungen verlegen', e: '⚡', cost: 6000, steps: 3, info: 'Schluss mit rausfliegenden Sicherungen. Voraussetzung für Renovierung, Smart Home und Solar.' },
+  { id: 'renov', n: 'Wohnzimmer & Küche renovieren', e: '🛋️', cost: 12000, steps: 4, req: 'strom', info: 'Neuer Boden, neue Küche, ein Panda-Sofa.' },
+  { id: 'heizung', n: 'Erdwärme-Heizung (Wärmepumpe)', e: '♨️', cost: 22000, steps: 4, info: 'Mollig warm mit Energie aus dem Garten. 30 % Förderung bei Fertigstellung!' },
+  { id: 'smarthome', n: 'Smart Home – Martins Informatik-Traum', e: '🤖', cost: 2500, steps: 2, req: 'strom', info: 'Licht per Sprachbefehl. Ava sagt den ganzen Tag „Licht an! Licht aus!“' },
+  { id: 'pool', n: 'Kleiner Pool im Garten', e: '🏊', cost: 7000, steps: 2, summer: true, info: 'Nur von April bis September baubar. Pool-Partys im Sommer!' },
+  { id: 'solar', n: 'Solardach', e: '☀️', cost: 14000, steps: 3, req: 'strom', info: 'Jede Woche +70 € Stromersparnis.' },
+  { id: 'etage2', n: '2. Etage: Gästezimmer & Büro', e: '🏗️', cost: 24000, steps: 5, req: 'renov', info: 'Oma Stefania und Opa Jan bekommen ein eigenes Zimmer.' },
+  { id: 'etage3', n: '3. Etage: Dachstudio mit Kletterwand', e: '🧗', cost: 30000, steps: 5, req: 'etage2', info: 'Klettern zu Hause – und ein Fenster zu den Sternen.' },
+];
+const P = Object.fromEntries(PROJ.map((p) => [p.id, p]));
+
+/* ---------------- Aktivitäten ---------------- */
+const ACTS = [
+  { id: 'judo', cat: 'fam', n: 'Judo mit Ava', e: '🥋', cost: 0, fx: { energie: -5, ava: 12, glueck: 4 }, d: 'Martin und Ava auf der Matte' },
+  { id: 'klettern', cat: 'fam', n: 'Klettern in der Halle', e: '🧗', cost: 35, fx: { energie: -10, ava: 10, herz: 5, glueck: 6 }, d: 'Alle drei an der Wand' },
+  { id: 'rad', cat: 'fam', n: 'Fahrradtour', e: '🚲', cost: 0, fx: { energie: -8, glueck: 7, herz: 5, ava: 6 }, d: 'Olivia aufm Rad, Martin aufm E-Bike, Ava im Anhänger', noWinter: true },
+  { id: 'zoo', cat: 'fam', n: 'Panda-Ausflug in den Zoo', e: '🐼', cost: 90, fx: { energie: -8, glueck: 12, ava: 12, herz: 6 }, d: 'Pandas gucken!' },
+  { id: 'katze', cat: 'fam', n: 'Katzencafé', e: '🐱', cost: 30, fx: { energie: -2, glueck: 8, ava: 6 }, d: 'Olivias Lieblingsort' },
+  { id: 'film', cat: 'fam', n: 'Panda-Filmabend', e: '🍿', cost: 10, fx: { energie: 6, glueck: 5, herz: 5, ava: 4 }, d: 'Alle zusammen auf dem Sofa' },
+  { id: 'kochen', cat: 'fam', n: 'Zusammen kochen', e: '🍝', cost: 25, fx: { energie: -2, glueck: 4, ava: 5, herz: 3 }, d: 'Ava rührt, Martin kostet' },
+  { id: 'date', cat: 'fam', n: 'Date-Abend', e: '💑', cost: 70, fx: { energie: 2, herz: 15, glueck: 6 }, d: 'Olivia & Martin, ganz für sich' },
+  { id: 'spielplatz', cat: 'fam', n: 'Spielplatz', e: '🛝', cost: 0, fx: { energie: -4, ava: 9, glueck: 2 }, d: 'Rutschen, schaukeln, klettern' },
+  { id: 'schnee', cat: 'fam', n: 'Schneemann bauen', e: '⛄', cost: 0, fx: { energie: -3, ava: 11, glueck: 6, herz: 3 }, d: 'Mit Möhrennase', onlyWinter: true },
+  { id: 'poolparty', cat: 'fam', n: 'Pool-Party', e: '🏊', cost: 15, fx: { energie: 4, ava: 14, glueck: 12, herz: 4 }, d: 'Arschbombe!', needs: 'pool', onlySummer: true },
+  { id: 'kletterwand', cat: 'fam', n: 'Kletterwand im Dachstudio', e: '🧗‍♀️', cost: 0, fx: { energie: -4, ava: 12, glueck: 8, herz: 4 }, d: 'Klettern zu Hause', needs: 'etage3' },
+  { id: 'fuettern', cat: 'elmo', n: 'Elmo füttern', e: '🦴', cost: 15, fx: { elmo: 35, glueck: 2 }, d: 'Leckerli inklusive' },
+  { id: 'gassi', cat: 'elmo', n: 'Gassi mit Elmo', e: '🐕', cost: 0, fx: { elmo: 25, energie: -4, glueck: 3, ava: 2 }, d: 'Große Runde ums Feld' },
+  { id: 'elmotrick', cat: 'elmo', n: 'Elmo neue Tricks beibringen', e: '🎾', cost: 10, fx: { elmo: 18, ava: 6, glueck: 3 }, d: 'Pfötchen! Rolle! Bellen auf Kommando!' },
+  { id: 'schlafen', cat: 'ruhe', n: 'Ausschlafen', e: '😴', cost: 0, fx: { energie: 25, glueck: 3 }, d: 'Ava schläft (fast) bis 7' },
+  { id: 'wellness', cat: 'ruhe', n: 'Wellness-Tag', e: '🧖', cost: 80, fx: { energie: 30, glueck: 6, herz: 4 }, d: 'Sauna und Tee' },
+  { id: 'ueber', cat: 'arbeit', n: 'Überstunden in der Versicherung', e: '📑', cost: -600, fx: { energie: -15, glueck: -3, herz: -2 }, d: 'Olivia verdient extra' },
+  { id: 'nachhilfe', cat: 'arbeit', n: 'Martin gibt Informatik-Nachhilfe', e: '💻', cost: -350, fx: { energie: -8, herz: -1 }, d: 'Python für Neuntklässler' },
+];
+const A = Object.fromEntries(ACTS.map((a) => [a.id, a]));
+const CATS = [['haus', '🔨 Haus'], ['fam', '👨‍👩‍👧 Familie'], ['elmo', '🐶 Elmo'], ['ruhe', '😴 Erholung'], ['arbeit', '💶 Arbeit']];
+
+/* ---------------- Zustand ---------------- */
+const SAVEKEY = 'unserhaus_v1';
+function fresh() {
+  return { week: 1, money: 15000, glueck: 65, energie: 70, herz: 70, ava: 70, elmo: 70, proj: {}, done: {}, color: '#d9cfc0',
+    kaputt: false, notfix: 0, judo: 0, km: 0, dates: 0, klee: 0, kleeFreund: false, oma: 0, jan: 0, sumG: 0, plan: [], flags: {}, kleeHere: false, guests: [] };
+}
+let S = fresh();
+let tab = 'haus';
+function store() { try { localStorage.setItem(SAVEKEY, JSON.stringify(S)); } catch (e) {} }
+function load() { try { const s = JSON.parse(localStorage.getItem(SAVEKEY)); if (s && s.week) { S = Object.assign(fresh(), s); return true; } } catch (e) {} return false; }
+
+/* ---------------- Datum & Jahreszeit ---------------- */
+function dateOf(w) { const d = new Date(START); d.setDate(d.getDate() + 7 * (w - 1)); return d; }
+function season(w = S.week) { const m = dateOf(w).getMonth(); return m >= 2 && m <= 4 ? 'fruehling' : m >= 5 && m <= 7 ? 'sommer' : m >= 8 && m <= 10 ? 'herbst' : 'winter'; }
+const SEASON_ICON = { fruehling: '🌷', sommer: '☀️', herbst: '🍂', winter: '❄️' };
+const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+function weekContains(w, month, day) { const a = dateOf(w), b = dateOf(w + 1); for (let y of [2027, 2028]) { const t = new Date(y, month, day); if (t >= a && t < b) return true; } return false; }
+const summerBuild = () => { const m = dateOf(S.week).getMonth(); return m >= 3 && m <= 8; };
+
+/* ---------------- Gemütlichkeit (aus dem Haus berechnet) ---------------- */
+function heatingBad() { return S.kaputt && !S.done.heizung && S.notfix <= 0; }
+function comfort() {
+  let c = 35, d = S.done, s = season();
+  if (d.streichen) c += 8; if (d.strom) c += 5; if (d.renov) c += 14; if (d.garten) c += 4; if (d.smarthome) c += 4;
+  if (d.etage2) c += 8; if (d.etage3) c += 8; if (d.solar) c += 2; if (d.huette) c += 2;
+  if (d.pool && s === 'sommer') c += 6;
+  if (s === 'winter' || s === 'herbst') c += d.heizung ? 8 : heatingBad() ? -18 : 0;
+  return clamp(c);
+}
+
+/* ---------------- Darstellung ---------------- */
+function barColor(v) { return v > 65 ? 'linear-gradient(90deg,#7ad08f,#3f9f5a)' : v > 35 ? 'linear-gradient(90deg,#ffd36b,#f3a712)' : 'linear-gradient(90deg,#ff8a7a,#e74c3c)'; }
+function renderTop() {
+  const d = dateOf(S.week);
+  $('#famHead').innerHTML = ['olivia', 'martin', 'ava', 'elmo'].map((w) => F(w, 34, 'nobadge')).join('');
+  $('#dateChip').textContent = `${SEASON_ICON[season()]} Woche ${Math.min(S.week, WEEKS)}/${WEEKS} · ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  $('#moneyChip').textContent = '💶 ' + eur(S.money);
+  $('#camBtn').style.display = FAM.hasEnc() && !FAM.has() ? '' : 'none';
+  const bars = [['😊 Glück', S.glueck], ['⚡ Energie', S.energie], ['💕 Liebe', S.herz], ['👧 Ava', S.ava], ['🐶 Elmo', S.elmo], ['🛋️ Gemütlich', comfort()]];
+  $('#bars').innerHTML = bars.map(([t, v]) => `<div class="bar"><div class="t"><span>${t}</span><span>${v}</span></div><div class="track"><i style="width:${v}%;background:${barColor(v)}"></i></div></div>`).join('');
+}
+
+const ROOMS = {}; // id -> element
+const fe = (e, c = '') => `<span class="f ${c}">${e}</span>`;
+function renderScene() {
+  const s = season(), d = S.done, sc = $('#scene');
+  ['fruehling', 'sommer', 'herbst', 'winter'].forEach((x) => sc.classList.toggle('s-' + x, x === s));
+  document.documentElement.style.setProperty('--wall', d.streichen ? S.color : '#d8cfc2');
+  // Himmel, Hügel, Wetter
+  let sky = '<div class="sun"></div><div class="moon"></div>';
+  for (let i = 0; i < 26; i++) sky += `<i class="star" style="left:${rnd(100)}%;top:${rnd(45)}%"></i>`;
+  [[8, 70, 38], [18, 90, 52], [4, 56, 30]].forEach(([top, w, dur], i) => sky += `<div class="cloud" style="top:${top}%;width:${w}px;animation-duration:${dur}s;animation-delay:-${i * 13}s"></div>`);
+  sky += '<div class="hill h1"></div><div class="hill h2"></div>';
+  [12, 28, 47, 63, 80, 92].forEach((x, i) => sky += `<div class="btree" style="left:${x}%;transform:scale(${0.7 + (i % 3) * 0.15})"><b></b><i></i></div>`);
+  if (s === 'winter') for (let i = 0; i < 22; i++) sky += `<span class="snow" style="left:${rnd(100)}%;animation-duration:${5 + rnd(5)}s;animation-delay:-${rnd(8)}s">❄</span>`;
+  if (s === 'herbst') for (let i = 0; i < 8; i++) sky += `<span class="leaf" style="left:${rnd(100)}%;animation-duration:${6 + rnd(5)}s;animation-delay:-${rnd(8)}s">🍂</span>`;
+  $('#sky').innerHTML = sky;
+  $('#ground').innerHTML = d.heizung ? '<div class="geo" title="Erdwärme"></div>' : '';
+  // Haus
+  const al = FAM.album();
+  const bild = (i, alt) => `<div class="bild">${al[i] ? `<img src="${al[i].src}" alt="">` : alt}</div>`;
+  const lamp = '<div class="lamp"></div>';
+  const room = (id, label, content, extra = '') => `<div class="room r-${id} ${extra}" data-r="${id}">${lamp}<span class="lbl">${label}</span>${content}</div>`;
+  const heat = d.heizung ? fe('♨️', 'l') + fe('🌍', 's')
+    : heatingBad() ? `<span class="alarm">${fe('🥶', 'l')}</span>` + fe('🔧', 's')
+    : S.kaputt && S.notfix > 0 ? fe('🔥') + fe('🩹', 's') : fe('🔥') + fe('🛢️', 's');
+  let h = `<div id="roofwrap"><div class="chimney">${(s === 'winter' || s === 'herbst') && !d.heizung && !heatingBad() ? '<i class="smoke"></i><i class="smoke"></i><i class="smoke"></i>' : ''}</div><div id="roof" class="${d.solar ? 'solar' : ''}"></div>${d.etage3 ? '<div class="dachfenster"></div>' : ''}</div>`;
+  h += d.etage3 ? `<div class="storey">${room('dach', 'Dachstudio', fe('🧗‍♀️', 'l') + fe('🔭') + fe('🪴', 's'))}</div>`
+    : `<div class="storey locked"><div class="room" data-r="dach">🚧 Dachboden – noch nicht ausgebaut</div></div>`;
+  h += d.etage2 ? `<div class="storey">${room('gast', 'Gästezimmer', fe('🛏️', 'l') + fe('🌸', 's') + fe('🧳', 's'))}${room('buero', 'Büro', fe('🖥️') + fe('📚', 's') + fe('🐼', 's') + bild(1, '🎓'))}</div>`
+    : `<div class="storey locked"><div class="room" data-r="gast">🚧 2. Etage – Rohbau</div></div>`;
+  h += `<div class="storey">${room('schlaf', 'Schlafzimmer', fe('🛏️', 'l') + fe('🧸', 's') + fe('🛏️') + bild(0, '💕'))}${room('bad', 'Bad', fe('🛁', 'l') + fe('🪥', 's') + fe('🦆', 's'))}</div>`;
+  h += `<div class="storey"><div class="door"></div>${room('wohn', 'Wohnzimmer', (d.renov ? fe('🛋️', 'l') + fe('📺') + fe('🪴', 's') : fe('🛋️', 'l') + fe('📦') + fe('📦', 's')) + (d.smarthome ? fe('🤖', 's') : '') + (d.renov ? bild(2, '🐼') : ''), d.renov ? '' : 'alt')}${room('kueche', 'Küche', d.renov ? fe('🍳') + fe('🧁', 's') + fe('☕', 's') + fe('🐱', 's') : fe('🍳') + fe('🪣', 's'), d.renov ? '' : 'alt')}</div>`;
+  h += `<div class="storey keller">${room('keller', 'Keller · ' + (d.heizung ? 'Wärmepumpe' : heatingBad() ? 'Heizung kaputt!' : 'alte Heizung'), heat + (d.strom ? fe('⚡', 's') : fe('🔌', 's')))}</div>`;
+  $('#house').innerHTML = h;
+  document.querySelectorAll('#house .room').forEach((r) => ROOMS[r.dataset.r] = r);
+  fitHouse();
+  // Garten
+  let g = `<div class="tree"><div class="crown"></div><div class="trunk"></div></div><div class="fence">${'<i></i>'.repeat(12)}</div>`;
+  if (s === 'fruehling' || s === 'sommer') g += `<div class="gi" style="left:34%;bottom:0;font-size:18px">${s === 'fruehling' ? '🌷🌼🌷' : '🌻🌸🌻'}</div>`;
+  if (s === 'winter') g += '<div class="gi" style="left:36%;bottom:0;font-size:30px">⛄</div>';
+  if (s === 'herbst') g += '<div class="gi" style="left:36%;bottom:0;font-size:20px">🎃🍄</div>';
+  if (d.huette) g += '<div class="huette"><div class="rf"></div><div class="bd"></div><div class="nm">ELMO</div></div>';
+  if (d.pool) g += '<div class="pool" id="pool"></div>';
+  if (d.garten) g += '<div class="beet">🥕🥬🍓</div><div class="gi" style="right:46%;bottom:0;font-size:20px">🐈</div>';
+  $('#garden').innerHTML = g;
+  renderPeople();
+}
+
+// Haus so skalieren, dass es mit Dach in die Szene passt (auch auf dem Handy)
+function fitHouse() {
+  const hs = $('#house'), sc = $('#scene');
+  hs.style.transform = ''; hs.style.width = '';
+  const keller = hs.querySelector('.storey.keller');
+  const avail = sc.clientHeight * 0.76 + (keller ? keller.offsetHeight : 0) - 14;
+  const k = Math.min(1, avail / hs.offsetHeight);
+  window.HK = k;
+  if (k < 1) { hs.style.width = (61 / k) + '%'; hs.style.transformOrigin = 'left bottom'; hs.style.transform = `scale(${k})`; }
+}
+
+/* Figuren mit Foto-Gesichtern */
+const people = {};
+const COLORS = { olivia: '#e0457b', martin: '#3d6fb5', ava: '#f2a33a', oma: '#8e6bbf', jan: '#2f9e8f', klee: '#7d7d7d' };
+const dollHtml = (id, h) => `<div class="doll" style="--h:${h}px;--c:${COLORS[id] || '#888'}">${F(id, h, id === 'klee' ? '' : 'nobadge')}<div class="bd"></div><div class="lg"><i></i><i></i></div></div><span class="zz">💤</span>`;
+const dogHtml = (h) => `<div class="dog" style="--h:${h}px">${F('elmo', h, 'nobadge')}<div class="bd"></div></div><span class="zz">💤</span>`;
+function availRooms() {
+  const r = ['wohn', 'kueche', 'schlaf', 'bad', 'garten', 'garten'];
+  if (S.done.etage2) r.push('buero', 'gast');
+  if (S.done.etage3) r.push('dach');
+  if (S.done.pool && season() === 'sommer') r.push('pool', 'pool');
+  return r;
+}
+function roomPos(id, slot = 0) {
+  const sc = $('#scene').getBoundingClientRect();
+  if (id === 'garten' || id === 'zaun') {
+    const g = $('#garden').getBoundingClientRect();
+    const x = id === 'zaun' ? g.right - sc.left - 18 : g.left - sc.left + g.width * (0.18 + 0.2 * slot);
+    return { x, y: g.bottom - sc.top - 2 };
+  }
+  if (id === 'pool' && $('#pool')) { const b = $('#pool').getBoundingClientRect(); return { x: b.left - sc.left + b.width * (0.3 + 0.25 * slot), y: b.top - sc.top + b.height * 0.75 }; }
+  const el = ROOMS[id] && !ROOMS[id].closest('.locked') ? ROOMS[id] : ROOMS.wohn;
+  if (!el) return { x: 50, y: 50 };
+  const b = el.getBoundingClientRect();
+  return { x: b.left - sc.left + b.width * (0.2 + 0.28 * slot), y: b.bottom - sc.top - 8 };
+}
+const sz = (n) => Math.round(n * Math.max(0.62, window.HK || 1));
+function personList() {
+  const l = [['olivia', sz(32)], ['martin', sz(32)], ['ava', sz(26)]];
+  S.guests.forEach((g) => l.push([g, sz(28)]));
+  return l;
+}
+function renderPeople() {
+  document.querySelectorAll('.person').forEach((p) => p.remove());
+  for (const k in people) delete people[k];
+  const sc = $('#scene');
+  const add = (id, html) => { const d = document.createElement('div'); d.className = 'person'; d.innerHTML = html; sc.appendChild(d); people[id] = d; };
+  personList().forEach(([id, sz]) => add(id, dollHtml(id, sz)));
+  add('elmo', dogHtml(sz(28)));
+  if (S.kleeHere && !S.kleeFreund) add('klee', dollHtml('klee', sz(28)));
+  else if (S.kleeFreund) add('klee', dollHtml('klee', sz(24)).replace('<span class="zz">💤</span>', '<span style="position:absolute;top:-12px;left:-8px">👋</span>'));
+  wander(true);
+}
+function setPos(el, p) { el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; }
+function wander(instant) {
+  if ($('#scene').classList.contains('night')) return;
+  const rooms = availRooms();
+  const used = {};
+  Object.entries(people).forEach(([id, el]) => {
+    let room;
+    if (id === 'elmo') room = S.kleeHere && !S.kleeFreund ? 'zaun' : (season() === 'winter' && Math.random() < .6 ? 'wohn' : 'garten');
+    else if (id === 'klee') room = 'zaun';
+    else if ((id === 'oma' || id === 'jan') && S.done.etage2 && Math.random() < .4) room = 'gast';
+    else room = rooms[rnd(rooms.length)];
+    if (!instant && Math.random() < 0.35) return; // manche bleiben stehen
+    const slot = used[room] = (used[room] ?? -1) + 1;
+    let p = roomPos(room, slot % 3);
+    if (id === 'klee') p = { x: p.x + 8, y: p.y };
+    if (id === 'elmo' && room === 'zaun') p = { x: p.x - 36, y: p.y };
+    if (instant) { el.style.transition = 'none'; setPos(el, p); el.offsetHeight; el.style.transition = ''; }
+    else { el.classList.add('walk'); setPos(el, p); setTimeout(() => el.classList.remove('walk'), 1800); }
+  });
+}
+function bedtime() {
+  [['olivia', 0], ['martin', 0.55], ['ava', 1.9]].forEach(([id, sl]) => people[id] && setPos(people[id], roomPos('schlaf', sl)));
+  S.guests.forEach((g, i) => people[g] && setPos(people[g], roomPos(S.done.etage2 ? 'gast' : 'wohn', i)));
+  if (people.elmo) setPos(people.elmo, roomPos(S.done.huette ? 'garten' : 'wohn', S.done.huette ? -0.6 : 2));
+}
+setInterval(() => wander(false), 3500);
+window.addEventListener('resize', () => { const k = window.HK; fitHouse(); if (Math.abs((window.HK || 1) - (k || 1)) > .05) renderPeople(); else wander(true); });
+function say(id, text) {
+  const el = people[id]; if (!el) return;
+  const b = document.createElement('div'); b.className = 'bubbleS'; b.textContent = text;
+  b.style.left = el.style.left; b.style.top = (parseFloat(el.style.top) - 44) + 'px';
+  $('#scene').appendChild(b); setTimeout(() => b.remove(), 2600);
+}
+const CHATTER = {
+  ava: ['Mama, guck mal!', 'Hajime! 🥋', 'Ich will Pandas sehen!', 'Elmo, komm!', 'Papa, Huckepack!', 'Noch eine Geschichte!'],
+  martin: ['Wer will Binärzahlen lernen?', 'Ich hol mal den Akkuschrauber.', 'Das kann ich programmieren!', 'Olivia, du bist toll.'],
+  olivia: ['Ich hab das alles versichert.', 'Ach, wie gemütlich.', 'Ava, Zähne putzen!', 'Wo ist meine Katzentasse?'],
+  oma: ['Ich hab Kuchen mitgebracht!', 'Kinder, esst was!', 'Ava, komm zu Oma!'],
+  jan: ['Wo ist der Werkzeugkasten?', 'Lass mal, ich mach das!'],
+  klee: ['Ist die Hecke nicht 3 cm zu hoch?', 'Hrmpf.', 'Ich messe nur mal kurz …'],
+};
+setInterval(() => {
+  if ($('#scene').classList.contains('night') || $('#ov').classList.contains('on')) return;
+  const ids = Object.keys(people).filter((k) => CHATTER[k]);
+  const id = ids[rnd(ids.length)];
+  if (id === 'klee' && S.kleeFreund) return say('klee', 'Schönen Tag, Nachbarn! 🎂');
+  say(id, CHATTER[id][rnd(CHATTER[id].length)]);
+}, 6000);
+
+/* ---------------- Planung ---------------- */
+function projAvailable(p) {
+  if (S.done[p.id]) return [false, 'Fertig ✅'];
+  if (p.req && !S.done[p.req]) return [false, `Erst: ${P[p.req].n}`];
+  if (p.summer && !summerBuild() && !S.proj[p.id]) return [false, 'Nur April–September'];
+  const step = Math.round(p.cost / p.steps);
+  if (S.money < step) return [false, `Zu wenig Geld (${eur(step)})`];
+  return [true, ''];
+}
+function actAvailable(a) {
+  if (a.needs && !S.done[a.needs]) return [false, `Braucht: ${P[a.needs].n}`];
+  const s = season();
+  if (a.noWinter && s === 'winter') return [false, 'Zu kalt im Winter'];
+  if (a.onlyWinter && s !== 'winter') return [false, 'Nur im Winter'];
+  if (a.onlySummer && s !== 'sommer') return [false, 'Nur im Sommer'];
+  if (a.cost > 0 && S.money < a.cost) return [false, 'Zu wenig Geld'];
+  return [true, ''];
+}
+function planCost() { return S.plan.reduce((sum, p) => sum + (p.startsWith('p:') ? Math.round(P[p.slice(2)].cost / P[p.slice(2)].steps) : Math.max(0, A[p].cost)), 0); }
+function fxText(fx) {
+  const N = { energie: '⚡', glueck: '😊', herz: '💕', ava: '👧', elmo: '🐶' };
+  return Object.entries(fx).map(([k, v]) => `${N[k]}${v > 0 ? '+' : ''}${v}`).join(' ');
+}
+function renderPlan() {
+  document.querySelectorAll('.slot').forEach((el, i) => {
+    const p = S.plan[i];
+    if (!p) { el.className = 'slot'; el.innerHTML = ['Wochenabende', 'Samstag', 'Sonntag'][i]; return; }
+    const isP = p.startsWith('p:'), o = isP ? P[p.slice(2)] : A[p];
+    el.className = 'slot full';
+    el.innerHTML = `<div><span style="font-size:22px">${o.e}</span><br>${isP ? 'Baustelle' : o.n}<span class="x">✕ entfernen</span></div>`;
+    el.onclick = () => { S.plan.splice(i, 1); renderPlan(); };
+  });
+  $('#btnGo').disabled = false;
+  $('#tabs').innerHTML = CATS.map(([id, t]) => `<button class="tab ${tab === id ? 'on' : ''}" data-t="${id}">${t}</button>`).join('');
+  document.querySelectorAll('.tab').forEach((b) => b.onclick = () => { tab = b.dataset.t; renderPlan(); });
+  const full = S.plan.length >= 3;
+  let html = '';
+  if (tab === 'haus') {
+    html = PROJ.map((p) => {
+      const [ok, why] = projAvailable(p);
+      const prog = S.proj[p.id] || 0, inPlan = S.plan.filter((x) => x === 'p:' + p.id).length;
+      const done = S.done[p.id];
+      const remaining = p.steps - prog - inPlan;
+      const can = ok && !full && remaining > 0 && S.money - planCost() >= Math.round(p.cost / p.steps);
+      return `<button class="act proj ${done ? 'done' : ''}" data-p="${p.id}" ${can ? '' : 'disabled'}>
+        <span class="em">${p.e}</span><b>${p.n}</b>${done ? '✅ Fertig!' : `${eur(p.cost)} · ${p.steps} Schritt${p.steps > 1 ? 'e' : ''}`}
+        <span class="fx">${done ? '' : why || p.info}</span>${done ? '' : `<div class="prog"><i style="width:${(prog + inPlan) / p.steps * 100}%"></i></div>`}</button>`;
+    }).join('');
+  } else {
+    html = ACTS.filter((a) => a.cat === tab).map((a) => {
+      const [ok, why] = actAvailable(a);
+      const can = ok && !full && (a.cost <= 0 || S.money - planCost() >= a.cost);
+      return `<button class="act" data-a="${a.id}" ${can ? '' : 'disabled'}><span class="em">${a.e}</span><b>${a.n}</b>${a.cost > 0 ? eur(a.cost) : a.cost < 0 ? '<span class="pos">+' + eur(-a.cost) + '</span>' : 'kostenlos'}<span class="fx">${why || a.d}<br>${fxText(a.fx)}</span></button>`;
+    }).join('');
+  }
+  $('#acts').innerHTML = html;
+  document.querySelectorAll('.act[data-p]').forEach((b) => b.onclick = () => { S.plan.push('p:' + b.dataset.p); renderPlan(); });
+  document.querySelectorAll('.act[data-a]').forEach((b) => b.onclick = () => { S.plan.push(b.dataset.a); renderPlan(); });
+}
+
+/* ---------------- Modal ---------------- */
+function modal(html, choices) {
+  return new Promise((res) => {
+    $('#box').innerHTML = html + `<div class="choices">${choices.map((c, i) => `<button class="choice ${c.main ? 'main' : ''}" data-i="${i}" ${c.disabled ? 'disabled style="opacity:.5"' : ''}>${c.t}</button>`).join('')}</div>`;
+    $('#ov').classList.add('on');
+    $('#box').querySelectorAll('.choice').forEach((b) => b.onclick = () => { $('#ov').classList.remove('on'); res(+b.dataset.i); });
+  });
+}
+const photo = (i, cap) => { const al = FAM.album(); return al[i] ? `<div class="polaroid"><img src="${al[i].src}" alt=""><span>${cap}</span></div>` : ''; };
+const ev = (who, title, text) => `<div class="head">${F(who, 64)}<h2>${title}</h2></div><p>${text}</p>`;
+function confetti(n, set = ['🎉', '💖', '🐼', '⭐', '🏡', '🎈']) {
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('div'); d.className = 'conf'; d.textContent = set[rnd(set.length)];
+    d.style.left = Math.random() * 100 + 'vw'; d.style.animationDuration = 2 + Math.random() * 2.5 + 's'; d.style.animationDelay = Math.random() + 's';
+    document.body.appendChild(d); setTimeout(() => d.remove(), 5000);
+  }
+}
+
+/* ---------------- Woche ausführen ---------------- */
+let running = false;
+function apply(fx, log, label) {
+  const parts = [];
+  for (const [k, v] of Object.entries(fx)) { S[k] = clamp(S[k] + v); }
+  if (label) log.push(label);
+}
+async function runWeek() {
+  if (running) return;
+  running = true;
+  $('#btnGo').disabled = true;
+  const log = [];
+  // Nacht-Animation
+  $('#scene').classList.add('night'); bedtime();
+  await new Promise((r) => setTimeout(r, 1700));
+  // Aktivitäten
+  for (const p of S.plan) {
+    if (p.startsWith('p:')) {
+      const pr = P[p.slice(2)], step = Math.round(pr.cost / pr.steps);
+      if (S.money < step || S.done[pr.id]) continue;
+      S.money -= step; S.proj[pr.id] = (S.proj[pr.id] || 0) + 1;
+      apply({ energie: -10, glueck: 1 }, log, `${pr.e} ${pr.n}: Schritt ${S.proj[pr.id]}/${pr.steps} <span class="neg">−${eur(step)}</span>`);
+    } else {
+      const a = A[p];
+      if (a.cost > 0 && S.money < a.cost) continue;
+      S.money -= a.cost;
+      apply(a.fx, log, `${a.e} ${a.n}${a.cost > 0 ? ` <span class="neg">−${eur(a.cost)}</span>` : a.cost < 0 ? ` <span class="pos">+${eur(-a.cost)}</span>` : ''}`);
+      if (a.id === 'judo') S.judo++;
+      if (a.id === 'rad') S.km += 25 + rnd(15);
+      if (a.id === 'date') S.dates++;
+    }
+  }
+  if (S.plan.length < 3) apply({ energie: 6 * (3 - S.plan.length) }, log, `☕ ${3 - S.plan.length}× freie Zeit zum Durchatmen`);
+  S.plan = [];
+  // Woche: Einkommen & Alltag
+  const income = 560 + (S.done.solar ? 70 : 0);
+  S.money += income;
+  log.push(`💼 Gehälter (Versicherung & Schule) minus Alltag <span class="pos">+${eur(income)}</span>`);
+  const cmf = comfort();
+  apply({ energie: 6, glueck: -6 + (cmf - 50) / 7, herz: -4, ava: -6, elmo: S.done.huette ? -10 : -14 }, log);
+  if (S.energie < 25) { apply({ glueck: -5 }, log, '😫 Alle sind ziemlich erschöpft …'); }
+  if (S.elmo < 25) { apply({ glueck: -3 }, log, '🐶 Elmo jault vor Hunger. Bitte füttern!'); }
+  if ((season() === 'winter' || season() === 'herbst') && heatingBad()) { apply({ glueck: -7, energie: -5 }, log, '🥶 Die Heizung ist kaputt – alle frieren!'); }
+  if (S.notfix > 0) S.notfix--;
+  // Fertige Projekte
+  const finished = PROJ.filter((p) => !S.done[p.id] && (S.proj[p.id] || 0) >= p.steps);
+  // Morgen
+  await new Promise((r) => setTimeout(r, 300));
+  $('#scene').classList.remove('night');
+  S.guests = []; S.kleeHere = false;
+  S.week++;
+  renderAll();
+  await modal(`<h2>☀️ Woche ${S.week - 1} ist vorbei</h2><ul class="log">${log.map((l) => `<li>${l}</li>`).join('')}</ul>`, [{ t: 'Weiter', main: true }]);
+  for (const p of finished) await finishProject(p);
+  await weeklyEvents();
+  S.sumG += S.glueck;
+  renderAll();
+  store();
+  running = false;
+  if (S.week > WEEKS) return ending();
+  wander(false);
+}
+
+async function finishProject(p) {
+  S.done[p.id] = true;
+  apply({ glueck: 8 }, []);
+  confetti(25);
+  let extra = '';
+  if (p.id === 'heizung') { const f = Math.round(p.cost * 0.3); S.money += f; S.kaputt = false; extra = `<p class="pos">Förderung erhalten: +${eur(f)}</p><p>Mit Erdwärme aus dem eigenen Garten bleibt es jetzt immer mollig warm. Martin hat sofort eine Excel-Tabelle zum Stromverbrauch angelegt.</p>`; }
+  if (p.id === 'strom') extra = '<p>Keine rausfliegenden Sicherungen mehr! Martin hat jede Steckdose beschriftet. Jede.</p>';
+  if (p.id === 'renov') extra = '<p>Neue Küche, neuer Boden – und ein flauschiges Panda-Sofa. Olivia liegt sofort drauf.</p>';
+  if (p.id === 'etage2') extra = '<p>Oma Stefania und Opa Jan haben jetzt ein eigenes Gästezimmer. Und Martin ein Büro für seine Unterrichtsvorbereitung.</p>';
+  if (p.id === 'etage3') extra = '<p>Ganz oben: ein Dachstudio mit Kletterwand und Sternenfenster. Ava klettert schneller als alle anderen.</p>';
+  if (p.id === 'pool') extra = '<p>Der Pool ist fertig! Elmo springt als Erster rein. Natürlich.</p>';
+  if (p.id === 'huette') extra = '<p>Elmo hat eine eigene Hütte mit Namensschild. Er bewacht jetzt stolz den Garten.</p>';
+  if (p.id === 'smarthome') extra = '<p>„Licht an!“ – „Licht aus!“ – „Licht an!“ Ava hat das Smart Home für sich entdeckt.</p>';
+  if (p.id === 'solar') extra = '<p>Die Sonne zahlt jetzt mit: jede Woche +70 €.</p>';
+  if (p.id === 'garten') extra = '<p>Hochbeete mit Möhren und Erdbeeren – und eine Kuschelecke, in der Besuchskatze Mieze jetzt jeden Tag schläft.</p>';
+  if (p.id === 'streichen') {
+    renderAll();
+    const COLS = [['#f3efe6', 'Panda-Weiß'], ['#b9d3b0', 'Salbeigrün'], ['#bcd7f0', 'Himmelblau'], ['#f2c9d4', 'Rosé'], ['#f7e3a3', 'Sonnengelb'], ['#c9c3d8', 'Katzen-Lila']];
+    $('#box').innerHTML = `<h2>🎨 Welche Farbe soll das Haus bekommen?</h2><div class="colors">${COLS.map(([c, n]) => `<button style="background:${c}" data-c="${c}">${n}</button>`).join('')}</div>`;
+    $('#ov').classList.add('on');
+    await new Promise((res) => $('#box').querySelectorAll('[data-c]').forEach((b) => b.onclick = () => { S.color = b.dataset.c; $('#ov').classList.remove('on'); res(); }));
+    renderAll();
+    extra = '<p>Herr Klee guckt über den Zaun und sagt nichts. Das ist bei ihm ein Kompliment.</p>';
+  }
+  renderAll();
+  await modal(`<div style="font-size:50px;text-align:center">${p.e}</div><h2 style="text-align:center">Fertig: ${p.n}!</h2>${extra}<p class="pos">😊 Glück +8</p>`, [{ t: 'Juhu!', main: true }]);
+}
+
+async function weeklyEvents() {
+  const w = S.week, F_ = S.flags;
+  // Feste Ereignisse
+  if (w === 3 && !F_.elmoTip) { F_.elmoTip = 1; await modal(ev('elmo', 'Wuff!', 'Elmo stupst dich mit der Nase an. Er möchte jede Woche gefüttert oder ausgeführt werden – ein satter, glücklicher Elmo verteidigt das Grundstück!'), [{ t: '🦴 Na klar, Elmo!', main: true }]); }
+  if (w === 7 && !F_.kleeIntro) { F_.kleeIntro = 1; S.kleeHere = true; renderPeople();
+    await modal(ev('klee', 'Der Nachbar', 'Ein Mann mit Zollstock lugt über den Zaun: <b>Herr Klee</b> von nebenan. „Ihre Hecke ist 4 Zentimeter zu hoch. Und ist das ein HUND da?“<br><br>Elmo knurrt leise. Halte Elmo bei Laune, dann traut sich Herr Klee nicht aufs Grundstück!'), [{ t: '😅 Guten Tag, Herr Klee …', main: true }]); }
+  // Oma
+  if ([5, 18, 31, 44, 57, 70, 83, 96].includes(w) || (weekContains(w, 11, 24) && !F_['xmas' + dateOf(w).getFullYear()])) await omaVisit();
+  // Jan
+  if ([9, 26, 43, 61, 79, 97].includes(w)) await janVisit();
+  // Heizung
+  const d = dateOf(w);
+  if (!S.done.heizung && !S.kaputt && d >= new Date(2027, 10, 1)) {
+    S.kaputt = true;
+    const ok = S.money >= 900;
+    const c = await modal(ev('martin', '🥶 Die Heizung ist kaputt!', 'Es ist November, draußen 3 Grad – und die alte Heizung macht nur noch „Klonk“. Martin hat sie schon dreimal liebevoll angeschaut. Hilft nicht.<br><br>Langfristig hilft nur die <b>Erdwärme-Heizung</b> (Projekt im Haus-Tab, 30 % Förderung).'),
+      [{ t: `🩹 Notreparatur für 900 € (hält ca. 10 Wochen)`, disabled: !ok }, { t: '🧣 Dicke Pullis an und durchhalten', main: true }]);
+    if (c === 0 && ok) { S.money -= 900; S.notfix = 10; }
+    renderAll();
+  } else if (S.kaputt && !S.done.heizung && S.notfix === 0 && (season() === 'winter' || season() === 'herbst') && !F_['kalt' + w] && rnd(4) === 0) {
+    F_['kalt' + w] = 1;
+    const ok = S.money >= 900;
+    const c = await modal(ev('olivia', 'Brrr, immer noch kalt!', 'Die Heizung streikt weiter. Olivia trägt drei Pullis und eine Panda-Mütze – drinnen.'),
+      [{ t: '🩹 Nochmal flicken (900 €)', disabled: !ok }, { t: 'Weiter frieren', main: true }]);
+    if (c === 0 && ok) { S.money -= 900; S.notfix = 10; }
+  }
+  // Ava-Geburtstag
+  if (weekContains(w, 10, 15) && !F_['bday' + d.getFullYear()]) {
+    F_['bday' + d.getFullYear()] = 1;
+    const age = d.getFullYear() - 2023;
+    S.money -= 150; apply({ glueck: 10, ava: 20, herz: 4 }, []);
+    confetti(30, ['🎂', '🎈', '🎁', '🥳', '🐼']);
+    await modal(ev('ava', `🎂 Ava wird ${age}!`, `Große Party mit Panda-Torte, Partyhütchen und Herzchen-Sonnenbrillen. Papa trägt natürlich die rosa Brille mit Schleifchen.${photo(8, 'Partybrillen-Alarm!')}<span class="pos">😊+10 👧+20</span> <span class="neg">−150 €</span>`), [{ t: '🥳 Hoch soll sie leben!', main: true }]);
+  }
+  // Weihnachten
+  if (weekContains(w, 11, 24) && !F_['xmasP' + d.getFullYear()]) {
+    F_['xmasP' + d.getFullYear()] = 1; apply({ glueck: 10, ava: 10, herz: 6 }, []);
+    await modal(ev('ava', '🎄 Frohe Weihnachten!', `Unterm Baum liegt für Ava ein riesiger Plüschpanda, für Martin ein neues Kletterseil und für Olivia … ein Katzenkalender mit 365 Katzen.${photo(0, 'Frohe Weihnachten von uns 🎄')}${S.done.heizung ? ' Und dank Erdwärme ist es kuschelig warm.' : ''}<br><span class="pos">😊+10 👧+10 💕+6</span>`), [{ t: '🎁 Frohes Fest!', main: true }]);
+  }
+  // Sommeranfang
+  if (d.getMonth() === 5 && !F_['sommer' + d.getFullYear()]) {
+    F_['sommer' + d.getFullYear()] = 1;
+    await modal(ev('ava', '☀️ Der Sommer ist da!', S.done.pool ? 'Ava ist schon im Badeanzug: „POOL-PARTY!“ (Neue Aktivität im Familie-Tab.)' : 'Es ist heiß! „Mama, können wir einen Pool haben?“ – Den kannst du im Haus-Tab bauen (nur April–September).'), [{ t: '😎 Sommer!', main: true }]);
+  }
+  // Judo-Gürtel
+  const belts = [[5, 'weiß-gelben'], [12, 'gelben'], [22, 'gelb-orangen'], [34, 'orangen']];
+  for (const [n, b] of belts) if (S.judo >= n && !F_['belt' + n]) {
+    F_['belt' + n] = 1; apply({ ava: 15, glueck: 6 }, []);
+    confetti(20, ['🥋', '⭐', '🏅']);
+    await modal(ev('ava', '🥋 Neuer Gürtel!', `Ava hat die Prüfung bestanden und bekommt den <b>${b} Gürtel</b>! Sie wirft Papa zur Feier gleich dreimal auf die Matte.`), [{ t: 'Osu! 🙇', main: true }]);
+  }
+  // Herr Klee
+  if (w > 10 && !S.kleeFreund && rnd(100) < 16) await kleeEvent();
+  // Zufall
+  if (rnd(100) < 38) await randomEvent();
+}
+
+async function omaVisit() {
+  const d = dateOf(S.week); S.flags['xmas' + d.getFullYear()] = S.flags['xmas' + d.getFullYear()] || weekContains(S.week, 11, 24);
+  S.oma++; S.guests.push('oma'); renderPeople();
+  const room = S.done.etage2;
+  apply({ glueck: room ? 10 : 5, ava: 10, energie: room ? 0 : -6, herz: 6 }, []);
+  await modal(ev('oma', '👵 Oma Stefania kommt zu Besuch!', `Olivias Mama kommt mit zwei Kuchen, einer Tüte Bonbons für Ava und dem festen Plan, ihrem Schwiegersohn Martin „mal ordentlich was zu essen“ zu geben. ${room ? 'Sie schläft im neuen Gästezimmer und ist begeistert.' : 'Sie schläft auf dem Sofa. „Ach, das geht schon!“ – ein Gästezimmer (2. Etage) wäre schön.'}<br>Oma passt auf Ava auf – Olivia und Martin haben einen freien Abend!<br><span class="pos">😊+${room ? 10 : 5} 👧+10 💕+6</span>${room ? '' : ' <span class="neg">⚡−6</span>'}`), [{ t: '🍰 Willkommen, Oma!', main: true }]);
+}
+async function janVisit() {
+  S.jan++; S.guests.push('jan'); renderPeople();
+  const open = PROJ.filter((p) => !S.done[p.id] && (S.proj[p.id] || 0) > 0 && (S.proj[p.id] || 0) < p.steps);
+  let txt;
+  if (open.length) { const p = open[0]; S.proj[p.id]++; txt = `Opa Jan krempelt sofort die Ärmel hoch und hilft bei <b>${p.n}</b>: ein Bauschritt geschafft – gratis! ${(S.proj[p.id] >= p.steps) ? '' : ''}`; }
+  else { apply({ ava: 10 }, []); txt = 'Gerade gibt es keine Baustelle – also spielt Opa Jan den ganzen Nachmittag mit Ava Pferdchen. <span class="pos">👧+10</span>'; }
+  apply({ glueck: 5 }, []);
+  await modal(ev('jan', '🧰 Opa Jan kommt zu Besuch!', txt + ' <span class="pos">😊+5</span>'), [{ t: '🙌 Danke, Papa!', main: true }]);
+  const done = PROJ.filter((p) => !S.done[p.id] && (S.proj[p.id] || 0) >= p.steps);
+  for (const p of done) await finishProject(p);
+}
+async function kleeEvent() {
+  S.kleeHere = true; renderPeople(); wander(false);
+  const strong = S.elmo >= 50 || (S.done.huette && S.elmo >= 35);
+  await new Promise((r) => setTimeout(r, 600));
+  if (strong) {
+    S.klee++; apply({ glueck: 4, elmo: 5 }, []);
+    say('elmo', 'WUFF! WUFF!');
+    const lines = ['Herr Klee schleicht mit dem Zollstock Richtung Gartentor …', 'Herr Klee will „nur mal kurz“ die Grundstücksgrenze nachmessen …', 'Herr Klee versucht, sich hinter der Mülltonne aufs Grundstück zu schleichen …', 'Herr Klee klettert halb über den Zaun, um eure Rosen zu zählen …'];
+    await modal(ev('elmo', '🐶 Elmo greift ein!', `${lines[rnd(lines.length)]}<br><br><b>WUFF!</b> Elmo stellt sich mit wedelndem Schwanz in den Weg. Herr Klee macht „Hrmpf!“ und trottet zurück. Elmo bekommt ein Extra-Leckerli.${S.klee === 1 ? photo(6, 'Elmo, Wachhund im Anzug') : ''}<br><span class="pos">😊+4</span> (Elmo hat Herrn Klee schon ${S.klee}× verjagt)`), [{ t: '🦴 Braver Elmo!', main: true }]);
+    if (S.klee >= 5 && !S.kleeFreund) {
+      S.kleeFreund = true; S.kleeHere = false; apply({ glueck: 10 }, []); renderPeople();
+      confetti(20, ['🎂', '🤝', '🐶']);
+      await modal(ev('klee', '🎂 Frieden am Zaun', 'Herr Klee klingelt – diesmal an der Haustür. In der Hand: ein Apfelkuchen. „Ihr Hund … ist eigentlich ganz nett. Darf ich ihn mal streicheln?“<br><br>Elmo und Herr Klee sind jetzt beste Freunde. Er winkt ab sofort jeden Tag über den Zaun.<br><span class="pos">😊+10</span>'), [{ t: '🤝 Willkommen, Herr Klee!', main: true }]);
+    }
+  } else {
+    apply({ glueck: -6 }, []);
+    const lines = ['Herr Klee ist aufs Grundstück spaziert und hat einen Zettel an die Tür geklebt: „Rasen 2 mm zu hoch“.', 'Herr Klee steht plötzlich im Garten und erklärt Ava, dass Sandkästen genehmigungspflichtig sind.', 'Herr Klee hat eure Mülltonnen „ordentlich“ umsortiert.'];
+    await modal(ev('klee', '📏 Herr Klee war da!', `${lines[rnd(lines.length)]}<br><br>Elmo war zu hungrig und müde zum Bellen. Mit einem satten Elmo (über 50) wäre das nicht passiert!<br><span class="neg">😊−6</span>`), [{ t: '😤 Grrr …', main: true }]);
+  }
+}
+async function randomEvent() {
+  const E = [
+    () => [ev('ava', '💖 Kleiner Moment', 'Ava kuschelt sich beim Frühstück an Olivia: „Mama, du bist die allerbeste Mama der Welt.“<br><span class="pos">😊+6 💕+3</span>'), { glueck: 6, herz: 3 }],
+    () => [ev('martin', '🤓 Informatik am Esstisch', 'Martin erklärt beim Abendessen Binärzahlen. Ava zählt jetzt nur noch in Nullen und Einsen: „Ich will 1 0 Gummibärchen!“<br><span class="pos">👧+5</span>'), { ava: 5 }],
+    () => [ev('mieze', '🐱 Besuch auf Samtpfoten', 'Mieze, die Nachbarskatze, kommt durchs Fenster und schläft eine Stunde auf Olivias Schoß. Elmo tut so, als hätte er nichts gesehen.<br><span class="pos">😊+5</span>'), { glueck: 5 }],
+    () => { S.money += 800; return [ev('olivia', '💶 Steuererstattung!', 'Das Finanzamt überweist Geld zurück. Olivia hat natürlich alle Belege perfekt sortiert.<br><span class="pos">+800 €</span>'), {}]; },
+    () => { if (S.flags['bonus' + dateOf(S.week).getFullYear()]) return null; S.flags['bonus' + dateOf(S.week).getFullYear()] = 1; S.money += 1500; return [ev('olivia', '🏆 Bonus von der Versicherung!', 'Olivia hat im Job so gut gearbeitet, dass es einen Jahresbonus gibt!<br><span class="pos">+1.500 €</span>'), { glueck: 4 }]; },
+    () => { S.money -= 350; return [ev('martin', '🫧 Die Waschmaschine streikt', 'Mitten im Schleudergang: Stille. Martin schaut ein YouTube-Video, Olivia ruft lieber den Techniker.<br><span class="neg">−350 €</span>'), {}]; },
+    () => S.done.strom ? null : [ev('martin', '⚡ Sicherung raus!', 'Toaster + Föhn gleichzeitig = Dunkelheit. Neue Stromleitungen wären eine Idee …<br><span class="neg">😊−4</span>'), { glueck: -4 }],
+    () => [ev('elmo', '🌭 Würstchen-Diebstahl', 'Elmo hat beim Grillen ein Würstchen geklaut und tut so, als wäre nichts gewesen. Alle lachen.<br><span class="pos">😊+4 🐶+10</span>'), { glueck: 4, elmo: 10 }],
+    () => S.judo >= 10 ? [ev('ava', '🏅 Judo-Turnier!', 'Ava gewinnt beim Kinder-Judoturnier eine Medaille! Martin jubelt so laut, dass sich die Trainerin umdreht.<br><span class="pos">👧+12 😊+6</span>'), { ava: 12, glueck: 6 }] : null,
+    () => S.km >= 150 ? [ev('olivia', '🚲 Fahrrad-Profi', `Olivia ist schon ${S.km} km geradelt und fährt den Berg jetzt ohne Absteigen hoch. Martin auf dem E-Bike tut so, als sei das auch für ihn anstrengend.<br><span class="pos">😊+6 ⚡+5</span>`), { glueck: 6, energie: 5 }] : null,
+    () => [ev('ava', '🎨 Kunstwerk', 'Ava hat ein Bild gemalt: Mama, Papa, Ava, Elmo und ein Panda, der größer ist als das Haus. Es hängt jetzt am Kühlschrank.<br><span class="pos">😊+5</span>'), { glueck: 5 }],
+    () => { S.money -= 120; return [ev('martin', '🌱 Rasenmäher kaputt', 'Der Rasenmäher macht nur noch traurige Geräusche. Herr Klee wird sich freuen.<br><span class="neg">−120 €</span>'), {}]; },
+    () => [ev('ava', '🧗 Kleine Kletterin', 'Ava klettert im Wohnzimmer aufs Regal. „Ich übe für die Kletterhalle!“ Olivia atmet tief durch.<br><span class="pos">👧+4</span> <span class="neg">⚡−3</span>'), { ava: 4, energie: -3 }],
+  ];
+  for (let t = 0; t < 6; t++) {
+    const r = E[rnd(E.length)]();
+    if (!r) continue;
+    apply(r[1], []);
+    await modal(r[0], [{ t: 'Weiter', main: true }]);
+    return;
+  }
+}
+
+/* ---------------- Ende nach 2 Jahren ---------------- */
+async function ending() {
+  const avg = Math.round(S.sumG / WEEKS);
+  const nDone = PROJ.filter((p) => S.done[p.id]).length;
+  const score = Math.round(avg * 0.45 + (S.herz + S.ava + S.elmo) / 3 * 0.2 + nDone / PROJ.length * 35);
+  const rank = score >= 75 ? ['🏆', 'Traumhaus-Familie!', 'Besser geht es nicht. Alle sind glücklich, das Haus ist ein Schloss und sogar Herr Klee bringt Kuchen.']
+    : score >= 60 ? ['🌟', 'Super-Familie!', 'Zwei richtig gute Jahre voller Abenteuer, Kuscheln und Baustaub.']
+    : score >= 45 ? ['😊', 'Glückliche Familie', 'Mit Höhen und Tiefen – aber am Ende sitzen alle zusammen auf dem Sofa.']
+    : ['🏡', 'Familie mit Herz', 'Nicht alles lief glatt, aber man hat sich – und Elmo.'];
+  confetti(70, ['🎉', '💖', '🐼', '🏡', '🐶', '🥋', '🚲', '⭐']);
+  const al = FAM.album();
+  const pic = al.length ? `<div class="polaroid"><img src="${al[0].src}" alt=""><span>Zwei Jahre in unserem Haus 💖</span></div>` : '';
+  await modal(`<div style="text-align:center"><div style="font-size:50px">${rank[0]}</div><h2>${rank[1]}</h2>
+    <div class="faces">${['martin', 'olivia', 'ava'].map((w) => F(w, 56)).join('')}<span style="font-size:40px">🐶</span></div>
+    ${pic}
+    <p>${rank[2]}</p></div>
+    <ul class="log">
+      <li>😊 Durchschnittliches Familienglück: <b>${avg}</b></li>
+      <li>🔨 Fertige Projekte: <b>${nDone} / ${PROJ.length}</b></li>
+      <li>🥋 Judo-Stunden mit Ava: <b>${S.judo}</b></li>
+      <li>🚲 Fahrrad-Kilometer: <b>${S.km}</b></li>
+      <li>💑 Date-Abende: <b>${S.dates}</b></li>
+      <li>👵 Besuche von Oma Stefania: <b>${S.oma}</b> · 🧰 von Jan: <b>${S.jan}</b></li>
+      <li>🐶 Herr Klee verjagt: <b>${S.klee}×</b>${S.kleeFreund ? ' – jetzt ist er ein Freund 🎂' : ''}</li>
+    </ul>
+    <p style="text-align:center;font-weight:bold">Und wenn sie nicht ausgezogen sind, dann wohnen sie dort noch heute. 💖</p>`,
+    [{ t: '🔄 Nochmal zwei Jahre spielen', main: true }, { t: 'Haus noch anschauen' }]).then((c) => { if (c === 0) { S = fresh(); store(); renderAll(); intro(); } });
+}
+
+/* ---------------- Start ---------------- */
+function renderAll() { renderTop(); renderScene(); renderPlan(); }
+async function intro() {
+  await modal(ev('olivia', 'Willkommen zu Hause!', 'Olivia, Martin, Ava und Hund Elmo sind gerade in ihr neues Haus eingezogen. Es ist gemütlich – aber auch ein bisschen alt: Die Wände sind grau, die Stromleitungen von 1970 und die Heizung macht seltsame Geräusche.<br><br>Ihr habt <b>2 Jahre</b> (104 Wochen), um daraus euer Traumhaus zu machen – und dabei alle glücklich zu halten!'), [{ t: 'Weiter ▶', main: true }]);
+  await modal(ev('martin', 'So funktioniert es', '📅 Jede Runde ist eine Woche.<br>🧩 Wähle bis zu <b>3 Aktivitäten</b>: Baustelle, Familienzeit, Elmo, Erholung oder Extra-Arbeit.<br>💶 Jede Woche kommen die Gehälter rein (Versicherung & Schule).<br>📊 Achte auf die Leisten: Glück, Energie, Liebe, Ava, Elmo und Gemütlichkeit.<br>▶ Dann „Woche starten“ – und schauen, was passiert!'), [{ t: '🏡 Los geht\'s!', main: true }]);
+}
+$('#btnGo').onclick = runWeek;
+$('#lnkReset').onclick = async (e) => { e.preventDefault(); const c = await modal('<h2>Neu anfangen?</h2><p>Der aktuelle Spielstand wird gelöscht.</p>', [{ t: 'Ja, neues Spiel', main: true }, { t: 'Abbrechen' }]); if (c === 0) { S = fresh(); store(); renderAll(); intro(); } };
+function renderTitle() {
+  $('#titleFaces').innerHTML = ['martin', 'olivia', 'ava', 'elmo'].map((w) => F(w, w === 'olivia' ? 78 : 60)).join('');
+  $('#lockCard').style.display = FAM.hasEnc() && !FAM.has() ? '' : 'none';
+}
+const hasSave = load();
+$('#btnCont').style.display = hasSave && S.week > 1 ? '' : 'none';
+$('#btnNew').onclick = () => { S = fresh(); store(); $('#titleScreen').remove(); renderAll(); intro(); };
+$('#btnCont').onclick = () => { $('#titleScreen').remove(); renderAll(); if (S.week > WEEKS) ending(); };
+$('#btnFotos').onclick = () => FAM.askPassword((ok) => ok && renderTitle());
+$('#camBtn').onclick = () => FAM.askPassword((ok) => ok && renderAll());
+FAM.init().then(() => { renderTitle(); FAM.autoAsk((ok) => ok && renderTitle()); });
+renderTitle();
+</script>
+</body>
+</html>

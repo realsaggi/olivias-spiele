@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#e0457b">
+<title>Olivias Panda-Zauber</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐼</text></svg>">
+<style>
+:root{--pink:#e0457b;--pink2:#ff8fb8;--lila:#6b3fa0;--gold:#ffc83d;--ink:#3a1f4a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);background:#ffd0e6;user-select:none;-webkit-user-select:none}
+button{font-family:inherit;cursor:pointer}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;overflow-y:auto;padding:14px 10px 24px}
+.screen.on{display:flex}
+h1{font-size:clamp(28px,8vw,46px);margin:8px 0 2px;color:#fff;text-shadow:0 3px 0 var(--pink),0 6px 14px rgba(80,0,60,.35);text-align:center;line-height:1.05}
+.sub{color:#fff;font-weight:bold;text-shadow:0 2px 4px rgba(80,0,60,.4);text-align:center;margin:0 0 10px}
+.btn{border:0;border-radius:999px;padding:14px 26px;font-size:18px;font-weight:bold;color:#fff;background:linear-gradient(#ff6fa3,var(--pink));box-shadow:0 5px 0 #a8255a,0 8px 18px rgba(0,0,0,.2);margin:6px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a8255a}
+.btn.lila{background:linear-gradient(#9b6fe0,var(--lila));box-shadow:0 5px 0 #43226e}
+.btn.gold{background:linear-gradient(#ffe07a,#f3a712);color:#5a3200;box-shadow:0 5px 0 #b06c00}
+.btn.klein{padding:9px 16px;font-size:15px}
+.card{background:rgba(255,255,255,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:22px;padding:14px;box-shadow:0 8px 24px rgba(60,0,60,.18);width:min(96vw,520px);margin:8px 0}
+
+/* Hintergrund */
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(180deg,#ffe9f4 0%,#ffd0e6 35%,#d9b8ff 75%,#a988e6 100%)}
+#bgphoto{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(16px) saturate(1.2);opacity:0;transition:opacity 1.2s,background-image .6s}
+#bgphoto.on{opacity:.42}
+#bg::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.35),transparent 60%)}
+.bamboo{position:absolute;bottom:0;height:92vh;width:auto;opacity:.85}
+.bamboo.l{left:-10px}.bamboo.r{right:-10px;transform:scaleX(-1)}
+.pagoda{position:absolute;left:50%;bottom:-6px;width:min(80vw,460px);transform:translateX(-50%);opacity:.22}
+.floaty{position:absolute;bottom:-40px;font-size:22px;opacity:.55;animation:up linear infinite}
+@keyframes up{to{transform:translateY(-110vh) rotate(200deg)}}
+.lantern{position:absolute;top:0;width:28px;animation:swing 4s ease-in-out infinite alternate;transform-origin:top center}
+.lantern i{display:block;width:2px;height:40px;background:#a33;margin:0 auto}
+.lantern b{display:block;width:28px;height:34px;border-radius:40%;background:radial-gradient(circle at 40% 35%,#ff8a8a,#d62f4b);box-shadow:0 0 16px rgba(255,90,90,.6)}
+@keyframes swing{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.polas{display:flex;justify-content:center;margin:6px 0 2px;height:150px;position:relative;width:min(96vw,440px)}
+.pola{position:absolute;top:0;background:#fff;padding:6px 6px 22px;border-radius:4px;box-shadow:0 8px 20px rgba(60,0,60,.3);width:118px;transition:transform .3s}
+.pola img{width:106px;height:110px;object-fit:cover;display:block}
+.pola span{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:11px;font-weight:bold;color:#7a4a6a}
+.chapimg{width:62px;height:62px;border-radius:14px;object-fit:cover;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.2);margin-left:auto;transform:rotate(3deg)}
+.lockchip{margin-left:auto;font-size:20px;opacity:.5;white-space:nowrap}
+body.ingame .lantern{display:none}
+/* Titel */
+.hero{display:flex;gap:10px;justify-content:center;margin:10px 0;flex-wrap:wrap}
+.float{animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+/* Karte */
+.chap{display:flex;gap:12px;align-items:center}
+.chap h3{margin:0 0 2px;font-size:18px}
+.chap p{margin:0;font-size:13px;color:#6a4a78}
+.lvls{display:flex;gap:8px;margin-top:10px}
+.lv{flex:1;border:0;border-radius:16px;padding:10px 4px;font-size:18px;font-weight:bold;background:linear-gradient(#fff,#ffe1ef);box-shadow:0 4px 0 #e2a6c4;color:var(--ink)}
+.lv small{display:block;font-size:13px;letter-spacing:1px;color:#e0a100}
+.lv.boss{background:linear-gradient(#efe3ff,#cdb4f5);box-shadow:0 4px 0 #9a78d0}
+.lv:disabled{opacity:.45;filter:grayscale(1)}
+.famrow{display:flex;justify-content:space-around;align-items:flex-end;flex-wrap:wrap;gap:6px}
+.famrow .who{text-align:center;font-size:12px;font-weight:bold;width:72px}
+.cursed{filter:grayscale(1) brightness(.75);opacity:.7}
+/* Spiel */
+#game{padding:8px 6px}
+.hud{width:min(96vw,520px);display:flex;gap:8px;align-items:stretch}
+.hudbox{background:rgba(255,255,255,.9);border-radius:16px;padding:6px 10px;text-align:center;box-shadow:0 4px 12px rgba(60,0,60,.15)}
+.hudbox b{display:block;font-size:24px;line-height:1.1}
+.hudbox span{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#8a6a98}
+.goals{flex:1;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.goal{display:flex;align-items:center;gap:3px;font-weight:bold;font-size:17px}
+.goal.ok{color:#2a9d46}
+.goal .ico{font-size:24px}
+.lvtitle{color:#fff;font-weight:bold;text-shadow:0 2px 4px rgba(80,0,60,.5);margin:6px 0 4px;text-align:center;font-size:15px}
+#bosswrap{width:min(96vw,520px);display:none;align-items:center;gap:10px;margin:4px 0}
+#bosswrap.on{display:flex}
+.hpbar{flex:1;height:18px;border-radius:9px;background:#3a1f4a;overflow:hidden;border:3px solid #fff}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#ff4d6d,#ffa94d);transition:width .4s}
+#bossface.hit{animation:hit .35s}
+@keyframes hit{25%{transform:translateX(-6px) rotate(-8deg)}75%{transform:translateX(6px) rotate(8deg)}}
+#boardwrap{position:relative;margin:6px 0;padding:6px;border-radius:22px;background:rgba(70,30,90,.32);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:inset 0 0 0 3px rgba(255,255,255,.5),0 10px 30px rgba(60,0,60,.3);touch-action:none}
+#board{position:relative}
+.cellbg{position:absolute;border-radius:12px;background:rgba(255,255,255,.22)}
+.cellbg.f1,.cellbg.f2{z-index:3;pointer-events:none;background:linear-gradient(135deg,rgba(220,248,255,.55),rgba(120,200,240,.35));box-shadow:inset 0 0 0 3px rgba(255,255,255,.95),inset 0 0 12px rgba(255,255,255,.8)}
+.cellbg.f2{background:linear-gradient(135deg,rgba(200,240,255,.75),rgba(80,170,230,.55))}
+.cellbg.f2::after{content:'❄';position:absolute;right:2px;top:0;font-size:12px;color:#fff;text-shadow:0 0 3px #4fb3e0}
+.tile{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;transition:transform .2s ease-in;will-change:transform;z-index:2}
+.tile .in{width:88%;height:88%;border-radius:30%;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12),inset 0 3px 0 rgba(255,255,255,.6),0 3px 5px rgba(0,0,0,.18);position:relative}
+.tile .em{line-height:1;filter:drop-shadow(0 2px 1px rgba(0,0,0,.2))}
+.t0 .in{background:linear-gradient(#ffffff,#d9d9e8)}
+.t1 .in{background:linear-gradient(#ffe2b8,#ffb36b)}
+.t2 .in{background:linear-gradient(#d8f5c1,#8fd16a)}
+.t3 .in{background:linear-gradient(#ffd0e6,#ff7fb5)}
+.t4 .in{background:linear-gradient(#cfe7ff,#6eaaf2)}
+.t5 .in{background:linear-gradient(#efdcff,#b78af0)}
+.t8 .in{background:linear-gradient(#a59fae,#6d6577);box-shadow:inset 0 -4px 0 rgba(0,0,0,.3)}
+.t9 .in{background:conic-gradient(#ff5e8a,#ffc83d,#7ee081,#5ec8ff,#b78af0,#ff5e8a);animation:spin 3s linear infinite}
+@keyframes spin{to{filter:hue-rotate(360deg)}}
+.tile.sel .in{outline:4px solid #fff;animation:pulse .6s infinite alternate}
+@keyframes pulse{to{transform:scale(1.1)}}
+.tile.hint .in{animation:wig .5s infinite alternate}
+@keyframes wig{from{transform:rotate(-10deg) scale(1.05)}to{transform:rotate(10deg) scale(1.05)}}
+.tile.pop .in{animation:pop .25s forwards}
+@keyframes pop{50%{transform:scale(1.3)}to{transform:scale(0);opacity:0}}
+.sp-row .in::after,.sp-col .in::after{content:"";position:absolute;inset:8%;border-radius:30%;
+  background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,255,255,.75) 5px 9px)}
+.sp-col .in::after{background:repeating-linear-gradient(90deg,transparent 0 5px,rgba(255,255,255,.75) 5px 9px)}
+.sp-bomb .in{box-shadow:0 0 0 3px #fff,0 0 12px 4px var(--gold),inset 0 -4px 0 rgba(0,0,0,.12)}
+.sp-bomb .in::before{content:"✨";position:absolute;top:-6px;right:-4px;font-size:16px}
+.beam{position:absolute;z-index:5;background:linear-gradient(90deg,transparent,#fff,transparent);border-radius:10px;animation:beam .35s forwards;pointer-events:none}
+@keyframes beam{from{opacity:1}to{opacity:0;transform:scale(1.2)}}
+.floattext{position:absolute;z-index:6;font-weight:bold;color:#fff;text-shadow:0 2px 0 var(--pink),0 0 6px rgba(0,0,0,.4);pointer-events:none;animation:ft 1s forwards;font-size:22px;white-space:nowrap}
+@keyframes ft{to{transform:translateY(-50px);opacity:0}}
+.toolbar{display:flex;gap:6px;margin-top:2px}
+/* Overlays */
+.ov{position:fixed;inset:0;background:rgba(40,10,50,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:12px}
+.ov.on{display:flex}
+.box{background:#fff;border-radius:26px;padding:20px;max-width:440px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:in .3s}
+@keyframes in{from{transform:scale(.8);opacity:0}}
+.box h2{margin:6px 0;color:var(--pink)}
+.stars{font-size:44px;letter-spacing:4px}
+.stars .off{filter:grayscale(1);opacity:.3}
+/* Dialog */
+#talk{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:rgba(40,10,50,.45);padding:12px}
+#talk.on{display:flex}
+.bubble{background:#fff;border-radius:24px;padding:16px 16px 12px;max-width:520px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.35);display:flex;gap:14px;align-items:flex-start;animation:in .25s;margin-bottom:12px}
+.bubble .nm{font-weight:bold;color:var(--pink);margin-bottom:4px}
+.bubble .tx{font-size:17px;line-height:1.4}
+.bubble .weiter{font-size:12px;color:#aaa;text-align:right;margin-top:6px}
+.scene{font-size:64px;text-align:center;margin:6px 0}
+/* Album */
+.album{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.album .ph{aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:#f1e4f7;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+.album img{width:100%;height:100%;object-fit:cover}
+#bigphoto img{max-width:100%;max-height:62vh;border-radius:18px}
+/* Konfetti / Geld */
+.conf{position:fixed;top:-40px;z-index:70;pointer-events:none;font-size:26px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.money{font-size:clamp(34px,10vw,54px);font-weight:900;color:#2a9d46;text-shadow:0 3px 0 #b6f0c2}
+.zzz{position:absolute;font-size:22px;animation:zz 2s infinite}
+@keyframes zz{0%{opacity:0;transform:translate(0,0)}50%{opacity:1}100%{opacity:0;transform:translate(20px,-30px)}}
+.muted{color:#8a6a98;font-size:13px}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"><div id="bgphoto"></div><div id="bgdeco"></div></div>
+
+<!-- TITEL -->
+<section class="screen on" id="title">
+  <div style="height:3vh"></div>
+  <h1>Olivias<br>Panda-Zauber</h1>
+  <p class="sub">🍬 Ein süßes Abenteuer gegen den Wütenden Wolfgang 🐺</p>
+  <div class="polas" id="polas" style="display:none"></div>
+  <div class="hero" id="heroFaces"></div>
+  <div class="card" style="text-align:center">
+    <p style="margin:4px 0 10px">Der <b>Wütende Wolfgang</b> hat Ritter Martin, Königsmutter Stefania und Königskind Ava verzaubert. Nur die <b>Panda-Prinzessin Olivia</b> kann sie mit süßer Bonbon-Magie befreien!</p>
+    <button class="btn" id="btnStart">▶ Spielen</button><br>
+    <button class="btn lila klein" id="btnAlbum">📸 Panda-Tag-Album</button>
+    <button class="btn lila klein" id="btnHow">❓ So geht's</button>
+    <button class="btn lila klein" id="btnFotos" style="display:none">📷 Fotos freischalten</button>
+  </div>
+  <p class="muted" style="color:#fff">Fortschritt wird auf diesem Gerät gespeichert.</p>
+</section>
+
+<!-- KARTE -->
+<section class="screen" id="map">
+  <h1 style="font-size:30px">Das Panda-Reich</h1>
+  <div class="card"><div class="famrow" id="famRow"></div></div>
+  <div id="chapters" style="display:flex;flex-direction:column;align-items:center"></div>
+  <div class="card" id="endlessCard" style="display:none;text-align:center">
+    <h3 style="margin:2px">🍭 Zuckerwatte-Wiese (Endlos)</h3>
+    <p class="muted" style="margin:2px 0 8px">Rekord: <b id="bestEndless">0</b> Punkte</p>
+    <button class="btn gold klein" id="btnEndless">Los geht's</button>
+  </div>
+  <div><button class="btn lila klein" id="btnBackTitle">⬅ Start</button> <button class="btn lila klein" id="btnAlbum2">📸 Album</button></div>
+</section>
+
+<!-- SPIEL -->
+<section class="screen" id="game">
+  <div class="lvtitle" id="lvTitle"></div>
+  <div class="hud">
+    <div class="hudbox"><b id="hudMoves">20</b><span>Züge</span></div>
+    <div class="hudbox goals" id="hudGoals"></div>
+    <div class="hudbox"><b id="hudScore">0</b><span>Punkte</span></div>
+  </div>
+  <div id="bosswrap"><div id="bossface"></div><div class="hpbar"><i id="hp" style="width:100%"></i></div><b id="hpText" style="color:#fff;text-shadow:0 1px 3px #000"></b></div>
+  <div id="boardwrap"><div id="board"></div></div>
+  <div class="toolbar">
+    <button class="btn lila klein" id="btnQuit">🗺️ Karte</button>
+    <button class="btn lila klein" id="btnSound">🔊</button>
+    <button class="btn lila klein" id="btnHint">💡 Tipp</button>
+  </div>
+</section>
+
+<!-- Overlays -->
+<div class="ov" id="ovMsg"><div class="box" id="msgBox"></div></div>
+<div id="talk"><div class="bubble" id="bubble"></div></div>
+
+<script src="familie.js"></script>
+<script src="fotos.js" onerror="void 0"></script>
+<script src="fotos.enc.js" onerror="void 0"></script>
+<script>
+'use strict';
+const $ = (s) => document.querySelector(s);
+const F = FAM.face;
+const N = 8;
+const EM = ['🐼', '🐱', '🐶', '🍬', '🚲', '🧁'];
+const EMN = ['Pandas', 'Katzen', 'Elmos', 'Bonbons', 'Fahrräder', 'Cupcakes'];
+const STONE = 8, RAINBOW = 9;
+
+/* ---------------- Level ---------------- */
+const CHAPTERS = [
+  { name: 'Ritter Martin', who: 'martin', desc: 'Verzaubert in einen Gartenzwerg', icon: '🛡️' },
+  { name: 'Königsmutter Stefania', who: 'stefania', desc: 'Eingefroren in einem Zuckerkristall', icon: '👑' },
+  { name: 'Königskind Ava', who: 'ava', desc: 'Gefangen im Zuckerwatte-Turm', icon: '🎀' },
+  { name: 'Der Wütende Wolfgang', who: 'wolfgang', desc: 'Der große Endkampf', icon: '⚡' },
+];
+const LEVELS = [
+  { ch: 0, name: 'Der Bonbon-Wald', moves: 22, types: 5, goals: [{ k: 'score', n: 2500 }], stars: [2500, 4500, 6500] },
+  { ch: 0, name: 'Panda-Picknick', moves: 22, types: 5, goals: [{ k: 'col', t: 0, n: 18 }, { k: 'col', t: 3, n: 18 }], stars: [3000, 5000, 7000] },
+  { ch: 0, name: 'Das Gartenzwerg-Tor', moves: 25, types: 6, goals: [{ k: 'score', n: 4000 }, { k: 'col', t: 4, n: 10 }], stars: [4000, 6500, 9000] },
+  { ch: 1, name: 'Der Frostgarten', moves: 26, types: 6, frost: 'mitte', goals: [{ k: 'frost' }], stars: [3500, 6000, 8500] },
+  { ch: 1, name: 'Katzen-Kaffeeklatsch', moves: 24, types: 6, goals: [{ k: 'col', t: 1, n: 18 }, { k: 'col', t: 5, n: 16 }, { k: 'col', t: 2, n: 10 }], stars: [4000, 6500, 9000] },
+  { ch: 1, name: 'Der Zuckerkristall', moves: 30, types: 6, frost: 'rahmen2', goals: [{ k: 'frost' }], stars: [5000, 8000, 11000] },
+  { ch: 2, name: 'Die Judo-Matte', moves: 25, types: 6, goals: [{ k: 'score', n: 6000 }], stars: [6000, 9000, 12000] },
+  { ch: 2, name: 'Elmo hilft suchen', moves: 28, types: 6, frost: 'kreuz', goals: [{ k: 'frost' }, { k: 'col', t: 2, n: 18 }], stars: [6000, 9000, 12000] },
+  { ch: 2, name: 'Der Zuckerwatte-Turm', moves: 32, types: 6, frost: 'turm', goals: [{ k: 'frost' }], stars: [8000, 12000, 16000] },
+  { ch: 3, name: 'Die Grummel-Steine', moves: 26, types: 6, stones: 8, goals: [{ k: 'stone' }, { k: 'score', n: 4500 }], stars: [6000, 9000, 12000] },
+  { ch: 3, name: 'Wolfgangs Vorgarten', moves: 28, types: 6, stones: 6, frost: 'ecken', goals: [{ k: 'frost' }, { k: 'col', t: 0, n: 20 }], stars: [7000, 10000, 13000] },
+  { ch: 3, name: 'ENDKAMPF: Wolfgang!', moves: 35, types: 6, boss: 360, goals: [{ k: 'boss' }], stars: [8000, 12000, 16000] },
+];
+
+function frostPattern(p) {
+  const f = Array.from({ length: N }, () => Array(N).fill(0));
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    if (p === 'mitte' && r >= 2 && r <= 5 && c >= 2 && c <= 5) f[r][c] = 1;
+    if (p === 'rahmen2') { if (r >= 5) f[r][c] = 1; if ((r === 3 || r === 4) && (c === 3 || c === 4)) f[r][c] = 2; }
+    if (p === 'kreuz' && (r === 3 || r === 4 || c === 3 || c === 4)) f[r][c] = 1;
+    if (p === 'turm' && c >= 2 && c <= 5) f[r][c] = (r >= 3 && r <= 4 && c >= 3 && c <= 4) ? 2 : 1;
+    if (p === 'ecken' && r > 4 && (c < 3 || c > 4)) f[r][c] = r === 7 && (c === 0 || c === 7) ? 2 : 1;
+  }
+  return f;
+}
+
+/* ---------------- Speicher ---------------- */
+const SAVEKEY = 'pandazauber_v1';
+let save = { unlocked: 1, stars: {}, best: 0, album: 0, done: false };
+try { Object.assign(save, JSON.parse(localStorage.getItem(SAVEKEY) || '{}')); } catch (e) {}
+const store = () => { try { localStorage.setItem(SAVEKEY, JSON.stringify(save)); } catch (e) {} };
+
+/* ---------------- Ton ---------------- */
+let soundOn = true, actx = null;
+function beep(freq = 520, dur = 0.08, type = 'sine', vol = 0.06) {
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.value = vol;
+    o.connect(g); g.connect(actx.destination);
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+    o.start(); o.stop(actx.currentTime + dur);
+  } catch (e) {}
+}
+const chord = (base) => [0, 4, 7].forEach((s, i) => setTimeout(() => beep(base * Math.pow(2, s / 12), 0.12, 'triangle'), i * 60));
+
+
+/* ---------------- Hintergrund ---------------- */
+function bambooSVG() {
+  let g = '';
+  const stems = [[18, 10, '#5fae4a'], [46, 13, '#4c9a3a'], [74, 9, '#6cbf55']];
+  stems.forEach(([x, w, col], i) => {
+    const top = 40 + i * 70;
+    g += `<rect x="${x}" y="${top}" width="${w}" height="${600 - top}" rx="4" fill="${col}"/>`;
+    for (let y = top + 60; y < 600; y += 70) {
+      g += `<rect x="${x - 2}" y="${y}" width="${w + 4}" height="5" rx="2" fill="#3f7f30"/>`;
+      if ((y / 70 + i) % 2 < 1) g += `<path d="M${x + w} ${y} q 30 -6 46 -26 q -26 4 -46 22z" fill="#7cd060"/>`;
+      else g += `<path d="M${x} ${y} q -30 -4 -40 -24 q 22 2 40 20z" fill="#6fc456"/>`;
+    }
+  });
+  return `<svg viewBox="0 0 130 600" preserveAspectRatio="xMinYMax meet">${g}</svg>`;
+}
+function pagodaSVG() {
+  return `<svg viewBox="0 0 300 170"><g fill="#7a1f45">
+    <rect x="135" y="20" width="30" height="10"/><path d="M95 50 L150 26 L205 50 Q150 42 95 50z"/>
+    <rect x="115" y="50" width="70" height="28"/><path d="M75 88 L150 60 L225 88 Q150 78 75 88z"/>
+    <rect x="100" y="88" width="100" height="32"/><path d="M55 130 L150 98 L245 130 Q150 118 55 130z"/>
+    <rect x="80" y="130" width="140" height="40"/><rect x="140" y="140" width="20" height="30" fill="#ffd36b"/></g></svg>`;
+}
+function buildBg() {
+  let h = `<div class="bamboo l">${bambooSVG()}</div><div class="bamboo r">${bambooSVG()}</div><div class="pagoda">${pagodaSVG()}</div>`;
+  [14, 34, 66, 86].forEach((x, i) => h += `<div class="lantern" style="left:${x}%;animation-delay:-${i}s"><i style="height:${30 + (i % 2) * 24}px"></i><b></b></div>`);
+  const fl = ['🍬', '🍭', '🐼', '🧁', '💖', '🐱', '⭐'];
+  for (let i = 0; i < 12; i++) h += `<span class="floaty" style="left:${rnd(100)}%;animation-duration:${14 + rnd(14)}s;animation-delay:-${rnd(26)}s">${fl[i % fl.length]}</span>`;
+  $('#bgdeco').innerHTML = h;
+  document.querySelectorAll('.bamboo svg').forEach((v) => { v.style.height = '100%'; });
+}
+const CHAP_PHOTO = [0, 4, 2, 7];
+function setBgPhoto(i) {
+  const al = FAM.album(), el = $('#bgphoto');
+  if (!al.length || i == null || !al[i]) { el.classList.remove('on'); return; }
+  el.style.backgroundImage = `url(${al[i].src})`;
+  el.classList.add('on');
+}
+let titleRot = 0, titleT = null;
+function rotateTitleBg() {
+  clearInterval(titleT);
+  const al = FAM.album(); if (!al.length) return;
+  setBgPhoto(0);
+  titleT = setInterval(() => { if ($('#title').classList.contains('on')) setBgPhoto(++titleRot % al.length); }, 6000);
+}
+
+/* ---------------- Screens ---------------- */
+function show(id) { document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id)); document.body.classList.toggle('ingame', id === 'game'); }
+
+function renderTitle() {
+  $('#heroFaces').innerHTML = ['martin', 'olivia', 'ava', 'stefania'].map((w, i) =>
+    `<div class="float" style="animation-delay:${i * .4}s">${F(w, w === 'olivia' ? 96 : 70)}</div>`).join('') +
+    `<div class="float" style="animation-delay:1.8s">${F('wolfgang', 70)}</div>`;
+  $('#btnFotos').style.display = FAM.hasEnc() && !FAM.has() ? '' : 'none';
+  const al = FAM.album();
+  if (al.length) {
+    const pick = [[2, -9, '0%', 'Ava'], [0, 3, '50%', 'Wir zwei'], [6, 10, '100%', 'Elmo']];
+    $('#polas').innerHTML = pick.map(([i, r, x, t]) => al[i] ? `<div class="pola" style="left:calc(${x} - ${x === '0%' ? 0 : x === '50%' ? 59 : 118}px);transform:rotate(${r}deg)"><img src="${al[i].src}" alt=""><span>${t}</span></div>` : '').join('');
+    $('#polas').style.display = '';
+    $('#heroFaces').innerHTML = ['martin', 'olivia', 'ava', 'stefania', 'elmo', 'wolfgang'].map((w) => F(w, w === 'olivia' ? 62 : 46)).join('');
+    rotateTitleBg();
+  }
+}
+
+function freed(ch) { return save.unlocked > (ch + 1) * 3; }
+
+function renderMap() {
+  const fam = [['olivia', true], ['martin', freed(0)], ['stefania', freed(1)], ['ava', freed(2)], ['elmo', true]];
+  $('#famRow').innerHTML = fam.map(([w, ok]) =>
+    `<div class="who"><div class="${ok ? '' : 'cursed'}">${F(w, 54)}</div>${ok ? FAM.CH[w].n.split(' ').pop() : '🔒 verzaubert'}</div>`).join('') +
+    `<div class="who"><div class="${save.done ? '' : ''}">${F('wolfgang', 54)}</div>${save.done ? '💤 schläft' : '😠 wütend'}</div>`;
+  $('#chapters').innerHTML = CHAPTERS.map((ch, ci) => {
+    const btns = [0, 1, 2].map((k) => {
+      const i = ci * 3 + k, L = LEVELS[i], st = save.stars[i] || 0;
+      return `<button class="lv ${L.boss ? 'boss' : ''}" data-lv="${i}" ${i + 1 > save.unlocked ? 'disabled' : ''}>${L.boss ? '🐺' : i + 1}<small>${'★'.repeat(st)}${'☆'.repeat(3 - st)}</small></button>`;
+    }).join('');
+    return `<div class="card"><div class="chap">${F(ch.who, 56, ci < 3 && !freed(ci) ? 'cursed' : '')}<div><h3>${ch.icon} Kapitel ${ci + 1}: ${ch.name}</h3><p>${ci < 3 && freed(ci) ? '✅ Befreit!' : ch.desc}</p></div>${FAM.album().length ? ((ci < 3 ? freed(ci) : save.done) ? `<img class="chapimg" src="${FAM.album()[CHAP_PHOTO[ci]].src}" alt="">` : '<span class="lockchip">🔒📸</span>') : ''}</div><div class="lvls">${btns}</div></div>`;
+  }).join('');
+  document.querySelectorAll('.lv').forEach((b) => b.onclick = () => startLevel(+b.dataset.lv));
+  $('#endlessCard').style.display = save.done ? '' : 'none';
+  $('#bestEndless').textContent = save.best;
+}
+
+/* ---------------- Dialoge ---------------- */
+function talk(lines, done) {
+  let i = 0;
+  const el = $('#talk'), b = $('#bubble');
+  const step = () => {
+    if (i >= lines.length) { el.classList.remove('on'); el.onclick = null; done && done(); return; }
+    const [who, text] = lines[i++];
+    if (who === 'scene') b.innerHTML = `<div style="flex:1"><div class="scene">${text}</div><div class="weiter">Tippen ▶</div></div>`;
+    else b.innerHTML = `${F(who, 64)}<div style="flex:1"><div class="nm">${FAM.CH[who].n}</div><div class="tx">${text}</div><div class="weiter">Tippen ▶</div></div>`;
+    beep(660, 0.05);
+  };
+  el.classList.add('on');
+  el.onclick = step;
+  step();
+}
+
+const STORY = {
+  intro: [
+    ['scene', '🏰🍬🐼'],
+    ['bambus', 'Prinzessin Olivia! Gut, dass du da bist. Etwas Schreckliches ist passiert …'],
+    ['wolfgang', 'MUAHAHA! Ich bin der WÜTENDE WOLFGANG! Ich mag keine Bonbons, keine Pandas und schon gar keine glücklichen Familien!'],
+    ['wolfgang', 'Deinen edlen Ritter Martin habe ich in einen GARTENZWERG verwandelt. Die Königsmutter Stefania steckt in einem Zuckerkristall. Und das Königskind Ava sitzt in meinem Zuckerwatte-Turm!'],
+    ['olivia', 'Na warte, du Grummelwolf! Mit Pandas, Katzen und Bonbons hole ich sie alle zurück!'],
+    ['bambus', 'Tausche zwei benachbarte Steine, damit drei oder mehr gleiche in einer Reihe liegen. Jede Reihe ist pure Bonbon-Magie! Vier in einer Reihe ergeben einen Streifen-Blitz, ein L oder T eine Glitzerbombe, und fünf … den magischen Regenbogen-Bonbon!'],
+  ],
+  freeMartin: [
+    ['scene', '🧙‍♂️✨ ➜ 🛡️'],
+    ['martin', 'Huch?! Ich war ein Gartenzwerg! Mit Zipfelmütze! Olivia, du hast mich gerettet!'],
+    ['martin', 'Ich habe die ganze Zeit im Beet gestanden und versucht, den Schnecken Informatik beizubringen. Sie waren … nicht schnell.'],
+    ['olivia', 'Mein edler Ritter! Schnapp dir dein E-Bike, wir müssen meine Mama retten!'],
+    ['martin', 'Zu Befehl, Prinzessin! Ich trage auch den Bonbon-Rucksack.'],
+  ],
+  ch2: [
+    ['bambus', 'Der Frostgarten! Wolfgang hat alles mit Zuckereis überzogen. Räume Reihen direkt auf den blauen Eisfeldern ab, um sie zu schmelzen.'],
+  ],
+  freeStefania: [
+    ['scene', '💎❄️ ➜ 👑'],
+    ['stefania', 'Brrr! Kinder, war das kalt! Hat jemand Kuchen mitgebracht? Ich habe seit dem Zauber keinen Kaffee getrunken!'],
+    ['olivia', 'Mama! Geht es dir gut?'],
+    ['stefania', 'Mir geht es prächtig – dank dir, mein Schatz! Aber jetzt holen wir meine Enkelin. Niemand sperrt Ava in einen Turm!'],
+  ],
+  ch3: [
+    ['bambus', 'Der Zuckerwatte-Turm! Ava ist ganz oben. Elmo hat ihre Spur schon geschnuppert. Wuff!'],
+    ['elmo', 'WUFF! Wuff wuff! (Übersetzt: Ich riech Ava! Und Würstchen!)'],
+  ],
+  freeAva: [
+    ['scene', '🗼🍭 ➜ 🥋'],
+    ['ava', 'MAMA!!! Papa! Oma! Elmo!'],
+    ['ava', 'Ich habe den Wolfgang mit meinem Judo-Griff ein bisschen geschubst, aber der Turm war so klebrig!'],
+    ['olivia', 'Mein mutiges Königskind! Jetzt sind wir wieder alle zusammen.'],
+    ['martin', 'Fast alle. Einer muss noch zur Vernunft gebracht werden …'],
+  ],
+  ch4: [
+    ['wolfgang', 'WAAAS?! Ihr habt alle befreit?! Das gibt GRUMMEL-STEINE! Überall!'],
+    ['bambus', 'Grummel-Steine zerspringen, wenn du direkt daneben eine Reihe bildest. Zeig ihm, was süße Magie kann!'],
+  ],
+  boss: [
+    ['wolfgang', 'Jetzt wird es ernst, Prinzessin! Alle drei Züge werfe ich einen Grummel-Fluch!'],
+    ['ava', 'Mama, du schaffst das! Hau ihn mit Bonbons um!'],
+    ['stefania', 'Und wenn er umfällt, mache ich ihm einen Kamillentee.'],
+  ],
+  final: [
+    ['scene', '🐺💫 … 💤'],
+    ['wolfgang', 'Uff … so … viel … Zucker … *gähn* … ich … glaube … ich … brauche … ein Nickerchen …'],
+    ['scene', '🐺💤 ZZZzzz …'],
+    ['bambus', 'Er ist ohnmächtig vor Süße! Der Zauber ist gebrochen! Das Panda-Reich ist frei!'],
+    ['martin', 'Olivia, du bist die tapferste Prinzessin, die es je gab.'],
+    ['ava', 'Mama ist die Beste! Bekomme ich jetzt Bonbons?'],
+    ['stefania', 'Und der Panda-König hat eine Belohnung geschickt …'],
+  ],
+};
+
+/* ---------------- Spielzustand ---------------- */
+let grid, frost, L, LI, moves, score, collected, stonesLeft, bossHp, busy = false, sel = null, cell = 50, idleT, movesMade = 0, joker = false, endless = false;
+let uid = 0;
+const board = $('#board');
+
+function rnd(n) { return Math.floor(Math.random() * n); }
+function newTile(t, r, c) {
+  const el = document.createElement('div');
+  const tile = { id: uid++, t, sp: null, el, r, c };
+  paint(tile);
+  board.appendChild(el);
+  return tile;
+}
+function paint(tile) {
+  const e = tile.t === STONE ? '🪨' : tile.t === RAINBOW ? '🍭' : EM[tile.t];
+  tile.el.className = `tile t${tile.t}${tile.sp && tile.sp !== 'rainbow' ? ' sp-' + tile.sp : ''}`;
+  tile.el.innerHTML = `<div class="in"><span class="em" style="font-size:${cell * 0.52}px">${e}</span></div>`;
+  tile.el.style.width = tile.el.style.height = cell + 'px';
+}
+function place(tile, instant) {
+  if (instant) tile.el.style.transition = 'none';
+  tile.el.style.transform = `translate(${tile.c * cell}px,${tile.r * cell}px)`;
+  if (instant) { tile.el.offsetHeight; tile.el.style.transition = ''; }
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const key = (r, c) => r * N + c;
+const at = (k) => grid[Math.floor(k / N)][k % N];
+const typeAt = (r, c) => (r >= 0 && r < N && c >= 0 && c < N && grid[r][c]) ? grid[r][c].t : -1;
+const matchable = (t) => t >= 0 && t < 6;
+
+function layout() {
+  const maxW = Math.min(window.innerWidth * 0.96, 520) - 12;
+  const maxH = window.innerHeight - 250;
+  cell = Math.floor(Math.max(34, Math.min(maxW, maxH)) / N);
+  board.style.width = board.style.height = cell * N + 'px';
+  board.querySelectorAll('.cellbg').forEach((b) => {
+    const r = +b.dataset.r, c = +b.dataset.c;
+    Object.assign(b.style, { left: c * cell + 2 + 'px', top: r * cell + 2 + 'px', width: cell - 4 + 'px', height: cell - 4 + 'px' });
+  });
+  if (grid) grid.flat().forEach((t) => { if (t) { paint(t); place(t, true); } });
+}
+window.addEventListener('resize', () => { if ($('#game').classList.contains('on')) layout(); });
+
+function drawFrost() {
+  board.querySelectorAll('.cellbg').forEach((b) => {
+    const f = frost[+b.dataset.r][+b.dataset.c];
+    b.className = 'cellbg' + (f ? ' f' + f : '');
+  });
+}
+
+function startLevel(i, isEndless = false) {
+  endless = isEndless;
+  LI = i;
+  L = isEndless ? { name: 'Zuckerwatte-Wiese', moves: 30, types: 6, goals: [{ k: 'score', n: 999999 }], stars: [10000, 20000, 30000], ch: 3 } : LEVELS[i];
+  const intro = [];
+  if (!isEndless) {
+    if (i === 0) intro.push(...STORY.intro);
+    if (i === 3) intro.push(...STORY.ch2);
+    if (i === 6) intro.push(...STORY.ch3);
+    if (i === 9) intro.push(...STORY.ch4);
+    if (i === 11) intro.push(...STORY.boss);
+  }
+  setup();
+  setBgPhoto(isEndless ? 16 : CHAP_PHOTO[L.ch]);
+  show('game');
+  layout();
+  if (intro.length && !(save.stars[i] > 0)) talk(intro, () => resetIdle());
+  else resetIdle();
+}
+
+function setup() {
+  board.innerHTML = '';
+  moves = L.moves; score = 0; collected = [0, 0, 0, 0, 0, 0]; movesMade = 0; joker = false; sel = null; busy = false;
+  frost = L.frost ? frostPattern(L.frost) : Array.from({ length: N }, () => Array(N).fill(0));
+  bossHp = L.boss || 0;
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const b = document.createElement('div'); b.className = 'cellbg'; b.dataset.r = r; b.dataset.c = c; board.appendChild(b);
+  }
+  grid = Array.from({ length: N }, () => Array(N).fill(null));
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    let t;
+    do { t = rnd(L.types); } while ((typeAt(r, c - 1) === t && typeAt(r, c - 2) === t) || (typeAt(r - 1, c) === t && typeAt(r - 2, c) === t));
+    grid[r][c] = newTile(t, r, c);
+  }
+  if (L.stones) {
+    let n = L.stones;
+    while (n > 0) { const r = 2 + rnd(N - 2), c = rnd(N); const t = grid[r][c]; if (t.t !== STONE) { t.t = STONE; paint(t); n--; } }
+  }
+  stonesLeft = countStones();
+  if (!findMove()) shuffle(true);
+  drawFrost();
+  grid.flat().forEach((t) => place(t, true));
+  $('#lvTitle').textContent = endless ? '🍭 Zuckerwatte-Wiese – so viele Punkte wie möglich!' : `Level ${LI + 1}: ${L.name}`;
+  const bw = $('#bosswrap');
+  bw.classList.toggle('on', !!L.boss);
+  if (L.boss) $('#bossface').innerHTML = F('wolfgang', 54);
+  hud();
+}
+
+function countStones() { return grid.flat().filter((t) => t && t.t === STONE).length; }
+function frostLeft() { return frost.flat().filter((f) => f > 0).length; }
+
+function goalDone(g) {
+  if (g.k === 'score') return score >= g.n;
+  if (g.k === 'col') return collected[g.t] >= g.n;
+  if (g.k === 'frost') return frostLeft() === 0;
+  if (g.k === 'stone') return countStones() === 0;
+  if (g.k === 'boss') return bossHp <= 0;
+}
+function hud() {
+  $('#hudMoves').textContent = moves;
+  $('#hudScore').textContent = score;
+  $('#hudGoals').innerHTML = endless ? `<div class="goal"><span class="ico">🏆</span>${save.best}</div>` : L.goals.map((g) => {
+    const ok = goalDone(g);
+    let ico, txt;
+    if (g.k === 'score') { ico = '⭐'; txt = Math.max(0, g.n - score); }
+    if (g.k === 'col') { ico = EM[g.t]; txt = Math.max(0, g.n - collected[g.t]); }
+    if (g.k === 'frost') { ico = '🧊'; txt = frostLeft(); }
+    if (g.k === 'stone') { ico = '🪨'; txt = countStones(); }
+    if (g.k === 'boss') { ico = '🐺'; txt = Math.max(0, bossHp); }
+    return `<div class="goal ${ok ? 'ok' : ''}"><span class="ico">${ico}</span>${ok ? '✔' : txt}</div>`;
+  }).join('');
+  if (L.boss) {
+    $('#hp').style.width = Math.max(0, bossHp / L.boss * 100) + '%';
+    $('#hpText').textContent = Math.max(0, bossHp);
+  }
+}
+
+/* ---------------- Eingabe ---------------- */
+let down = null;
+function cellFromEvent(e) {
+  const rect = board.getBoundingClientRect();
+  const c = Math.floor((e.clientX - rect.left) / cell), r = Math.floor((e.clientY - rect.top) / cell);
+  if (r < 0 || r >= N || c < 0 || c >= N) return null;
+  return [r, c];
+}
+board.addEventListener('pointerdown', (e) => {
+  if (busy) return;
+  const p = cellFromEvent(e); if (!p) return;
+  down = { p, x: e.clientX, y: e.clientY, used: false };
+  resetIdle();
+});
+board.addEventListener('pointermove', (e) => {
+  if (!down || down.used || busy) return;
+  const dx = e.clientX - down.x, dy = e.clientY - down.y;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) > cell * 0.35) {
+    down.used = true;
+    const [r, c] = down.p;
+    const t = Math.abs(dx) > Math.abs(dy) ? [r, c + Math.sign(dx)] : [r + Math.sign(dy), c];
+    clearSel();
+    if (t[0] >= 0 && t[0] < N && t[1] >= 0 && t[1] < N) trySwap([r, c], t);
+  }
+});
+board.addEventListener('pointerup', () => {
+  if (!down || down.used || busy) { down = null; return; }
+  const p = down.p; down = null;
+  if (sel && Math.abs(sel[0] - p[0]) + Math.abs(sel[1] - p[1]) === 1) { const s = sel; clearSel(); trySwap(s, p); return; }
+  clearSel();
+  if (sel && sel[0] === p[0] && sel[1] === p[1]) { sel = null; return; }
+  sel = p; grid[p[0]][p[1]] && grid[p[0]][p[1]].el.classList.add('sel');
+  beep(440, 0.04);
+});
+function clearSel() { if (sel && grid[sel[0]][sel[1]]) grid[sel[0]][sel[1]].el.classList.remove('sel'); sel = null; }
+
+function resetIdle() {
+  clearTimeout(idleT);
+  document.querySelectorAll('.tile.hint').forEach((t) => t.classList.remove('hint'));
+  idleT = setTimeout(showHint, 9000);
+}
+function showHint() {
+  if (busy || !$('#game').classList.contains('on')) return;
+  const m = findMove();
+  if (m) m.forEach(([r, c]) => grid[r][c].el.classList.add('hint'));
+}
+
+/* ---------------- Logik ---------------- */
+function swapCells(a, b) {
+  const ta = grid[a[0]][a[1]], tb = grid[b[0]][b[1]];
+  grid[a[0]][a[1]] = tb; grid[b[0]][b[1]] = ta;
+  if (ta) { ta.r = b[0]; ta.c = b[1]; }
+  if (tb) { tb.r = a[0]; tb.c = a[1]; }
+}
+
+function findRuns() {
+  const runs = [];
+  for (let r = 0; r < N; r++) {
+    let c = 0;
+    while (c < N) {
+      const t = typeAt(r, c); let e = c;
+      if (matchable(t)) { while (e + 1 < N && typeAt(r, e + 1) === t) e++; if (e - c >= 2) { const cells = []; for (let x = c; x <= e; x++) cells.push(key(r, x)); runs.push({ dir: 'h', cells, t }); } }
+      c = e + 1;
+    }
+  }
+  for (let c = 0; c < N; c++) {
+    let r = 0;
+    while (r < N) {
+      const t = typeAt(r, c); let e = r;
+      if (matchable(t)) { while (e + 1 < N && typeAt(e + 1, c) === t) e++; if (e - r >= 2) { const cells = []; for (let y = r; y <= e; y++) cells.push(key(y, c)); runs.push({ dir: 'v', cells, t }); } }
+      r = e + 1;
+    }
+  }
+  return runs;
+}
+
+function findMove() {
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    for (const [dr, dc] of [[0, 1], [1, 0]]) {
+      const r2 = r + dr, c2 = c + dc;
+      if (r2 >= N || c2 >= N) continue;
+      const a = grid[r][c], b = grid[r2][c2];
+      if (!a || !b || a.t === STONE || b.t === STONE) continue;
+      if (a.t === RAINBOW || b.t === RAINBOW) return [[r, c], [r2, c2]];
+      swapCells([r, c], [r2, c2]);
+      const ok = findRuns().length > 0;
+      swapCells([r, c], [r2, c2]);
+      if (ok) return [[r, c], [r2, c2]];
+    }
+  }
+  return null;
+}
+
+function shuffle(silent) {
+  let tries = 0;
+  do {
+    const tiles = grid.flat().filter((t) => t && matchable(t.t) && !t.sp);
+    const types = tiles.map((t) => t.t).sort(() => Math.random() - 0.5);
+    tiles.forEach((t, i) => { t.t = types[i]; paint(t); });
+    tries++;
+  } while ((findRuns().length || !findMove()) && tries < 60);
+  if (tries >= 60) grid.flat().forEach((t) => { if (t && matchable(t.t) && !t.sp) { t.t = rnd(L.types); paint(t); } });
+  if (!silent) floatText('Neu gemischt! 🔀', N / 2, N / 2);
+}
+
+async function trySwap(a, b) {
+  const ta = grid[a[0]][a[1]], tb = grid[b[0]][b[1]];
+  if (!ta || !tb || ta.t === STONE || tb.t === STONE) return;
+  busy = true;
+  resetIdle();
+  swapCells(a, b); place(ta); place(tb);
+  beep(380, 0.06);
+  await sleep(200);
+
+  // Regenbogen
+  if (ta.t === RAINBOW || tb.t === RAINBOW) {
+    const rb = ta.t === RAINBOW ? ta : tb, other = rb === ta ? tb : ta;
+    const set = new Set([key(rb.r, rb.c)]);
+    rb.fired = true;
+    if (other.t === RAINBOW) { grid.flat().forEach((t) => t && set.add(key(t.r, t.c))); other.fired = true; floatText('MEGA-REGENBOGEN! 🌈', rb.r, rb.c); }
+    else {
+      const tt = other.t;
+      grid.flat().forEach((t) => {
+        if (t && t.t === tt) { if (other.sp && other.sp !== 'rainbow' && !t.sp) { t.sp = Math.random() < .5 ? 'row' : 'col'; if (other.sp === 'bomb') t.sp = 'bomb'; paint(t); } set.add(key(t.r, t.c)); }
+      });
+      floatText('Regenbogen! 🌈', rb.r, rb.c);
+    }
+    chord(523);
+    await explode(set, []);
+    await cascade();
+    endMove();
+    return;
+  }
+  // Zwei Spezialsteine kombinieren
+  if (ta.sp && tb.sp) {
+    if (ta.sp === 'bomb' || tb.sp === 'bomb') { ta.sp = ta.sp === 'bomb' && tb.sp === 'bomb' ? 'mega' : 'cross3'; }
+    else ta.sp = 'cross';
+    chord(587);
+    await explode(new Set([key(ta.r, ta.c), key(tb.r, tb.c)]), []);
+    await cascade();
+    endMove();
+    return;
+  }
+  if (!findRuns().length) {
+    swapCells(a, b); place(ta); place(tb);
+    beep(200, 0.1, 'square', 0.03);
+    await sleep(200);
+    busy = false;
+    return;
+  }
+  await cascade([key(a[0], a[1]), key(b[0], b[1])]);
+  endMove();
+}
+
+function effectCells(tile) {
+  const out = [], r = tile.r, c = tile.c;
+  const add = (y, x) => { if (y >= 0 && y < N && x >= 0 && x < N) out.push(key(y, x)); };
+  switch (tile.sp) {
+    case 'row': for (let x = 0; x < N; x++) add(r, x); beamRow(r); break;
+    case 'col': for (let y = 0; y < N; y++) add(y, c); beamCol(c); break;
+    case 'cross': for (let x = 0; x < N; x++) add(r, x); for (let y = 0; y < N; y++) add(y, c); beamRow(r); beamCol(c); break;
+    case 'cross3': for (let d = -1; d <= 1; d++) { for (let x = 0; x < N; x++) add(r + d, x); for (let y = 0; y < N; y++) add(y, c + d); beamRow(r + d); beamCol(c + d); } break;
+    case 'bomb': for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) add(r + y, c + x); break;
+    case 'mega': for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) add(r + y, c + x); break;
+    case 'rainbow': {
+      const cnt = [0, 0, 0, 0, 0, 0]; grid.flat().forEach((t) => t && matchable(t.t) && cnt[t.t]++);
+      const tt = cnt.indexOf(Math.max(...cnt));
+      grid.flat().forEach((t) => t && t.t === tt && out.push(key(t.r, t.c)));
+      break;
+    }
+  }
+  return out;
+}
+function beamRow(r) { if (r < 0 || r >= N) return; const b = document.createElement('div'); b.className = 'beam'; Object.assign(b.style, { left: 0, top: r * cell + cell * 0.3 + 'px', width: N * cell + 'px', height: cell * 0.4 + 'px' }); board.appendChild(b); setTimeout(() => b.remove(), 400); }
+function beamCol(c) { if (c < 0 || c >= N) return; const b = document.createElement('div'); b.className = 'beam'; b.style.background = 'linear-gradient(180deg,transparent,#fff,transparent)'; Object.assign(b.style, { top: 0, left: c * cell + cell * 0.3 + 'px', height: N * cell + 'px', width: cell * 0.4 + 'px' }); board.appendChild(b); setTimeout(() => b.remove(), 400); }
+
+let combo = 0;
+async function cascade(swapKeys) {
+  combo = 0;
+  while (true) {
+    const runs = findRuns();
+    if (!runs.length) break;
+    combo++;
+    const clear = new Set(), creations = [];
+    const cellRuns = new Map();
+    runs.forEach((run) => run.cells.forEach((k) => { clear.add(k); if (!cellRuns.has(k)) cellRuns.set(k, []); cellRuns.get(k).push(run); }));
+    const used = new Set();
+    const pick = (cells) => (swapKeys && cells.find((k) => swapKeys.includes(k))) ?? cells[Math.floor(cells.length / 2)];
+    cellRuns.forEach((rs, k) => {
+      if (rs.length > 1 && !rs.some((x) => used.has(x))) {
+        const big = rs.some((x) => x.cells.length >= 5);
+        creations.push({ k, sp: big ? 'rainbow' : 'bomb' }); rs.forEach((x) => used.add(x));
+      }
+    });
+    runs.forEach((run) => {
+      if (used.has(run)) return;
+      if (run.cells.length >= 5) creations.push({ k: pick(run.cells), sp: 'rainbow' });
+      else if (run.cells.length === 4) creations.push({ k: pick(run.cells), sp: run.dir === 'h' ? 'row' : 'col' });
+    });
+    if (combo > 1) floatText(['', '', 'Süß!', 'Lecker!', 'Zuckersüß!', 'Panda-tastisch!', 'BONBON-REGEN!'][Math.min(combo, 6)], 3.5, 3.5);
+    beep(500 + combo * 80, 0.1, 'triangle');
+    await explode(clear, creations);
+    await gravity();
+    swapKeys = null;
+  }
+}
+
+async function explode(clearSet, creations) {
+  const clear = new Set(clearSet);
+  const created = new Set(creations.map((c) => c.k));
+  const q = [...clear];
+  while (q.length) {
+    const k = q.pop(); const t = at(k);
+    if (!t || created.has(k)) continue;
+    if (t.sp && !t.fired) {
+      t.fired = true;
+      for (const k2 of effectCells(t)) if (!clear.has(k2)) { clear.add(k2); q.push(k2); }
+      if (t.sp === 'bomb' || t.sp === 'mega') beep(160, 0.2, 'sawtooth', 0.04);
+    }
+  }
+  // Steine neben abgeräumten Feldern zerspringen
+  [...clear].forEach((k) => {
+    const r = Math.floor(k / N), c = k % N;
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => {
+      const y = r + dr, x = c + dc;
+      if (y >= 0 && y < N && x >= 0 && x < N && grid[y][x] && grid[y][x].t === STONE) clear.add(key(y, x));
+    });
+  });
+  created.forEach((k) => clear.delete(k));
+  creations.forEach(({ k, sp }) => {
+    const t = at(k); if (!t) return;
+    t.sp = sp; if (sp === 'rainbow') t.t = RAINBOW; t.fired = false;
+    paint(t); place(t, true);
+    score += 120;
+    // Bildung auf Eis schmilzt es auch
+    const r = Math.floor(k / N), c = k % N; if (frost[r][c] > 0) frost[r][c]--;
+  });
+  let n = 0, dmg = 0;
+  clear.forEach((k) => {
+    const t = at(k); if (!t) return;
+    const r = Math.floor(k / N), c = k % N;
+    if (matchable(t.t)) collected[t.t]++;
+    if (frost[r][c] > 0) frost[r][c]--;
+    dmg += t.sp ? 4 : t.t === STONE ? 2 : 1;
+    n++;
+    t.el.classList.add('pop');
+    grid[r][c] = null;
+    setTimeout(() => t.el.remove(), 260);
+  });
+  const pts = n * 30 * Math.max(1, combo);
+  score += pts;
+  if (n) {
+    const ks = [...clear]; const mid = ks[Math.floor(ks.length / 2)];
+    floatText('+' + pts, Math.floor(mid / N), mid % N, 18);
+  }
+  if (L.boss && bossHp > 0 && dmg) {
+    dmg += Math.max(0, combo - 1) * 3;
+    bossHp -= dmg;
+    const f = $('#bossface'); f.classList.remove('hit'); void f.offsetWidth; f.classList.add('hit');
+  }
+  drawFrost();
+  hud();
+  await sleep(260);
+}
+
+async function gravity() {
+  for (let c = 0; c < N; c++) {
+    let write = N - 1;
+    for (let r = N - 1; r >= 0; r--) {
+      const t = grid[r][c];
+      if (t) { if (r !== write) { grid[write][c] = t; grid[r][c] = null; t.r = write; } write--; }
+    }
+    let spawnRow = -1;
+    for (let r = write; r >= 0; r--) {
+      const t = newTile(rnd(L.types), r, c);
+      t.r = spawnRow--; place(t, true); t.r = r;
+      grid[r][c] = t;
+    }
+  }
+  await sleep(20);
+  grid.flat().forEach((t) => t && place(t));
+  await sleep(230);
+}
+
+function floatText(txt, r, c, size) {
+  const d = document.createElement('div'); d.className = 'floattext'; d.textContent = txt;
+  if (size) d.style.fontSize = size + 'px';
+  d.style.left = Math.max(0, Math.min(N * cell - 120, c * cell - 20)) + 'px'; d.style.top = r * cell + 'px';
+  board.appendChild(d); setTimeout(() => d.remove(), 1000);
+}
+
+async function endMove() {
+  moves--; movesMade++;
+  grid.flat().forEach((t) => t && (t.fired = false));
+  hud();
+  if (!endless && L.goals.every(goalDone)) { busy = true; await sleep(400); return win(); }
+  // Wolfgangs Grummel-Fluch
+  if (L.boss && bossHp > 0 && movesMade % 3 === 0 && moves > 0) {
+    const cands = grid.flat().filter((t) => t && matchable(t.t) && !t.sp && t.r > 0);
+    const n = bossHp < L.boss / 3 ? 4 : 3;
+    const lines = ['GRRR! Grummel-Fluch!', 'Nimm das, Prinzessin!', 'Keine Bonbons für niemanden!', 'Ich bin sooo wütend!', 'Pandas sind doof! (Gar nicht wahr.)'];
+    floatText('🐺 ' + lines[rnd(lines.length)], 1, 1, 18);
+    beep(120, 0.3, 'sawtooth', 0.05);
+    for (let i = 0; i < n && cands.length; i++) { const t = cands.splice(rnd(cands.length), 1)[0]; t.t = STONE; t.sp = null; paint(t); place(t, true); }
+    await sleep(300);
+  }
+  if (moves <= 0) {
+    busy = true; await sleep(300);
+    return endless ? endEndless() : lose();
+  }
+  if (!findMove()) { shuffle(); await sleep(300); }
+  busy = false;
+  resetIdle();
+}
+
+/* ---------------- Ende eines Levels ---------------- */
+function starsFor(s) { return L.stars.filter((x) => s >= x).length || 1; }
+
+async function win() {
+  clearTimeout(idleT);
+  // Restzüge → Bonbon-Bonus
+  const bonus = moves * 250;
+  score += bonus;
+  hud();
+  const st = starsFor(score);
+  save.stars[LI] = Math.max(save.stars[LI] || 0, st);
+  const first = save.unlocked === LI + 1;
+  if (first) save.unlocked = LI + 2;
+  // Fotoalbum
+  const albumBefore = save.album;
+  save.album = Math.max(save.album, Math.min(FAM.album().length || 15, LI + 1));
+  store();
+  chord(659); setTimeout(() => chord(784), 250);
+  confetti(30);
+  const al = FAM.album();
+  const newPhoto = al.length && save.album > albumBefore ? al[save.album - 1] : null;
+  $('#msgBox').innerHTML = `<h2>Geschafft! 🎉</h2>
+    <div class="stars">${[0, 1, 2].map((i) => `<span class="${i < st ? '' : 'off'}">⭐</span>`).join('')}</div>
+    <p><b>${score}</b> Punkte${bonus ? ` <span class="muted">(inkl. ${bonus} Restzug-Bonus)</span>` : ''}</p>
+    ${newPhoto ? `<p class="muted" style="margin:4px">📸 Neues Album-Foto freigeschaltet!</p><img src="${newPhoto.src}" style="max-width:70%;max-height:34vh;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.25)"><p style="margin:4px 0;font-size:14px">${newPhoto.text}</p>` : ''}
+    <button class="btn" id="btnNext">Weiter ▶</button>`;
+  $('#ovMsg').classList.add('on');
+  $('#btnNext').onclick = () => {
+    $('#ovMsg').classList.remove('on');
+    const after = () => { renderMap(); show('map'); };
+    if (LI === 2 && first) talk(STORY.freeMartin, after);
+    else if (LI === 5 && first) talk(STORY.freeStefania, after);
+    else if (LI === 8 && first) talk(STORY.freeAva, after);
+    else if (LI === 11) talk(STORY.final, payout);
+    else if (LI < 11 && LI + 1 < save.unlocked) { show('map'); renderMap(); }
+    else after();
+  };
+}
+
+function lose() {
+  clearTimeout(idleT);
+  const canJoker = !joker;
+  $('#msgBox').innerHTML = `<h2>Oh nein, keine Züge mehr!</h2>
+    <div style="font-size:50px">${L.boss ? '🐺😝' : '🐼😢'}</div>
+    ${canJoker ? `<p>Zum Glück ist Olivia bestens <b>versichert</b>:<br>Die <b>Rundum-sorglos-Bonbon-Police</b> zahlt dir <b>+5 Züge</b>!</p>
+      <button class="btn gold" id="btnJoker">📄 Police einlösen (+5)</button><br>` : '<p>Versuch es gleich nochmal – Meister Bambus glaubt an dich!</p>'}
+    <button class="btn" id="btnRetry">🔄 Nochmal</button>
+    <button class="btn lila klein" id="btnMap">🗺️ Karte</button>`;
+  $('#ovMsg').classList.add('on');
+  if (canJoker) $('#btnJoker').onclick = () => { joker = true; moves += 5; hud(); $('#ovMsg').classList.remove('on'); busy = false; resetIdle(); };
+  $('#btnRetry').onclick = () => { $('#ovMsg').classList.remove('on'); startLevel(LI); };
+  $('#btnMap').onclick = () => { $('#ovMsg').classList.remove('on'); renderMap(); show('map'); };
+}
+
+function endEndless() {
+  const rec = score > save.best;
+  if (rec) { save.best = score; store(); confetti(25); }
+  $('#msgBox').innerHTML = `<h2>${rec ? 'Neuer Rekord! 🏆' : 'Runde vorbei!'}</h2><p style="font-size:28px;margin:6px"><b>${score}</b> Punkte</p><p class="muted">Rekord: ${save.best}</p>
+    <button class="btn" id="btnRetry">🔄 Nochmal</button> <button class="btn lila klein" id="btnMap">🗺️ Karte</button>`;
+  $('#ovMsg').classList.add('on');
+  $('#btnRetry').onclick = () => { $('#ovMsg').classList.remove('on'); startLevel(0, true); };
+  $('#btnMap').onclick = () => { $('#ovMsg').classList.remove('on'); renderMap(); show('map'); };
+}
+
+function payout() {
+  save.done = true; save.album = Math.max(19, FAM.album().length); store();
+  confetti(80, ['🍬', '💰', '🐼', '🍭', '💎', '🧁', '🐱', '💖']);
+  $('#msgBox').innerHTML = `<div style="font-size:15px;color:#8a6a98;font-weight:bold">KÖNIGLICHE AUSZAHLUNG</div>
+    <h2 style="font-size:26px">Olivia hat gewonnen! 👑</h2>
+    <div style="display:flex;justify-content:center;gap:6px;margin:8px 0">${['martin', 'olivia', 'ava', 'stefania', 'elmo'].map((w) => F(w, w === 'olivia' ? 64 : 46)).join('')}</div>
+    <div style="position:relative;display:inline-block">${F('wolfgang', 50)}<span class="zzz" style="right:-20px;top:-10px">💤</span></div>
+    <p style="margin:8px 0 0">Auf Olivias Konto gutgeschrieben:</p>
+    <div class="money" id="moneyCount">0 €</div>
+    <p style="margin:2px 0">+ 🍬 <b id="candyCount">0</b> Bonbons + lebenslang Panda-Kuscheln</p>
+    <p class="muted">(Natürlich alles bestens versichert.)</p>
+    <button class="btn gold" id="btnEnd">Hurra! 🎉</button>`;
+  $('#ovMsg').classList.add('on');
+  const t0 = performance.now();
+  const tick = (t) => {
+    const p = Math.min(1, (t - t0) / 3000), e = 1 - Math.pow(1 - p, 3);
+    $('#moneyCount').textContent = Math.round(e * 1000000).toLocaleString('de-DE') + ' €';
+    $('#candyCount').textContent = Math.round(e * 9999).toLocaleString('de-DE');
+    if (p < 1) { if (Math.random() < .3) beep(900 + Math.random() * 400, 0.03); requestAnimationFrame(tick); } else chord(784);
+  };
+  requestAnimationFrame(tick);
+  $('#btnEnd').onclick = () => {
+    $('#ovMsg').classList.remove('on');
+    talk([['bambus', 'Neu freigeschaltet: die Zuckerwatte-Wiese! Dort kannst du endlos Rekorde jagen. Und im Album warten alle Fotos vom Panda-Tag.'],
+          ['wolfgang', '*schnarch* … Bonbons … sind … eigentlich … ganz … lecker … *schnarch*']], () => { renderMap(); show('map'); });
+  };
+}
+
+function confetti(n, set = ['🍬', '🍭', '🐼', '⭐', '💖', '🧁']) {
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('div'); d.className = 'conf'; d.textContent = set[rnd(set.length)];
+    d.style.left = Math.random() * 100 + 'vw'; d.style.animationDuration = 2 + Math.random() * 2.5 + 's'; d.style.animationDelay = Math.random() * 1.2 + 's';
+    document.body.appendChild(d); setTimeout(() => d.remove(), 5000);
+  }
+}
+
+/* ---------------- Album / Hilfe ---------------- */
+function showAlbum() {
+  const al = FAM.album();
+  let html;
+  if (!al.length) html = `<p>Das Album zeigt die Fotos vom Panda-Tag.</p>${FAM.hasEnc() ? '<button class="btn" id="albUnlock">📷 Mit Familien-Passwort öffnen</button>' : '<p class="muted">(In dieser Version sind keine Fotos enthalten.)</p>'}`;
+  else html = `<p class="muted" style="margin:0 0 8px">Jedes gewonnene Level schaltet ein Foto frei: ${Math.min(save.album, al.length)} / ${al.length}</p>
+    <div class="album">${al.map((p, i) => i < save.album ? `<div class="ph" data-i="${i}"><img src="${p.src}" alt=""></div>` : `<div class="ph">🔒</div>`).join('')}</div>`;
+  $('#msgBox').innerHTML = `<h2>📸 Panda-Tag-Album</h2><div style="max-height:60vh;overflow:auto">${html}</div><button class="btn lila klein" id="albClose">Schließen</button>`;
+  $('#ovMsg').classList.add('on');
+  $('#albClose').onclick = () => $('#ovMsg').classList.remove('on');
+  const u = $('#albUnlock'); if (u) u.onclick = () => FAM.askPassword((ok) => { if (ok) { renderTitle(); showAlbum(); } });
+  document.querySelectorAll('.album .ph[data-i]').forEach((p) => p.onclick = () => {
+    const ph = al[+p.dataset.i];
+    $('#msgBox').innerHTML = `<div id="bigphoto"><img src="${ph.src}" alt=""></div><p style="font-weight:bold">${ph.text}</p><button class="btn lila klein" id="albBack">⬅ Zurück</button>`;
+    $('#albBack').onclick = showAlbum;
+  });
+}
+function showHow() {
+  $('#msgBox').innerHTML = `<h2>So geht's</h2><div style="text-align:left;font-size:15px;line-height:1.5">
+    👆 <b>Wischen</b> oder zwei Nachbarn <b>antippen</b>, um sie zu tauschen.<br>
+    🐼🐼🐼 <b>3 gleiche</b> in einer Reihe verschwinden.<br>
+    ▤ <b>4 in einer Reihe</b> → Streifen-Blitz (räumt eine ganze Reihe).<br>
+    ✨ <b>L- oder T-Form</b> → Glitzerbombe (räumt rundherum).<br>
+    🍭 <b>5 in einer Reihe</b> → Regenbogen-Lolli: mit einem Stein tauschen, alle dieser Sorte verschwinden!<br>
+    🧊 <b>Eisfelder</b> schmelzen, wenn du direkt darauf abräumst.<br>
+    🪨 <b>Grummel-Steine</b> zerspringen, wenn daneben etwas abgeräumt wird.<br>
+    📄 Einmal pro Level hilft die <b>Bonbon-Versicherung</b> mit +5 Zügen.<br>
+    💡 Wenn du feststeckst, zeigt der Tipp-Knopf einen Zug.</div>
+    <button class="btn" id="howClose">Alles klar!</button>`;
+  $('#ovMsg').classList.add('on');
+  $('#howClose').onclick = () => $('#ovMsg').classList.remove('on');
+}
+
+/* ---------------- Knöpfe ---------------- */
+$('#btnStart').onclick = () => { renderMap(); show('map'); if (save.unlocked === 1 && !save.stars[0]) startLevel(0); };
+$('#btnAlbum').onclick = showAlbum;
+$('#btnAlbum2').onclick = showAlbum;
+$('#btnHow').onclick = showHow;
+$('#btnFotos').onclick = () => FAM.askPassword((ok) => ok && renderTitle());
+$('#btnStart').addEventListener('click', () => setBgPhoto(null));
+$('#btnBackTitle').onclick = () => { renderTitle(); show('title'); rotateTitleBg(); };
+$('#btnQuit').onclick = () => { clearTimeout(idleT); renderMap(); show('map'); };
+$('#btnSound').onclick = () => { soundOn = !soundOn; $('#btnSound').textContent = soundOn ? '🔊' : '🔇'; };
+$('#btnHint').onclick = () => { clearTimeout(idleT); showHint(); };
+$('#btnEndless').onclick = () => startLevel(0, true);
+
+buildBg();
+FAM.init().then(() => { renderTitle(); FAM.autoAsk((ok) => ok && renderTitle()); });
+renderTitle();
+</script>
+</body>
+</html>

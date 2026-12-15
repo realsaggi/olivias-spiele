@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e0457b">
+<title>Spiele für Olivia</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐼</text></svg>">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#3a1f4a;
+  background:radial-gradient(circle at 20% 10%,#ffe3f1 0,#ffc6df 35%,#b9e3c4 100%);display:flex;flex-direction:column;align-items:center;padding:20px 12px}
+h1{font-size:clamp(30px,8vw,48px);margin:10px 0 4px;color:#fff;text-shadow:0 3px 0 #e0457b,0 6px 14px rgba(80,0,60,.3);text-align:center}
+p.sub{margin:0 0 16px;font-weight:bold;color:#6b3f7a;text-align:center}
+.faces{display:flex;gap:8px;justify-content:center;margin:6px 0 18px;flex-wrap:wrap}
+a.game{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;background:#fff;border-radius:24px;padding:16px;width:min(94vw,480px);margin:8px 0;box-shadow:0 8px 24px rgba(60,0,60,.15);transition:transform .15s}
+a.game:active{transform:scale(.97)}
+a.game .ico{font-size:56px}
+a.game h2{margin:0 0 4px;font-size:21px;color:#e0457b}
+a.game p{margin:0;font-size:14px;line-height:1.35}
+button{margin-top:14px;border:0;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:bold;background:#6b3fa0;color:#fff;cursor:pointer;font-family:inherit}
+.muted{color:#7a5a88;font-size:12px;margin-top:18px;text-align:center}
+</style>
+</head>
+<body>
+  <h1>Für Olivia 🐼💖</h1>
+  <p style="margin:4px 0 10px;font-size:14px">🕰️ Die alte Version – dein Spielstand ist derselbe. <a href="../">Zur neuen Version</a></p>
+  <p class="sub">Drei Spiele – mit Pandas, Katzen, Elmo und der ganzen Familie</p>
+  <div class="faces" id="faces"></div>
+  <a class="game" href="panda-zauber.html">
+    <div class="ico">🍬</div>
+    <div><h2>Olivias Panda-Zauber</h2><p>Bonbons tauschen, Reihen bilden und Ritter Martin, Königsmutter Stefania und Königskind Ava vom Wütenden Wolfgang befreien.</p></div>
+  </a>
+  <a class="game" href="unser-haus.html">
+    <div class="ico">🏡</div>
+    <div><h2>Unser Haus</h2><p>Zwei Jahre Familienleben: renovieren, Erdwärme, Pool, neue Etagen – und Elmo verjagt Herrn Klee.</p></div>
+  </a>
+  <a class="game" href="olivias-garden.html">
+    <div class="ico">🌷</div>
+    <div><h2>Olivia's Garden <small style="font-size:12px;background:#3f9f5a;color:#fff;border-radius:8px;padding:2px 6px;vertical-align:middle">NEU</small></h2><p>Knifflige Garten-Level lösen und aus dem verwilderten Garten ein Paradies machen – mit Ava, Elmo, Oma und Opa, den Nachbarn, Freunden und einem gar nicht so wütenden Wolf.</p></div>
+  </a>
+  <button id="btnFotos" style="display:none">📷 Familienfotos freischalten</button>
+  <p class="muted">Tipp: Im Handy-Browser über „Zum Startbildschirm hinzufügen“ wie eine App speichern.</p>
+<script src="familie.js"></script>
+<script src="fotos.js" onerror="void 0"></script>
+<script src="fotos.enc.js" onerror="void 0"></script>
+<script>
+function draw() {
+  document.getElementById('faces').innerHTML = ['martin', 'olivia', 'ava', 'elmo'].map((w) => FAM.face(w, w === 'olivia' ? 84 : 62)).join('');
+  document.getElementById('btnFotos').style.display = FAM.hasEnc() && !FAM.has() ? '' : 'none';
+}
+document.getElementById('btnFotos').onclick = () => FAM.askPassword((ok) => ok && draw());
+FAM.init().then(() => { draw(); FAM.autoAsk((ok) => ok && draw()); }); draw();
+</script>
+</body>
+</html>

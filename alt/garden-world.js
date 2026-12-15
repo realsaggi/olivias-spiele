@@ -1,0 +1,607 @@
+// Olivia's Garden – Garten, Aufgaben, Geschichten, Level
+'use strict';
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const F = FAM.face;
+  const rnd = (n) => Math.floor(Math.random() * n);
+  const U = (n) => `calc(var(--u) * ${n})`;
+  const P = (css, inner = '') => `<div style="position:absolute;${css}">${inner}</div>`;
+  const E = (e, size, css = '') => `<span style="position:absolute;font-size:${U(size)};line-height:1;${css}">${e}</span>`;
+
+  /* ================= Spielstand ================= */
+  const KEY = 'oliviasgarden_v1';
+  const fresh = () => ({ level: 1, stars: 1, coins: 150, boosters: { shovel: 3, mower: 2 }, done: {}, view: 0, seen: {}, introDone: false, finale: false, sound: true });
+  let S = fresh();
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.level) S = Object.assign(fresh(), s); } catch (e) {}
+  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+  /* ================= Level-Generator ================= */
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function makeLevel(n) {
+    const R = mulberry32(n * 7919 + 13), ri = (k) => Math.floor(R() * k);
+    const N = 8, tier = Math.min(1, Math.max(0, n - 6) / 44), boss = n % 10 === 0;
+    const def = { n, types: n <= 5 ? 5 : 6, moves: 22, goals: [], grassMap: null, crateCells: [], boneCols: [], thistleCells: [], boss };
+    const kind = n === 1 ? 'first' : boss ? 'boss' : ['col', 'grass', 'crate', 'bone', 'mix'][(n - 1) % 5];
+    const used = new Set();
+    const free = (rmin, rmax) => { for (let i = 0; i < 300; i++) { const r = rmin + ri(rmax - rmin + 1), c = ri(N), k = r * N + c; if (!used.has(k)) { used.add(k); return [r, c]; } } return null; };
+    const colors = (k) => { const a = [...Array(def.types).keys()].sort(() => R() - 0.5); return a.slice(0, k); };
+    const grassOf = (pat) => {
+      const g = Array.from({ length: N }, () => Array(N).fill(0));
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+        let on = false;
+        if (pat === 'bottom') on = r >= N - (2 + Math.round(tier * 2));
+        if (pat === 'center') on = tier > 0.5 ? (r >= 1 && r <= 6 && c >= 1 && c <= 6) : (r >= 2 && r <= 5 && c >= 2 && c <= 5);
+        if (pat === 'diamond') on = Math.abs(r - 3.5) + Math.abs(c - 3.5) <= 3 + tier;
+        if (pat === 'sides') on = r >= 2 && (c <= 1 || c >= 6);
+        if (pat === 'checker') on = r >= 2 && (r + c) % 2 === 0;
+        if (pat === 'ring') on = r >= 1 && r <= 6 && c >= 1 && c <= 6 && (r === 1 || r === 6 || c === 1 || c === 6);
+        if (pat === 'herz') on = [[1, 1], [1, 2], [1, 5], [1, 6], [2, 0], [2, 3], [2, 4], [2, 7], [3, 0], [3, 7], [4, 1], [4, 6], [5, 2], [5, 5], [6, 3], [6, 4]].some(([y, x]) => y === r && x === c) || (r >= 2 && r <= 5 && c >= 1 && c <= 6 && Math.abs(c - 3.5) <= 5.5 - r);
+        if (on) g[r][c] = n > 11 && R() < 0.15 + tier * 0.75 ? 2 : 1;
+      }
+      return g;
+    };
+    const pats = ['bottom', 'center', 'diamond', 'herz', 'checker', 'ring', 'sides'];
+    const addCrates = (cnt, rmin = 3) => { const hp2 = n > 8 ? 0.3 + tier * 0.6 : 0; for (let i = 0; i < cnt; i++) { const p = free(rmin, 7); if (p) def.crateCells.push([p[0], p[1], R() < hp2 ? 2 : 1]); } };
+    const addBones = (cnt) => { const cols = [...Array(N).keys()].sort(() => R() - 0.5).slice(0, cnt); def.boneCols = cols; cols.forEach((c, i) => used.add((i % 2) * N + c)); };
+    switch (kind) {
+      case 'first': def.moves = 22; colors(2).forEach((t) => def.goals.push({ k: 'col', t, n: 10 })); break;
+      case 'col': { const k = n >= 16 ? 3 : 2; colors(k).forEach((t) => def.goals.push({ k: 'col', t, n: 10 + Math.round(tier * 14) + ri(4) - (k === 3 ? 2 : 0) })); def.moves = 18 + ri(2) + (k === 3 ? 1 : 0); break; }
+      case 'grass': def.grassMap = grassOf(n === 2 ? 'bottom' : pats[ri(pats.length)]); def.goals.push({ k: 'grass' }); def.moves = 20 + ri(3); break;
+      case 'crate': addCrates(n === 3 ? 6 : 8 + Math.round(tier * 12) + ri(3), n > 30 ? 2 : 3); def.goals.push({ k: 'crate' }); def.moves = 19 + ri(3); break;
+      case 'bone': addBones(2 + (n > 18 ? 1 : 0) + (n > 38 ? 1 : 0)); def.goals.push({ k: 'bone', n: def.boneCols.length });
+        if (n > 12) def.goals.push({ k: 'col', t: colors(1)[0], n: 12 + Math.round(tier * 14) });
+        def.moves = 17 + def.boneCols.length * 2 + ri(3); break;
+      case 'mix': def.grassMap = grassOf(pats[ri(pats.length)]); def.grassMap.forEach((row) => row.forEach((v, i) => { if (v && R() < 0.35) row[i] = 0; }));
+        addCrates(4 + Math.round(tier * 8)); def.goals.push({ k: 'grass' }, { k: 'crate' }); def.moves = 22 + ri(3); break;
+      case 'boss': for (let i = 0; i < 4 + Math.round(tier * 5); i++) { const p = free(3, 7); if (p) def.thistleCells.push(p); }
+        if (n >= 30) { addBones(1); def.goals.push({ k: 'bone', n: 1 }); }
+        def.goals.unshift({ k: 'thistle' }); def.moves = 22 + ri(3); break;
+    }
+    def.moves = Math.max(15, def.moves - Math.round(tier * 5));
+    def.intro = { 1: 'basics', 2: 'grass', 3: 'crate', 4: 'bone', 6: 'dog', 10: 'thistle' }[n];
+    return def;
+  }
+
+  /* ================= Garten-Objekte (gezeichnet) ================= */
+  const darker = (hex, f = 0.75) => { const v = parseInt(hex.slice(1), 16); const r = (v >> 16) * f, g = ((v >> 8) & 255) * f, b = (v & 255) * f; return `rgb(${r | 0},${g | 0},${b | 0})`; };
+  const D = {
+    weeds: () => ({ w: 16, h: 9, html: P('left:5%;bottom:0;width:90%;height:40%;border-radius:50%;background:#6b4f2f') + E('🌿', 5, 'left:2%;bottom:20%') + E('🌾', 6, 'left:30%;bottom:28%') + E('🍂', 4, 'left:58%;bottom:18%') + E('🌿', 5, 'left:70%;bottom:30%') }),
+    mess: () => ({ w: 22, h: 13, html: P('left:0;bottom:0;width:100%;height:36%;border-radius:50%;background:#7a5c3e') + E('📦', 6, 'left:4%;bottom:22%') + E('🗑️', 6, 'left:30%;bottom:30%') + E('🪵', 6, 'left:52%;bottom:18%') + E('🥫', 4, 'left:75%;bottom:30%') + E('🌿', 5, 'left:66%;bottom:44%') }),
+    mud: () => ({ w: 40, h: 12, html: P('left:0;bottom:0;width:100%;height:80%;border-radius:50%;background:radial-gradient(#8b6a45,#5f4428)') + E('🌾', 5, 'left:8%;bottom:50%') + E('🪨', 4, 'left:60%;bottom:40%') + E('🌿', 5, 'left:80%;bottom:55%') }),
+    gnome: () => ({ w: 5, h: 9, html: P('left:15%;top:0;width:70%;height:42%;background:#e0453b;clip-path:polygon(50% 0,100% 100%,0 100%)') + P('left:22%;top:36%;width:56%;height:22%;border-radius:50%;background:#f6c9a6') + P('left:16%;top:50%;width:68%;height:22%;border-radius:0 0 50% 50%;background:#fff') + P('left:12%;top:64%;width:76%;height:36%;border-radius:35% 35% 12% 12%;background:#3d6fb5') }),
+    bench: (c) => ({ w: 17, h: 10, html: P(`left:6%;top:0;width:88%;height:34%;border-radius:${U(0.8)};background:repeating-linear-gradient(0deg,${c} 0 40%,${darker(c)} 40% 50%)`) + P(`left:1%;top:42%;width:98%;height:18%;border-radius:${U(0.6)};background:${c};box-shadow:0 ${U(0.6)} 0 ${darker(c, .6)}`) + P(`left:10%;top:60%;width:6%;height:40%;background:${darker(c, .5)}`) + P(`right:10%;top:60%;width:6%;height:40%;background:${darker(c, .5)}`) }),
+    doghouse: (c) => ({ w: 14, h: 13, html: P(`left:-6%;top:0;width:112%;height:46%;background:${c};clip-path:polygon(50% 0,100% 100%,0 100%)`) + P('left:6%;bottom:0;width:88%;height:58%;background:#e8b96d;border-radius:2px') + P('left:34%;bottom:0;width:32%;height:40%;background:#5e3a22;border-radius:50% 50% 0 0') + P(`left:0;right:0;top:44%;text-align:center;font-weight:bold;color:#fff;font-size:${U(1.6)};text-shadow:0 1px 2px #0006`, 'ELMO') }),
+    flowerbed: (f) => ({ w: 26, h: 10, html: P('left:0;bottom:0;width:100%;height:46%;border-radius:50%/60%;background:linear-gradient(#8a5d3b,#6a4429);box-shadow:inset 0 3px 0 #a87a50') + [6, 22, 38, 54, 70, 84].map((x, i) => E(f, 5.5, `left:${x - 4}%;bottom:${28 + (i % 2) * 12}%`)).join('') }),
+    herbs: () => ({ w: 18, h: 9, html: P('left:0;bottom:0;width:100%;height:46%;border-radius:8px;background:#7a5136;border-top:4px solid #a8744c') + E('🌿', 5, 'left:4%;bottom:30%') + E('🌱', 5, 'left:30%;bottom:34%') + E('🪴', 5, 'left:55%;bottom:28%') + E('🌿', 5, 'left:76%;bottom:34%') }),
+    tableset: (c) => ({ w: 32, h: 12, html: P(`left:24%;top:30%;width:52%;height:13%;border-radius:${U(0.6)};background:${c};box-shadow:0 ${U(0.5)} 0 ${darker(c, .6)}`) + P(`left:30%;top:43%;width:4%;height:57%;background:${darker(c, .55)}`) + P(`right:30%;top:43%;width:4%;height:57%;background:${darker(c, .55)}`) + E('☕', 3.2, 'left:34%;top:4%') + E('🍰', 3.6, 'left:52%;top:2%') + P(`left:0;top:20%;width:18%;height:34%;border-radius:${U(0.5)};background:${c}`) + P(`left:0;top:56%;width:18%;height:10%;background:${darker(c)}`) + P(`left:2%;top:64%;width:3%;height:36%;background:${darker(c, .5)}`) + P(`left:13%;top:64%;width:3%;height:36%;background:${darker(c, .5)}`) + P(`right:0;top:20%;width:18%;height:34%;border-radius:${U(0.5)};background:${c}`) + P(`right:0;top:56%;width:18%;height:10%;background:${darker(c)}`) + P(`right:2%;top:64%;width:3%;height:36%;background:${darker(c, .5)}`) + P(`right:13%;top:64%;width:3%;height:36%;background:${darker(c, .5)}`) }),
+    parasol: (c) => ({ w: 22, h: 26, html: P('left:48%;top:18%;width:4%;height:82%;background:#8a8a8a') + P(`left:0;top:0;width:100%;height:36%;border-radius:100% 100% 8% 8%/100% 100% 8% 8%;background:repeating-linear-gradient(90deg,${c} 0 14%,#fff 14% 28%);box-shadow:0 ${U(0.6)} ${U(1)} #0003`) + P('left:47%;top:-4%;width:6%;height:6%;border-radius:50%;background:#ddd') }),
+    grill: (c) => ({ w: 11, h: 16, html: P(`left:6%;top:34%;width:88%;height:30%;background:${c};border-radius:0 0 50% 50%/0 0 100% 100%`) + P(`left:2%;top:30%;width:96%;height:7%;background:${darker(c, 1.2)};border-radius:4px`) + P(`left:14%;top:62%;width:5%;height:38%;background:#444;transform:rotate(12deg)`) + P(`right:14%;top:62%;width:5%;height:38%;background:#444;transform:rotate(-12deg)`) + E('🔥', 3.5, 'left:22%;top:12%') + E('🌭', 3.5, 'left:52%;top:14%') + '<i class="puff"></i><i class="puff" style="animation-delay:1s"></i>' }),
+    sandbox: (c) => ({ w: 22, h: 9, html: P(`left:0;bottom:0;width:100%;height:70%;background:${c};clip-path:polygon(9% 0,91% 0,100% 100%,0 100%)`) + P('left:7%;bottom:14%;width:86%;height:46%;background:#f3d9a0;clip-path:polygon(7% 0,93% 0,100% 100%,0 100%)') + E('🪣', 4, 'left:18%;bottom:32%') + E('🏰', 4.5, 'left:56%;bottom:30%') }),
+    swing: (c) => ({ w: 24, h: 26, html: P('left:0;top:0;width:100%;height:6%;background:#8a5a35;border-radius:4px') + P('left:4%;top:3%;width:4%;height:97%;background:#8a5a35;transform:rotate(9deg)') + P('left:10%;top:3%;width:4%;height:97%;background:#7a4e2c;transform:rotate(-7deg)') + P('right:4%;top:3%;width:4%;height:97%;background:#8a5a35;transform:rotate(-9deg)') + P('right:10%;top:3%;width:4%;height:97%;background:#7a4e2c;transform:rotate(7deg)') + `<div class="swinggrp" style="position:absolute;left:30%;top:5%;width:40%;height:72%">${P('left:12%;top:0;width:3%;height:90%;background:#555')}${P('right:12%;top:0;width:3%;height:90%;background:#555')}${P(`left:4%;bottom:0;width:92%;height:11%;background:${c};border-radius:4px`)}</div>` }),
+    slide: (c) => ({ w: 22, h: 22, html: P('left:4%;top:4%;width:6%;height:96%;background:#9aa4b5') + P('left:22%;top:4%;width:6%;height:96%;background:#9aa4b5') + [20, 38, 56, 74].map((t) => P(`left:4%;top:${t}%;width:24%;height:4%;background:#c4cad6`)).join('') + P('left:2%;top:0;width:30%;height:8%;background:#7d8597;border-radius:4px') + P(`left:24%;top:4%;width:76%;height:16%;background:${c};transform-origin:left top;transform:rotate(44deg);border-radius:${U(1)};box-shadow:inset 0 -${U(0.6)} 0 ${darker(c, .7)}`) }),
+    trampoline: (c) => ({ w: 25, h: 10, html: P('left:12%;top:40%;width:4%;height:60%;background:#555') + P('right:12%;top:40%;width:4%;height:60%;background:#555') + P('left:46%;top:46%;width:4%;height:54%;background:#444') + P(`left:0;top:6%;width:100%;height:56%;border-radius:50%;background:#2b6cb0;box-shadow:0 ${U(0.5)} 0 #1d4f85`) + P(`left:6%;top:14%;width:88%;height:40%;border-radius:50%;background:${c}`) }),
+    playhouse: (c) => ({ w: 17, h: 19, html: P(`left:9%;top:38%;width:82%;height:62%;background:${c};box-shadow:inset -${U(1)} 0 0 ${darker(c, .85)}`) + P('left:0;top:0;width:100%;height:42%;background:#c0503b;clip-path:polygon(50% 0,100% 100%,0 100%)') + P('left:42%;top:64%;width:20%;height:36%;background:#8a5a35;border-radius:40% 40% 0 0') + P(`left:16%;top:50%;width:18%;height:18%;background:#bfe4ff;border:${U(0.5)} solid #fff`) + P(`right:14%;top:50%;width:18%;height:18%;background:#bfe4ff;border:${U(0.5)} solid #fff`) + E('💗', 2.4, 'left:44%;top:22%') }),
+    tree: (fruit) => ({ w: 24, h: 34, html: P('left:42%;top:52%;width:16%;height:48%;background:linear-gradient(90deg,#7a563a,#5c3f29);border-radius:4px') + P('left:0;top:0;width:100%;height:64%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#8fdc6a,#3f8f30);box-shadow:inset -8px -10px 0 #0001') + (fruit ? [[20, 18], [55, 12], [70, 34], [30, 40], [48, 26]].map(([x, y]) => E(fruit, 3, `left:${x}%;top:${y}%`)).join('') : '') }),
+    deadtree: () => ({ w: 24, h: 34, html: P('left:42%;top:30%;width:16%;height:70%;background:#8a7a6a;border-radius:4px') + P('left:20%;top:20%;width:30%;height:5%;background:#8a7a6a;transform:rotate(30deg)') + P('left:52%;top:14%;width:30%;height:5%;background:#8a7a6a;transform:rotate(-30deg)') + E('🕸️', 5, 'left:58%;top:30%') }),
+    climbtree: () => ({ w: 26, h: 38, html: P('left:38%;top:48%;width:24%;height:52%;background:linear-gradient(90deg,#7a563a,#5c3f29);border-radius:6px') + ['#e0453b', '#f3a712', '#3d6fb5', '#3f9f5a', '#b06ad0'].map((col, i) => P(`left:${41 + (i % 2) * 12}%;top:${56 + i * 8}%;width:6%;height:4%;border-radius:40%;background:${col}`)).join('') + P('left:0;top:0;width:100%;height:58%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#8fdc6a,#3f8f30)') + P('left:76%;top:40%;width:2%;height:50%;background:#c9a46a') + E('🪢', 3, 'left:72%;top:86%') }),
+    pond: (fish) => ({ w: 42, h: 13, html: P(`left:0;bottom:0;width:100%;height:86%;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#8fe0ff,#2a8fc4);border:${U(1)} solid #b9b2a5;box-shadow:inset 0 ${U(1)} ${U(2)} #0003`) + '<i class="ripple"></i><i class="ripple" style="animation-delay:1.5s;left:60%"></i>' + (fish ? E('🪷', 4, 'left:12%;bottom:40%') + E('🐟', 3.5, 'left:38%;bottom:22%') + E('🐠', 3.5, 'left:58%;bottom:46%') + E('🪷', 4, 'left:76%;bottom:30%') + E('🦆', 4, 'left:66%;bottom:62%') : '') }),
+    bridge: (c) => ({ w: 26, h: 11, html: P(`left:0;top:10%;width:100%;height:150%;border:${U(1.6)} solid ${c};border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0;box-sizing:border-box`) + P(`left:0;top:-14%;width:100%;height:150%;border:${U(0.6)} solid ${darker(c, 1.15)};border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0;box-sizing:border-box`) + [10, 30, 50, 70, 88].map((x) => P(`left:${x}%;top:${x === 50 ? -8 : x === 30 || x === 70 ? 2 : 22}%;width:3%;height:28%;background:${darker(c, .8)}`)).join('') }),
+    pavilion: (c) => ({ w: 28, h: 30, html: P(`left:0;top:0;width:100%;height:34%;background:${c};clip-path:polygon(50% 0,100% 100%,0 100%)`) + P(`left:2%;top:30%;width:96%;height:6%;background:radial-gradient(circle at 50% 0,${c} 60%,transparent 62%) 0 0/${U(2.6)} 100%`) + P('left:8%;top:32%;width:4%;height:64%;background:#fff') + P('right:8%;top:32%;width:4%;height:64%;background:#fff') + P('left:4%;bottom:0;width:92%;height:8%;border-radius:50%;background:#e8dcc6') + E('🫖', 3.5, 'left:34%;bottom:12%') + E('🍓', 3, 'left:52%;bottom:12%') + E('🏮', 3, 'left:44%;top:34%') }),
+    hammock: (c) => ({ w: 28, h: 15, html: P('left:0;top:0;width:5%;height:100%;background:#8a5a35') + P('right:0;top:0;width:5%;height:100%;background:#8a5a35') + P(`left:5%;top:24%;width:90%;height:50%;border-bottom:${U(2.4)} solid ${c};border-radius:0 0 50% 50%/0 0 100% 100%;box-sizing:border-box`) + P(`left:5%;top:24%;width:90%;height:50%;border-bottom:${U(0.6)} dashed #fff8;border-radius:0 0 50% 50%/0 0 100% 100%;box-sizing:border-box`) }),
+    longtable: (c) => ({ w: 46, h: 12, html: P(`left:0;top:26%;width:100%;height:24%;border-radius:${U(0.6)};background:${c};box-shadow:0 ${U(0.6)} 0 #0002`) + P('left:6%;top:50%;width:3%;height:50%;background:#6d4c36') + P('right:6%;top:50%;width:3%;height:50%;background:#6d4c36') + P('left:48%;top:50%;width:3%;height:50%;background:#6d4c36') + ['🍰', '🥗', '🍉', '🧁', '🍗', '🥨', '🍓'].map((e, i) => E(e, 3.4, `left:${4 + i * 13.5}%;top:-2%`)).join('') }),
+    buffet: () => ({ w: 22, h: 13, html: P('left:0;top:34%;width:100%;height:20%;border-radius:4px;background:#fff;box-shadow:0 3px 0 #0002') + P('left:0;top:44%;width:100%;height:12%;background:repeating-linear-gradient(90deg,#f4a7c4 0 10%,#fff 10% 20%)') + P('left:8%;top:54%;width:4%;height:46%;background:#6d4c36') + P('right:8%;top:54%;width:4%;height:46%;background:#6d4c36') + E('🎂', 4.5, 'left:6%;top:-2%') + E('🍰', 3.6, 'left:34%;top:6%') + E('🥗', 3.6, 'left:54%;top:6%') + E('🍹', 3.6, 'left:74%;top:4%') }),
+    dancefloor: (c) => ({ w: 34, h: 8, html: P(`left:6%;top:0;width:88%;height:100%;transform:skewX(-24deg);border-radius:4px;background:${c};box-shadow:0 ${U(0.6)} 0 #0003`) + E('🎶', 3, 'left:20%;top:-60%') + E('💃', 4, 'left:62%;top:-90%') }),
+    sign: () => ({ w: 18, h: 16, html: P('left:46%;top:40%;width:8%;height:60%;background:#8a5a35') + P(`left:0;top:0;width:100%;height:48%;border-radius:${U(0.8)};background:#fff7e0;border:${U(0.6)} solid #c9a46a;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:bold;font-size:${U(1.9)};color:#8a5a35;line-height:1.1`, 'Herzlich<br>willkommen,<br>Herr Klee! 🍎') }),
+    broken: () => ({ w: 16, h: 8, html: P('left:0;bottom:0;width:60%;height:30%;background:#9a9086;transform:rotate(-8deg)') + P('left:50%;bottom:10%;width:46%;height:24%;background:#8a8076;transform:rotate(14deg)') + E('🌿', 4, 'left:30%;bottom:20%') }),
+  };
+  // Freie Objekte (direkt in der Szene)
+  const FREE = {
+    path(kind) {
+      const pts = [[19, 50, 3], [22, 43, 3.4], [27, 36, 3.8], [33, 29, 4.2], [39, 22, 4.6], [44, 15, 5], [48, 8, 5.4]];
+      const st = (s) => kind === 'holz' ? `background:linear-gradient(#b07c4c,#8a5a35);border-radius:3px;width:${U(s * 2.4)};height:${U(s * 0.9)}`
+        : kind === 'bunt' ? `background:hsl(${rnd(360)},70%,72%);border-radius:30%;width:${U(s * 1.8)};height:${U(s * 0.9)}`
+        : `background:radial-gradient(#d9d2c6,#a69d90);border-radius:50%;width:${U(s * 2)};height:${U(s * 0.9)}`;
+      return pts.map(([x, y, s]) => `<div class="fr" style="left:${x}%;bottom:${y}%;transform:translateX(-50%);${st(s)};box-shadow:0 2px 0 #0002;z-index:${100 - y}"></div>`).join('');
+    },
+    deck(c) {
+      return `<div class="fr" style="left:0;bottom:22%;width:52%;height:30%;clip-path:polygon(0 0,90% 0,100% 100%,0 100%);background:repeating-linear-gradient(0deg,${c} 0 ${U(3)},${darker(c, .8)} ${U(3)} ${U(3.3)});z-index:40"></div>`;
+    },
+    deckOld() {
+      return `<div class="fr" style="left:0;bottom:22%;width:52%;height:30%;clip-path:polygon(0 0,90% 0,100% 100%,0 100%);background:repeating-linear-gradient(90deg,#a69d92 0 ${U(9)},#8f877d ${U(9)} ${U(9.4)});opacity:.9;z-index:40"></div>` + E('🌿', 4, 'left:10%;bottom:30%;z-index:41') + E('🌾', 5, 'left:34%;bottom:40%;z-index:41') + E('🪨', 3.5, 'left:22%;bottom:25%;z-index:41');
+    },
+    lights(kind) {
+      let h = '<svg class="fr" style="left:0;top:0;width:100%;height:100%;z-index:95;pointer-events:none" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M2 22 Q 26 34 50 22 Q 74 34 98 22" stroke="#444" stroke-width=".3" fill="none"/></svg>';
+      const cols = kind === 'bunt' ? ['#ff5e8a', '#ffd36b', '#7ee081', '#5ec8ff', '#c48af0'] : ['#ffe7a0'];
+      for (let i = 0; i <= 16; i++) {
+        const t = (i % 8) / 8, x = 2 + i * 6;
+        const y = 22 + 12 * (1 - Math.pow(2 * t - 1, 2)) * 0.5 + (i === 8 || i === 16 || i === 0 ? 0 : 0);
+        h += kind === 'sterne' ? E('⭐', 2.2, `left:${x}%;top:${y}%;transform:translate(-50%,-10%);z-index:96`)
+          : `<i class="bulb" style="left:${x}%;top:${y}%;background:${cols[i % cols.length]};box-shadow:0 0 ${U(1.6)} ${U(0.6)} ${cols[i % cols.length]};animation-delay:-${i * 0.3}s"></i>`;
+      }
+      return h;
+    },
+    garland(kind) {
+      const cols = kind === 'rosa' ? ['#ff9cc2', '#ffd1e3', '#e0457b'] : kind === 'panda' ? ['#222', '#fff'] : ['#ff5e8a', '#ffd36b', '#7ee081', '#5ec8ff', '#c48af0'];
+      let h = '<svg class="fr" style="left:0;top:0;width:100%;height:100%;z-index:94;pointer-events:none" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 12 Q 50 30 100 12" stroke="#666" stroke-width=".3" fill="none"/></svg>';
+      for (let i = 0; i < 20; i++) {
+        const x = 2.5 + i * 5, t = x / 100, y = 12 + 18 * (1 - Math.pow(2 * t - 1, 2)) * 0.5;
+        h += `<i class="pennant" style="left:${x}%;top:${y}%;background:${cols[i % cols.length]}"></i>`;
+      }
+      return h;
+    },
+    tufts() { return [[30, 30], [62, 18], [72, 40], [40, 12], [86, 28], [55, 44], [24, 8], [80, 8]].map(([x, y]) => E('🌾', 4.5, `left:${x}%;bottom:${y}%;z-index:${100 - y}`)).join(''); },
+    fireworks() { return [[14, 12], [50, 6], [84, 14], [32, 20], [68, 22]].map(([x, y], i) => `<span class="fw" style="left:${x}%;top:${y}%;animation-delay:${i * 0.5}s">${['🎆', '🎇', '✨'][i % 3]}</span>`).join('') + E('🎈', 5, 'left:6%;bottom:30%;z-index:90') + E('🎈', 4.5, 'left:94%;bottom:36%;z-index:90'); },
+  };
+
+  /* ================= Gartenbereiche & Aufgaben ================= */
+  const AREAS = [
+    {
+      id: 'vorgarten', name: 'Der verwilderte Vorgarten', icon: '🏡', bg: 'front',
+      intro: [
+        ['olivia', 'Endlich! Unser eigener Garten! … Oh. Der ist ja ein bisschen … verwildert.'],
+        ['martin', 'Ein bisschen? Ich glaube, da hinten im Gestrüpp wohnt ein Wildschwein.'],
+        ['elmo', 'WUFF! (Übersetzung: Es ist PERFEKT zum Buddeln!)'],
+        ['ava', 'Mama, ich will eine Schaukel! Und einen Teich! Und ein Pony!'],
+        ['olivia', 'Eins nach dem anderen, Schatz. Wir machen daraus den schönsten Garten der ganzen Straße!'],
+        ['martin', 'Für jede Aufgabe brauchen wir Sterne ⭐. Die gibt es für jedes gewonnene Level. Einen Stern schenke ich dir schon mal!'],
+      ],
+      tasks: [
+        { id: 'muell', n: 'Gerümpel wegräumen', cost: 1, x: 56, y: 28, before: 'mess', item: 'gnome', s: 1.3,
+          after: [['martin', 'Ich habe drei alte Fahrräder, einen Kühlschrank und … einen Gartenzwerg gefunden!'], ['ava', 'Der Zwerg darf bleiben! Er heißt jetzt Herr Zipfel.']] },
+        { id: 'rasen', n: 'Rasen mähen', cost: 1, lawn: true,
+          before_d: [['steffen', 'Hallo Nachbarn! Ich bin Steffen von gegenüber. Ihr braucht einen Rasenmäher? Meiner fährt fast von alleine!']],
+          after: [['olivia', 'Danke, Steffen! Wie frisch das riecht!'], ['elmo', 'WUFF! (Wo sind meine Verstecke hin?!)']] },
+        { id: 'weg', n: 'Gartenweg legen', cost: 1, free: 'path', variants: [['Natursteine', 'stein', '🪨'], ['Holzplanken', 'holz', '🪵'], ['Bunte Fliesen', 'bunt', '🌈']],
+          after: [['klee', 'Hrmpf. Ihr Weg ist zwei Zentimeter breiter als erlaubt.'], ['olivia', 'Guten Tag, Herr Klee …'], ['elmo', 'Grrrr …'], ['klee', 'Und halten Sie den Hund von meinem Zaun fern!']] },
+        { id: 'beet', n: 'Blumenbeet anlegen', cost: 2, x: 75, y: 33, before: 'weeds', item: 'flowerbed', s: 1.1, variants: [['Tulpen', '🌷', '🌷'], ['Rosen', '🌹', '🌹'], ['Sonnenblumen', '🌻', '🌻']],
+          before_d: [['uschi', 'Hallöchen! Wir sind Uschi und Manfred von nebenan. Ich hab euch Ableger aus meinem Garten mitgebracht!'], ['manfred', 'Und Kuchen. Uschi bringt immer Kuchen.']],
+          after: [['uschi', 'Wunderschön! Und wenn ihr mal Hilfe braucht – einfach über den Zaun rufen.']] },
+        { id: 'bank', n: 'Bank am Haus', cost: 2, x: 40, y: 40, before: 'broken', item: 'bench', s: 1.1, variants: [['Holz', '#a8703f', '🪵'], ['Weiß', '#f4f1ea', '🤍'], ['Rosa', '#f4a7c4', '🌸']],
+          after: [['martin', 'Unsere erste Gartenbank. Ich fühle mich wie ein richtiger Gartenbesitzer.'], ['olivia', 'Setz dich, Ritter Martin. Kaffee?']] },
+        { id: 'huette', n: 'Hütte für Elmo', cost: 2, x: 87, y: 12, before: 'weeds', item: 'doghouse', s: 1.2, variants: [['Rot', '#c0503b', '❤️'], ['Blau', '#3d6fb5', '💙'], ['Grün', '#3f9f5a', '💚']],
+          after: [['elmo', 'WUFF WUFF! (Ein Palast! Für MICH!)'], ['wolfgang', 'AUUUUH! Wer hat meinen schönen Unkraut-Garten aufgeräumt?! Ich bin der WÜTENDE WOLFGANG – und ich LIEBE Disteln!'], ['ava', 'Ein Wolf! Papa, darf ich ihn streicheln?'], ['wolfgang', 'Äh … nein! Ich bin gefährlich! … Glaube ich.'], ['elmo', 'WUFF! WUFF! WUFF!'], ['wolfgang', 'Ihr hört noch von mir! *rennt weg*']] },
+      ],
+      done: [['olivia', 'Der Vorgarten ist fertig! Und hinterm Haus wartet die Terrasse …'], ['martin', 'Und dieser Wolf … der kommt bestimmt wieder.']],
+    },
+    {
+      id: 'terrasse', name: 'Terrasse & Grillplatz', icon: '🍖', bg: 'terrace',
+      intro: [
+        ['stefania', 'Olivia, Kind! Und das soll eine Terrasse werden? Da muss aber noch einiges passieren.'],
+        ['jan', 'Lass mal, Stefania. Ich hab den Werkzeugkasten im Auto.'],
+        ['olivia', 'Mama, Papa – schön, dass ihr da seid!'],
+      ],
+      tasks: [
+        { id: 'deck', n: 'Terrassendielen verlegen', cost: 2, free: 'deck', freeBefore: 'deckOld', variants: [['Eiche hell', '#d9a86c', '🪵'], ['Nussbaum', '#8a5a35', '🌰'], ['Grau', '#a9a39b', '🩶']],
+          before_d: [['jan', 'Erst messen, dann sägen. Martin, das war jetzt zweimal gesägt und immer noch zu kurz?'], ['martin', 'Ich bin Informatiker, keine Säge!']],
+          after: [['jan', 'Na also. Fast ohne Fluchen.']] },
+        { id: 'moebel', n: 'Gartenmöbel', cost: 2, x: 22, y: 30, item: 'tableset', s: 1.1, variants: [['Holz', '#b07c4c', '🪵'], ['Weiß', '#f2efe8', '🤍'], ['Mintgrün', '#9fd8c4', '🌿']],
+          after: [['stefania', 'Jetzt fehlt nur noch ein Kaffee. Und ein Stück Kuchen. Und dass Martin sich mal hinsetzt.']] },
+        { id: 'schirm', n: 'Sonnenschirm', cost: 2, x: 34, y: 34, item: 'parasol', s: 1, variants: [['Pink', '#ff7aa8', '🩷'], ['Gelb', '#ffd34d', '💛'], ['Mint', '#7ed9c3', '💚']],
+          after: [['olivia', 'Herrlich schattig. Hier lese ich ab jetzt jeden Sonntag.']] },
+        { id: 'grill', n: 'Grill aufbauen', cost: 2, x: 64, y: 30, before: 'weeds', item: 'grill', s: 1.2, variants: [['Schwarz', '#2d2d2d', '🖤'], ['Rot', '#c0392b', '❤️'], ['Blau', '#2f6fb5', '💙']],
+          after: [['martin', 'Hiermit ernenne ich mich offiziell zum Grillmeister.'], ['elmo', '*schnüffel schnüffel* (WÜRSTCHEN-ALARM!)']] },
+        { id: 'kraeuter', n: 'Kräuterbeet', cost: 2, x: 84, y: 38, before: 'weeds', item: 'herbs', s: 1,
+          before_d: [['stefania', 'Basilikum, Rosmarin, Schnittlauch – und Petersilie für Martin. Der isst zu wenig Grünes.']],
+          after: [['martin', 'Ich esse genug Grünes. Gummibärchen gibt es auch in Grün.']] },
+        { id: 'grillfest', n: 'Erstes Grillfest!', cost: 3, free: 'lights', freeArg: 'warm',
+          before_d: [['olivia', 'Wir laden die ganze Nachbarschaft ein!'], ['manfred', 'Ich bringe Senf mit. Fünf Sorten.'], ['uschi', 'Und ich Kuchen!']],
+          after: [['wolfgang', 'Mmmh, Würstchen! … Äh, ich meine: Würstchen sind DOOF! *mampf mampf*'], ['elmo', 'WUFF!! (DIEB!)'], ['wolfgang', 'Aua, nicht beißen! *flitzt mit drei Würstchen davon*'], ['uschi', 'Der arme Wolf hat wohl Hunger. Nächstes Mal machen wir ihm einen Teller.']] },
+      ],
+      done: [['ava', 'Jetzt bin ICH dran! Ich will den tollsten Spielplatz der Welt!']],
+    },
+    {
+      id: 'spielplatz', name: 'Avas Spielparadies', icon: '🛝', bg: 'play',
+      intro: [
+        ['katharina', 'Hallo! Ich bin Katharina, das ist Markus – und das sind Elisabeth und Anna. Wir haben gehört, hier entsteht ein Spielplatz?'],
+        ['elisabeth', 'Ich bin schon fünf! Ich kann schon ganz hoch schaukeln!'],
+        ['anna', 'Ava! Ava! Spielen!'],
+        ['ava', 'Kommt mit, ich zeig euch alles! Hier wird die Rutsche, und da die Schaukel, und da …'],
+      ],
+      tasks: [
+        { id: 'sandkasten', n: 'Sandkasten', cost: 2, x: 22, y: 12, before: 'weeds', item: 'sandbox', s: 1.2, variants: [['Holz', '#b07c4c', '🪵'], ['Blau', '#4f8fd6', '💙'], ['Rot', '#d9534f', '❤️']],
+          after: [['anna', 'Kuchen backen! Sandkuchen!'], ['ava', 'Für Elmo backen wir einen Knochenkuchen.']] },
+        { id: 'schaukel', n: 'Schaukel', cost: 3, x: 44, y: 34, item: 'swing', s: 1.1, variants: [['Rosa', '#f48fb1', '🩷'], ['Blau', '#5c9ce6', '💙'], ['Regenbogen', '#ffb84d', '🌈']],
+          after: [['elisabeth', 'Guck mal, Ava – so geht das: Beine vor, Beine zurück!'], ['ava', 'HÖHER, PAPA! Bis zu den Wolken!']] },
+        { id: 'rutsche', n: 'Rutsche', cost: 2, x: 66, y: 30, item: 'slide', s: 1.1, variants: [['Gelb', '#ffcc33', '💛'], ['Rot', '#e74c3c', '❤️'], ['Grün', '#4caf50', '💚']],
+          after: [['anna', 'Nochmaaaal!'], ['martin', 'Ich hab sie auch getestet. Für die Sicherheit. Natürlich.']] },
+        { id: 'trampolin', n: 'Trampolin', cost: 3, x: 82, y: 10, before: 'weeds', item: 'trampoline', s: 1.1, variants: [['Grün', '#6cc070', '💚'], ['Lila', '#9b6fe0', '💜'], ['Pink', '#ff7aa8', '🩷']],
+          after: [['ava', 'Papa, ich zeig dir die Judo-Fallschule – auf dem Trampolin!'], ['martin', 'Uff. Okay, das war ein sehr sauberer Wurf.']] },
+        { id: 'spielhaus', n: 'Spielhaus', cost: 3, x: 14, y: 36, before: 'weeds', item: 'playhouse', s: 1.1, variants: [['Rosa', '#f8c4d8', '🩷'], ['Gelb', '#ffe08a', '💛'], ['Hellblau', '#bfe0f7', '💙']],
+          before_d: [['markus', 'Lass mich das Spielhaus aufbauen. Martin, du hältst die Anleitung übrigens falsch herum.']],
+          after: [['katharina', 'Das ist ja süß! Da wollen unsere zwei gar nicht mehr nach Hause.']] },
+        { id: 'kletterbaum', n: 'Kletterbaum', cost: 3, x: 89, y: 38, before: 'deadtree', item: 'climbtree', s: 1,
+          after: [['ava', 'Papa und ich klettern um die Wette!'], ['wolfgang', '… Darf … darf ich auch mal rutschen?'], ['ava', 'Nur wenn du lieb bist!'], ['wolfgang', 'Ich bin … ein bisschen lieb. Manchmal. Dienstags.'], ['ava', 'Heute ist Dienstag! Komm!']] },
+      ],
+      done: [['maike', 'Olivia! Ich hab gehört, du baust dir hier ein Paradies? Ich will einen Pavillon für unsere Mädelsabende!']],
+    },
+    {
+      id: 'teich', name: 'Teich & Pavillon', icon: '🪷', bg: 'pond',
+      intro: [
+        ['olivia', 'Maike! Endlich bist du da!'],
+        ['maike', 'Hier hinten wird es perfekt: ein Teich, ein Pavillon, Lichterketten … und eine Hängematte nur für dich.'],
+        ['martin', 'Und ich darf graben. Juhu.'],
+      ],
+      tasks: [
+        { id: 'teichbau', n: 'Teich anlegen', cost: 2, x: 50, y: 8, before: 'mud', item: 'pond', s: 1,
+          after: [['elmo', 'WUFF! (Endlich darf ich OFFIZIELL buddeln!)'], ['martin', 'Elmo hat schneller gegraben als ich.']] },
+        { id: 'fische', n: 'Seerosen & Fische', cost: 2, upgrade: true, needs: 'teichbau',
+          after: [['ava', 'Die Fische heißen Panda, Mieze, Elmo Zwei und … Wolfgang.'], ['olivia', 'Wolfgang?'], ['ava', 'Der guckt immer so grummelig.']] },
+        { id: 'bruecke', n: 'Kleine Brücke', cost: 3, needs: 'teichbau', x: 50, y: 13, item: 'bridge', s: 1, variants: [['Rot wie im Panda-Park', '#c0392b', '🐼'], ['Holz', '#a8703f', '🪵'], ['Weiß', '#f4f1ea', '🤍']],
+          after: [['olivia', 'Wie die Brücke beim Panda-Tag! Weißt du noch, Martin?'], ['martin', 'Mit den Panda-Mützen. Klar weiß ich das.']] },
+        { id: 'pavillon', n: 'Pavillon', cost: 3, x: 17, y: 34, before: 'weeds', item: 'pavilion', s: 1, variants: [['Rosa', '#f48fb1', '🩷'], ['Weiß', '#f4f1ea', '🤍'], ['Lila', '#a98be0', '💜']],
+          after: [['maike', 'Mädelsabend! Ich hab Holunderschorle und Erdbeeren mitgebracht.'], ['larissa', 'Und ich die Gesellschaftsspiele! Hallo zusammen!'], ['martin', 'Ich … geh dann mal Ava ins Bett bringen.']] },
+        { id: 'lichter', n: 'Lichterketten', cost: 3, free: 'lights', variants: [['Warmweiß', 'warm', '💡'], ['Bunt', 'bunt', '🌈'], ['Sterne', 'sterne', '⭐']],
+          after: [['olivia', 'Ist das schön … wie ein kleines Märchen.']] },
+        { id: 'haengematte', n: 'Hängematte für Olivia', cost: 3, x: 84, y: 30, before: 'weeds', item: 'hammock', s: 1, variants: [['Gestreift Blau', '#5c9ce6', '💙'], ['Pink', '#ff7aa8', '🩷'], ['Sonnengelb', '#ffcc33', '💛']],
+          after: [['olivia', 'Aaah. Niemand stört mich jetzt. Niemand.'], ['wolfgang', 'Hehehe … ein bisschen Matsch in den Teich, und … WAAAH! *platsch*'], ['ava', 'Der Wolf ist in den Teich gefallen! Papa, hilf ihm!'], ['wolfgang', '*blubb* Ihr … ihr rettet mich? Obwohl ich eure Würstchen geklaut habe?'], ['olivia', 'Bei uns wird niemand im Teich gelassen. Auch kein wütender Wolf.'], ['wolfgang', '… Danke. *schnief*']] },
+      ],
+      done: [['olivia', 'Der Garten ist fast fertig. Zeit für ein großes Fest – mit ALLEN!'], ['martin', 'Mit allen? Auch mit Herrn Klee?'], ['olivia', 'Mit allen.']],
+    },
+    {
+      id: 'fest', name: 'Das große Gartenfest', icon: '🎉', bg: 'fest',
+      intro: [
+        ['olivia', 'Alle sind eingeladen: Mama und Papa, die Nachbarn, Katharina und Markus mit den Mädchen, Maike und Larissa …'],
+        ['ava', 'Und Elmo! Und der Wolf!'],
+        ['martin', 'Na dann – auf zum schönsten Gartenfest der Straße!'],
+      ],
+      tasks: [
+        { id: 'tafel', n: 'Lange Festtafel', cost: 3, x: 52, y: 16, item: 'longtable', s: 1, variants: [['Weiße Decke', '#ffffff', '🤍'], ['Rot-weiß kariert', 'repeating-conic-gradient(#e74c3c 0 25%,#fff 0 50%) 0 0/12px 12px', '🟥'], ['Blumenmuster', 'radial-gradient(#f48fb1 20%,transparent 22%) 0 0/10px 10px,#fff4e8', '🌼']],
+          after: [['stefania', 'Eine Tafel wie bei uns früher auf dem Land. Wunderbar, Kind!'], ['jan', 'Die Bänke hab ich gebaut. Martin hat die Schrauben gehalten.']] },
+        { id: 'girlande', n: 'Wimpelgirlanden', cost: 2, free: 'garland', variants: [['Bunt', 'bunt', '🌈'], ['Rosa', 'rosa', '🩷'], ['Panda schwarz-weiß', 'panda', '🐼']],
+          after: [['ava', 'Pandas! Überall Pandas!']] },
+        { id: 'buffet', n: 'Buffet', cost: 3, x: 84, y: 32, item: 'buffet', s: 1,
+          before_d: [['uschi', 'Ich habe drei Kuchen gebacken. Und eine Torte. Und Muffins, falls jemand keinen Kuchen mag.'], ['manfred', 'Uschi, es sind nur 20 Leute.']],
+          after: [['martin', 'Und der Grillmeister liefert die Würstchen!'], ['steffen', 'Ich hab Getränke mitgebracht – und meinen Rasenmäher. Man weiß ja nie.']] },
+        { id: 'tanzflaeche', n: 'Tanzfläche', cost: 3, x: 22, y: 14, item: 'dancefloor', s: 1.1, variants: [['Holz', 'repeating-linear-gradient(90deg,#c58f5c 0 14px,#b07c4c 14px 16px)', '🪵'], ['Schachbrett', 'repeating-conic-gradient(#222 0 25%,#fff 0 50%) 0 0/18px 18px', '♟️'], ['Glitzer', 'linear-gradient(135deg,#ff9cc2,#c48af0,#7ed9ff,#ffd36b)', '✨']],
+          after: [['maike', 'DJ Maike legt auf!'], ['elisabeth', 'Anna, Ava – wir tanzen!'], ['anna', 'Tanzen! Tanzen!']] },
+        { id: 'einladung', n: 'Herrn Klee einladen', cost: 3, x: 92, y: 8, item: 'sign', s: 1,
+          before_d: [['olivia', 'Herr Klee? Wir feiern heute ein Gartenfest. Und Sie sind herzlich eingeladen.'], ['klee', 'Ein Fest? Bei Ihnen? Ich … ich war seit 1987 auf keinem Fest mehr.'], ['ava', 'Dann wird es aber Zeit!']],
+          after: [['klee', 'Ich habe … einen Apfelkuchen mitgebracht. Und der Weg ist übrigens genau richtig breit.'], ['elmo', 'WUFF! (Darf ich mal am Kuchen schnüffeln?)'], ['klee', 'Na gut. Aber nur schnüffeln.']] },
+        { id: 'feier', n: 'Das Fest beginnt!', cost: 4, free: 'fireworks',
+          before_d: [['martin', 'Alle sind da. Fast alle …'], ['wolfgang', '*räusper* Darf ich … reinkommen? Ich hab Blumen mitgebracht. Okay, es ist Unkraut. Aber hübsches Unkraut.']],
+          after: [['ava', 'Für dich, Wolfgang! Ein Blumenkranz!'], ['wolfgang', 'Für … für mich? Mir hat noch nie jemand einen Blumenkranz geschenkt. *schnief*'], ['wolfgang', 'Ich bin jetzt nicht mehr der Wütende Wolfgang. Ich bin der … Wunderbare Wolfgang!'], ['elmo', 'WUFF! (Er darf bleiben. Aber die Würstchen gehören MIR.)'], ['olivia', 'Was für ein Garten. Was für ein Tag. Danke, ihr Lieben!']] },
+      ],
+      done: [],
+    },
+  ];
+  const ALLTASKS = AREAS.flatMap((a, ai) => a.tasks.map((t) => ({ ...t, area: ai })));
+  const isDone = (id) => S.done[id] !== undefined;
+  const areaDone = (ai) => AREAS[ai].tasks.every((t) => isDone(t.id));
+  const currentArea = () => { for (let i = 0; i < AREAS.length; i++) if (!areaDone(i)) return i; return AREAS.length - 1; };
+  const maxView = () => Math.min(AREAS.length - 1, currentArea());
+
+  /* ================= Szene zeichnen ================= */
+  const COLORS = { olivia: '#e0457b', martin: '#3d6fb5', ava: '#f2a33a', stefania: '#8e6bbf', jan: '#2f7f6f', klee: '#7d7d7d', manfred: '#6a8f3a', uschi: '#d96fa0', steffen: '#3a7bd5', katharina: '#e08a3c', markus: '#5a5fb0', elisabeth: '#ff7aa8', anna: '#6cc0a0', maike: '#c0392b', larissa: '#9b59b6', wolfgang: '#6e6a8a' };
+  const SPOTS = [[30, 6], [44, 22], [60, 10], [70, 26], [36, 36], [54, 40], [82, 20], [20, 20], [64, 44], [12, 8], [90, 32], [48, 4]];
+  function cast(ai) {
+    const c = ['olivia', 'martin', 'ava'];
+    const d = (id) => isDone(id);
+    if (ai === 0) { if (d('rasen')) c.push('steffen'); if (d('beet')) c.push('uschi', 'manfred'); }
+    if (ai === 1) { c.push('stefania', 'jan'); if (d('grillfest')) c.push('manfred', 'uschi', 'steffen'); }
+    if (ai === 2) c.push('katharina', 'markus', 'elisabeth', 'anna');
+    if (ai === 3) { c.push('maike'); if (d('pavillon')) c.push('larissa'); }
+    if (ai === 4) {
+      if (d('tafel')) c.push('stefania', 'jan'); if (d('buffet')) c.push('uschi', 'manfred', 'steffen');
+      if (d('tanzflaeche')) c.push('katharina', 'markus', 'elisabeth', 'anna', 'maike', 'larissa');
+      if (d('einladung')) c.push('klee'); if (d('feier')) c.push('wolfgang');
+    }
+    if (ai === 2 && d('kletterbaum')) c.push('wolfgang');
+    return c;
+  }
+  const LINES = {
+    olivia: ['Ist das nicht wunderschön?', 'Ich hab das alles versichert. Sogar den Gartenzwerg.', 'Martin, Gießkanne!', 'Noch ein Level, dann mach ich Pause. Vielleicht.'],
+    martin: ['Ich könnte den Rasen per App bewässern …', 'Grillmeister im Dienst!', 'Olivia, du machst das toll.', 'Wer will Huckepack?'],
+    ava: ['Mama, guck mal!', 'Hajime! 🥋', 'Elmo, komm!', 'Ich will eine Seifenblasen-Maschine!', 'Papa, höher!'],
+    elmo: ['WUFF!', '*wedel wedel*', 'Würstchen?', '*buddelt*'],
+    stefania: ['Kind, du musst mehr essen.', 'Die Rosen brauchen mehr Wasser!', 'Ava, komm zu Oma!'],
+    jan: ['Wo ist mein Zollstock?', 'Das schrauben wir fest.', 'Gut gemacht, Olivia!'],
+    manfred: ['Schönes Wetter heute.', 'Uschi, hast du den Senf?'], uschi: ['Möchte jemand Kuchen?', 'Hach, wie schön ihr das macht!'],
+    steffen: ['Braucht ihr den Rasenmäher nochmal?', 'Super Garten!'], katharina: ['Die Mädchen lieben euren Garten!', 'Kaffee, Olivia?'],
+    markus: ['Soll ich noch was aufbauen?', 'Ich hol mal den Akkuschrauber.'], elisabeth: ['Ich bin schon groß!', 'Fang mich doch!'], anna: ['Ava! Ava!', 'Nochmal!'],
+    maike: ['Mädelsabend?', 'Olivia, du bist die Beste!'], larissa: ['Wer spielt mit?', 'So hübsch hier!'],
+    klee: ['Hrmpf.', 'Die Hecke ist 3 cm zu hoch.', 'Der Kuchen ist … ganz gut.'], wolfgang: ['Ich bin gar nicht so wütend.', 'Hat jemand Würstchen?', 'Auuuuh! 🌙'],
+  };
+
+  const BG = {
+    front: () => `<div class="house"><div class="roof"></div><div class="wall"><div class="win" style="left:12%"></div><div class="win" style="left:62%"></div><div class="door"></div><div class="box" style="left:10%">🌺🌺</div><div class="box" style="left:60%">🌺🌺</div></div></div><div class="hedge" style="left:32%;right:0"></div><div class="walk"></div><div class="pfence l"></div><div class="pfence r"></div>`,
+    terrace: () => `<div class="backwall"><div class="glass"></div><div class="glass" style="left:56%"></div><div class="eave"></div></div><div class="hedge" style="left:56%;right:0"></div>`,
+    play: () => `<div class="hedge" style="left:0;right:0"></div><div class="bgtree" style="left:4%;width:var(--t);height:calc(var(--t)*1.4)">${D.tree('').html}</div><div class="bgtree" style="left:58%;width:var(--t);height:calc(var(--t)*1.4)">${D.tree('🍎').html}</div>`,
+    pond: () => `<div class="hedge" style="left:0;right:0;opacity:.9"></div><div class="reeds" style="left:2%">🌾🌾</div><div class="reeds" style="right:2%">🌾🌾🌾</div>`,
+    fest: () => `<div class="hedge" style="left:0;right:0"></div><div class="bgtree big" style="left:38%;width:calc(var(--t)*1.6);height:calc(var(--t)*2)">${D.tree('').html}</div>`,
+  };
+
+  function renderScene(ai, newId) {
+    const sc = $('#garden'), a = AREAS[ai];
+    sc.className = 'garden bg-' + a.bg + (ai === 0 && !isDone('rasen') ? ' shaggy' : '');
+    sc.style.setProperty('--u', sc.clientHeight / 100 + 'px');
+    sc.style.setProperty('--t', sc.clientHeight * 0.3 + 'px');
+    let h = '<div class="sky"><div class="sun"></div><div class="cloud" style="top:8%;width:12%;animation-duration:70s"></div><div class="cloud" style="top:16%;width:16%;animation-duration:95s;animation-delay:-40s"></div></div><div class="hills"></div><div class="lawn"></div>';
+    h += BG[a.bg]();
+    if (ai === 0 && !isDone('rasen')) h += FREE.tufts();
+    const next = availableTasks().map((t) => t.id);
+    a.tasks.forEach((t) => {
+      const done = isDone(t.id), v = t.variants ? t.variants[S.done[t.id] || 0] : null;
+      const cls = (t.id === newId ? ' new' : '') + (t.variants && done ? ' tap' : '');
+      if (t.free) {
+        if (done) h += `<div class="freewrap${cls}" data-task="${t.id}">${FREE[t.free](v ? v[1] : t.freeArg)}</div>`;
+        else if (t.freeBefore) h += FREE[t.freeBefore]();
+        return;
+      }
+      if (t.upgrade || t.lawn) return;
+      let item = null;
+      if (done) item = D[t.item](t.item === 'pond' ? isDone('fische') : v ? v[1] : undefined);
+      else if (t.before) item = D[t.before]();
+      if (item) h += `<div class="item${cls}" data-task="${done ? t.id : ''}" style="left:${t.x}%;bottom:${t.y}%;width:${U(item.w)};height:${U(item.h)};transform:translateX(-50%) scale(${t.s || 1});z-index:${Math.round(100 - t.y)}">${item.html}</div>`;
+      if (!done && next.includes(t.id)) h += `<div class="marker" style="left:${t.x}%;bottom:${t.y + 4}%">✨</div>`;
+    });
+    // Markierungen für Aufgaben ohne feste Position
+    a.tasks.filter((t) => !isDone(t.id) && next.includes(t.id) && (t.free || t.lawn || t.upgrade)).forEach((t) => {
+      const pos = t.upgrade ? [50, 18] : t.lawn ? [60, 30] : t.free === 'path' ? [33, 30] : t.free === 'deck' ? [24, 40] : [50, 70];
+      h += `<div class="marker" style="left:${pos[0]}%;bottom:${pos[1]}%">✨</div>`;
+    });
+    if (newId) h += '<div class="sparkles">' + Array.from({ length: 14 }, (_, i) => `<i style="left:${20 + rnd(60)}%;top:${20 + rnd(60)}%;animation-delay:${i * 0.06}s">✨</i>`).join('') + '</div>';
+    sc.innerHTML = h;
+    // Figuren
+    const people = cast(ai);
+    const spots = [...SPOTS].sort(() => Math.random() - 0.5);
+    const hs = Math.round(sc.clientHeight * 0.075);
+    people.forEach((id, i) => addPerson(sc, id, spots[i % spots.length], id === 'ava' || id === 'anna' || id === 'elisabeth' ? Math.round(hs * 0.82) : hs));
+    addPerson(sc, 'elmo', [50 + rnd(30), 4 + rnd(10)], Math.round(hs * 0.9), true);
+    sc.querySelectorAll('.tap').forEach((el) => el.onclick = () => { const t = ALLTASKS.find((x) => x.id === el.dataset.task); if (t) pickVariant(t, true); });
+  }
+  function addPerson(sc, id, [x, y], h, dog) {
+    const d = document.createElement('div');
+    d.className = 'person'; d.dataset.id = id;
+    d.style.left = x + '%'; d.style.bottom = y + '%'; d.style.zIndex = 100 - y;
+    d.innerHTML = dog ? `<div class="dog" style="--h:${h}px">${F('elmo', h, 'nobadge')}<div class="bd"></div></div>`
+      : `<div class="doll" style="--h:${h}px;--c:${COLORS[id] || '#888'}">${F(id, h, id === 'wolfgang' || id === 'klee' ? '' : 'nobadge')}<div class="bd"></div><div class="lg"><i></i><i></i></div></div>`;
+    d.onclick = (e) => { e.stopPropagation(); bubble(d, LINES[id] ? LINES[id][rnd(LINES[id].length)] : 'Hallo!'); };
+    sc.appendChild(d);
+  }
+  function bubble(el, txt) {
+    document.querySelectorAll('.gbubble').forEach((b) => b.remove());
+    const b = document.createElement('div'); b.className = 'gbubble'; b.textContent = txt;
+    b.style.left = el.style.left; b.style.bottom = `calc(${el.style.bottom} + ${el.offsetHeight + 6}px)`;
+    $('#garden').appendChild(b); setTimeout(() => b.remove(), 2600);
+  }
+  setInterval(() => {
+    const sc = $('#garden'); if (!sc || !$('#hub').classList.contains('on')) return;
+    sc.querySelectorAll('.person').forEach((p) => {
+      if (Math.random() < 0.4) {
+        const [x, y] = p.dataset.id === 'elmo' ? [10 + rnd(80), 2 + rnd(30)] : SPOTS[rnd(SPOTS.length)];
+        p.classList.add('walk'); p.style.left = x + '%'; p.style.bottom = y + '%'; p.style.zIndex = 100 - y;
+        setTimeout(() => p.classList.remove('walk'), 2000);
+      }
+    });
+  }, 3800);
+  window.addEventListener('resize', () => { if ($('#hub').classList.contains('on')) renderScene(S.view); });
+
+  /* ================= Hub ================= */
+  function availableTasks() {
+    const ai = currentArea();
+    return AREAS[ai].tasks.filter((t) => !isDone(t.id) && (!t.needs || isDone(t.needs))).slice(0, 2).map((t) => ({ ...t, area: ai }));
+  }
+  function renderHub() {
+    const ai = S.view = Math.min(S.view, maxView());
+    const a = AREAS[ai];
+    $('#hStars').textContent = S.stars;
+    $('#hCoins').textContent = S.coins;
+    $('#areaName').textContent = `${a.icon} ${a.name}`;
+    $('#areaProg').textContent = `${a.tasks.filter((t) => isDone(t.id)).length}/${a.tasks.length}`;
+    $('#prevArea').style.visibility = ai > 0 ? 'visible' : 'hidden';
+    $('#nextArea').style.visibility = ai < maxView() ? 'visible' : 'hidden';
+    $('#camBtn').style.display = FAM.hasEnc() && !FAM.has() ? '' : 'none';
+    renderScene(ai);
+    const tasks = availableTasks();
+    $('#tasks').innerHTML = S.finale && !tasks.length
+      ? `<div class="taskdone">🏆 Alle Aufgaben erledigt! Olivia's Garden ist der schönste Garten der Straße.<br><small>Spiel weiter Level, sammle Münzen und schau dir die Gartenbereiche an.</small></div>`
+      : tasks.map((t) => `<div class="task"><div class="ti">${t.variants ? t.variants[0][2] : AREAS[t.area].icon}</div><div class="tt"><b>${t.n}</b><span>${AREAS[t.area].name}</span></div>
+        <button class="tbtn" data-t="${t.id}" ${S.stars >= t.cost ? '' : 'disabled'}>${t.cost} ⭐</button></div>`).join('');
+    document.querySelectorAll('.tbtn').forEach((b) => b.onclick = () => doTask(ALLTASKS.find((t) => t.id === b.dataset.t)));
+    $('#playBtn').innerHTML = `▶ Level ${S.level}${makeLevel(S.level).boss ? ' 🐺' : ''}<small>${tasks.some((t) => S.stars < t.cost) || !tasks.length ? 'Gewinne Level für ⭐' : 'Sterne reichen – erledige eine Aufgabe!'}</small>`;
+  }
+
+  /* ================= Dialoge ================= */
+  const NAMES = { olivia: { n: 'Olivia', t: 'Gartenkönigin' }, martin: { n: 'Martin', t: 'Olivias Mann' }, ava: { n: 'Ava', t: 'eure Tochter' }, stefania: { n: 'Oma Stefania', t: 'Olivias Mama' } };
+  function talk(lines) {
+    return new Promise((done) => {
+      if (!lines || !lines.length) return done();
+      let i = 0;
+      const el = $('#talk'), b = $('#bubbleBox');
+      const step = () => {
+        if (i >= lines.length) { el.classList.remove('on'); el.onclick = null; return done(); }
+        const [who, text] = lines[i++];
+        const c = { ...(FAM.CH[who] || FAM.CH.bambus), ...(NAMES[who] || {}) };
+        b.innerHTML = `${F(who, 66)}<div style="flex:1"><div class="nm">${c.n}<small>${c.t ? ' · ' + c.t : ''}</small></div><div class="tx">${text}</div><div class="weiter">Tippen ▶</div></div>`;
+        beep(660, 0.04);
+      };
+      el.classList.add('on'); el.onclick = step; step();
+    });
+  }
+  function modal(html, buttons) {
+    return new Promise((res) => {
+      $('#mbox').innerHTML = html + `<div class="mbtns">${buttons.map((b, i) => `<button class="mbtn ${b.cls || ''}" data-i="${i}" ${b.disabled ? 'disabled' : ''}>${b.t}</button>`).join('')}</div>`;
+      $('#ov').classList.add('on');
+      $('#mbox').querySelectorAll('.mbtn').forEach((x) => x.onclick = () => { $('#ov').classList.remove('on'); res(+x.dataset.i); });
+    });
+  }
+  let actx = null;
+  function beep(f = 520, d = 0.08) {
+    if (!S.sound) return;
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.value = 0.04; o.connect(g); g.connect(actx.destination); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + d); o.start(); o.stop(actx.currentTime + d); } catch (e) {}
+  }
+  function confetti(n, set = ['🌸', '🌷', '🦋', '⭐', '💖', '🍃', '🌻']) {
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement('div'); d.className = 'conf'; d.textContent = set[rnd(set.length)];
+      d.style.left = Math.random() * 100 + 'vw'; d.style.animationDuration = 2.2 + Math.random() * 2.5 + 's'; d.style.animationDelay = Math.random() + 's';
+      document.body.appendChild(d); setTimeout(() => d.remove(), 5500);
+    }
+  }
+  const toast = (t) => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); };
+
+  /* ================= Aufgaben erledigen ================= */
+  let working = false;
+  async function doTask(t) {
+    if (working || S.stars < t.cost || isDone(t.id)) return;
+    working = true;
+    S.stars -= t.cost; store();
+    S.view = t.area;
+    renderHub();
+    await talk(t.before_d);
+    S.done[t.id] = 0; store();
+    beep(660, 0.1); setTimeout(() => beep(880, 0.12), 120);
+    renderScene(t.area, t.id);
+    await new Promise((r) => setTimeout(r, 700));
+    if (t.variants) await pickVariant(t, false);
+    await talk(t.after);
+    working = false;
+    if (areaDone(t.area)) await areaComplete(t.area);
+    renderHub();
+  }
+  function pickVariant(t, later) {
+    return new Promise((res) => {
+      const cur = S.done[t.id] || 0;
+      const prev = (v) => {
+        if (t.free) return `<div class="vprev">${v[2]}</div>`;
+        const it = D[t.item](v[1]);
+        return `<div class="vprev"><div class="mini" style="--u:${Math.min(6, 70 / Math.max(it.w, it.h))}px;width:calc(var(--u)*${it.w});height:calc(var(--u)*${it.h});position:relative">${it.html}</div></div>`;
+      };
+      $('#mbox').innerHTML = `<h2>${later ? '🎨 Design ändern' : '🎨 Welches Design gefällt dir?'}</h2><p class="muted">${t.n}</p>
+        <div class="variants">${t.variants.map((v, i) => `<button class="vopt ${i === cur ? 'on' : ''}" data-i="${i}">${prev(v)}<span>${v[0]}</span></button>`).join('')}</div>
+        <div class="mbtns"><button class="mbtn" id="vok">✔ Fertig</button></div>`;
+      $('#ov').classList.add('on');
+      $('#mbox').querySelectorAll('.vopt').forEach((b) => b.onclick = () => {
+        S.done[t.id] = +b.dataset.i; store();
+        $('#mbox').querySelectorAll('.vopt').forEach((x) => x.classList.toggle('on', x === b));
+        renderScene(t.area); beep(700, 0.05);
+      });
+      $('#vok').onclick = () => { $('#ov').classList.remove('on'); res(); };
+    });
+  }
+  function albumCount() { const al = FAM.album(); let done = 0; for (let i = 0; i < AREAS.length; i++) if (areaDone(i)) done++; return Math.min(al.length, Math.ceil(al.length * done / AREAS.length)); }
+  async function areaComplete(ai) {
+    confetti(40);
+    const al = FAM.album(), from = Math.ceil(al.length * ai / AREAS.length), to = albumCount();
+    const pics = al.slice(from, to).slice(0, 4);
+    await talk(AREAS[ai].done);
+    if (ai < AREAS.length - 1) {
+      await modal(`<div class="big">🏅</div><h2>Bereich geschafft: ${AREAS[ai].name}!</h2>
+        ${pics.length ? `<p class="muted">📸 Neue Fotos im Album:</p><div class="polarow">${pics.map((p, i) => `<div class="pola" style="transform:rotate(${[-6, 4, -3, 6][i]}deg)"><img src="${p.src}" alt=""></div>`).join('')}</div>` : ''}
+        <p>Weiter geht es mit: <b>${AREAS[ai + 1].icon} ${AREAS[ai + 1].name}</b></p>`, [{ t: 'Weiter ▶' }]);
+      S.view = ai + 1; store(); renderHub();
+      await talk(AREAS[ai + 1].intro);
+    } else await finale();
+  }
+  async function finale() {
+    S.finale = true; S.coins += 1000; store();
+    confetti(90, ['🎉', '🌸', '🎆', '💖', '🐶', '🐺', '🌻', '🏆']);
+    const al = FAM.album();
+    await modal(`<div class="big">🏆</div><h2>Die Goldene Gießkanne!</h2>
+      <p><b>Olivia's Garden</b> ist offiziell der schönste Garten der ganzen Straße!</p>
+      <div class="faces">${['martin', 'olivia', 'ava', 'elmo'].map((w) => F(w, w === 'olivia' ? 64 : 50)).join('')}</div>
+      <div class="faces">${['stefania', 'jan', 'uschi', 'manfred', 'steffen', 'katharina', 'markus', 'elisabeth', 'anna', 'maike', 'larissa', 'klee', 'wolfgang'].map((w) => F(w, 34)).join('')}</div>
+      ${al[0] ? `<div class="pola big" style="transform:rotate(-2deg)"><img src="${al[0].src}" alt=""><span>Olivia & Martin 💖</span></div>` : ''}
+      <p>Belohnung: <b>+1.000 🪙</b> und alle Fotos im Album.</p>`, [{ t: 'Hurra! 🎉' }]);
+  }
+
+  /* ================= Level spielen ================= */
+  const INTROS = {
+    basics: [['martin', 'So geht\'s: Tausche zwei benachbarte Felder, damit drei oder mehr gleiche in einer Reihe liegen. Vier in einer Reihe ergeben einen Gartenschlauch, der eine ganze Reihe abräumt.'], ['olivia', 'Und mit fünf in einer Reihe bekomme ich einen Regenbogen 🌈 – der räumt alle Felder einer Sorte ab!']],
+    grass: [['stefania', 'Unkraut! 🌿 Bilde Reihen direkt auf den grünen Feldern, dann ist es weg. Dunkelgrün braucht zwei Durchgänge.']],
+    crate: [['jan', 'Laubhaufen 🍂 und Kisten 📦 verschwinden, wenn du direkt daneben eine Reihe bildest. Kisten brauchen zwei Treffer.']],
+    bone: [['elmo', 'WUFF! Meine Knochen 🦴! (Übersetzung: Räume die Felder darunter weg, bis meine Knochen ganz unten ankommen.)']],
+    dog: [['ava', 'Mama! Vier gleiche im Quadrat ergeben einen Elmo-Stein! Dann flitzt Elmo übers Feld und räumt ein Hindernis weg!'], ['elmo', 'WUFF! (Ich bin schnell!)']],
+    thistle: [['wolfgang', 'HAHA! Meine Grummel-Disteln 🌵! Sie wachsen jede Runde weiter – außer, du triffst eine!'], ['martin', 'Bilde direkt neben den Disteln Reihen. Und dann nichts wie weg damit!']],
+  };
+  let curDef = null;
+  async function playLevel() {
+    if (working) return;
+    curDef = makeLevel(S.level);
+    if (curDef.intro && !S.seen[curDef.intro]) { await talk(INTROS[curDef.intro]); S.seen[curDef.intro] = 1; store(); }
+    const g = curDef.goals.map((x) => { const ico = x.k === 'col' ? Match.EM[x.t] : { grass: '🌿', crate: '📦', bone: '🦴', thistle: '🌵', score: '⭐' }[x.k];
+      const n = x.k === 'col' || x.k === 'bone' || x.k === 'score' ? x.n : x.k === 'grass' ? (curDef.grassMap || []).flat().filter(Boolean).length : x.k === 'crate' ? curDef.crateCells.length : curDef.thistleCells.length;
+      return `<div class="goal big"><span class="ico">${ico}</span><b>${n}</b></div>`; }).join('');
+    const c = await modal(`<h2>${curDef.boss ? '🐺 Wolfgang-Level ' : 'Level '}${curDef.n}</h2>${curDef.boss ? '<p class="muted">Wolfgang hat Disteln gepflanzt! Belohnung: 2 ⭐</p>' : ''}<div class="goals">${g}</div><p class="muted">${curDef.moves} Züge</p>`, [{ t: '▶ Spielen' }, { t: 'Zurück', cls: 'grey' }]);
+    if (c !== 0) return;
+    startMatch();
+  }
+  function startMatch() {
+    show('game');
+    $('#gameTitle').textContent = AREAS[S.view].icon + ' ' + AREAS[S.view].name;
+    Match.setSound(S.sound);
+    Match.start(curDef, {
+      boosters: () => S.boosters,
+      useBooster: (id) => { if (!(S.boosters[id] > 0)) return false; S.boosters[id]--; store(); return true; },
+      buyBooster: (id) => { const price = id === 'shovel' ? 120 : 200; if (S.coins < price) { toast(`Zu wenig Münzen (${price} 🪙)`); return false; } S.coins -= price; S.boosters[id] = (S.boosters[id] || 0) + 1; store(); toast(`Gekauft für ${price} 🪙`); return true; },
+      onWin: async ({ movesLeft }) => {
+        const st = curDef.boss ? 2 : 1, coins = 20 + movesLeft * 5;
+        S.stars += st; S.coins += coins; S.level++; store();
+        confetti(24);
+        const lines = ['Super gemacht!', 'Wunderbar!', 'Blitzsauber!', 'Gartenprofi!', 'Elmo ist stolz auf dich!'];
+        await modal(`<div class="big">🌟</div><h2>${lines[rnd(lines.length)]}</h2><p style="font-size:20px"><b>+${st} ⭐</b> &nbsp; <b>+${coins} 🪙</b></p>${curDef.boss ? '<p>Wolfgang muss die Disteln wieder einsammeln. „Mist!“</p>' : ''}`, [{ t: 'Zum Garten 🌷' }]);
+        show('hub'); renderHub();
+      },
+      onLose: async ({ goals }) => {
+        const price = 150;
+        const c = await modal(`<div class="big">🙈</div><h2>Fast geschafft!</h2><p>Es fehlen noch: ${goals.filter((g) => g[1] > 0).map((g) => `${g[0]} ${g[1]}`).join(' · ')}</p>`,
+          [{ t: `+5 Züge für ${price} 🪙`, disabled: S.coins < price }, { t: '🔄 Nochmal' }, { t: 'Zum Garten', cls: 'grey' }]);
+        if (c === 0 && S.coins >= price) { S.coins -= price; store(); Match.addMoves(5); return; }
+        if (c === 1) { startMatch(); return; }
+        show('hub'); renderHub();
+      },
+    });
+  }
+
+  /* ================= Album ================= */
+  function showAlbum() {
+    const al = FAM.album(), n = albumCount();
+    let html;
+    if (!al.length) html = `<p>Hier sammelst du eure Familienfotos – ein paar für jeden fertigen Gartenbereich.</p>${FAM.hasEnc() ? '<button class="mbtn" id="albUnlock">📷 Mit Familien-Passwort öffnen</button>' : ''}`;
+    else html = `<p class="muted">Für jeden fertigen Gartenbereich gibt es neue Fotos: ${n} / ${al.length}</p><div class="album">${al.map((p, i) => i < n ? `<div class="ph" data-i="${i}"><img src="${p.src}" alt=""></div>` : '<div class="ph">🔒</div>').join('')}</div>`;
+    $('#mbox').innerHTML = `<h2>📸 Unser Fotoalbum</h2><div style="max-height:62vh;overflow:auto">${html}</div><div class="mbtns"><button class="mbtn grey" id="albClose">Schließen</button></div>`;
+    $('#ov').classList.add('on');
+    $('#albClose').onclick = () => $('#ov').classList.remove('on');
+    const u = $('#albUnlock'); if (u) u.onclick = () => FAM.askPassword((ok) => { if (ok) { renderHub(); showAlbum(); } });
+    document.querySelectorAll('.album .ph[data-i]').forEach((p) => p.onclick = () => {
+      const ph = al[+p.dataset.i];
+      $('#mbox').innerHTML = `<div class="pola big"><img src="${ph.src}" alt=""><span>${ph.text}</span></div><div class="mbtns"><button class="mbtn grey" id="albBack">⬅ Zurück</button></div>`;
+      $('#albBack').onclick = showAlbum;
+    });
+  }
+
+  /* ================= Bildschirme & Start ================= */
+  function show(id) { document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id)); if (id !== 'game') Match.stop(); }
+  function renderTitle() {
+    const al = FAM.album();
+    $('#tFaces').innerHTML = ['martin', 'olivia', 'ava', 'elmo'].map((w) => F(w, w === 'olivia' ? 76 : 58)).join('');
+    $('#tPolas').innerHTML = al.length ? [[1, -8], [0, 3], [17, 9]].map(([i, r]) => al[i] ? `<div class="pola" style="transform:rotate(${r}deg)"><img src="${al[i].src}" alt=""></div>` : '').join('') : '';
+    $('#tLock').style.display = FAM.hasEnc() && !FAM.has() ? '' : 'none';
+    $('#tStart').textContent = S.introDone ? '▶ Weiterspielen' : '▶ Los geht\'s!';
+  }
+  $('#tStart').onclick = async () => {
+    show('hub'); renderHub();
+    if (!S.introDone) { await talk(AREAS[0].intro); S.introDone = true; store(); renderHub(); }
+  };
+  $('#tUnlock').onclick = () => FAM.askPassword((ok) => ok && renderTitle());
+  $('#camBtn').onclick = () => FAM.askPassword((ok) => ok && renderHub());
+  $('#playBtn').onclick = playLevel;
+  $('#prevArea').onclick = () => { S.view = Math.max(0, S.view - 1); renderHub(); };
+  $('#nextArea').onclick = () => { S.view = Math.min(maxView(), S.view + 1); renderHub(); };
+  $('#albumBtn').onclick = showAlbum;
+  $('#designBtn').onclick = async () => {
+    const list = AREAS[S.view].tasks.filter((t) => t.variants && isDone(t.id));
+    if (!list.length) { toast('Hier gibt es noch nichts umzugestalten.'); return; }
+    const c = await modal(`<h2>🎨 Umgestalten</h2><p class="muted">${AREAS[S.view].name}</p>`, [...list.map((t) => ({ t: `${t.variants[S.done[t.id] || 0][2]} ${t.n}` })), { t: 'Schließen', cls: 'grey' }]);
+    if (c < list.length) pickVariant({ ...list[c], area: S.view }, true);
+  };
+  $('#soundBtn').onclick = () => { S.sound = !S.sound; store(); $('#soundBtn').textContent = S.sound ? '🔊' : '🔇'; };
+  $('#soundBtn').textContent = S.sound ? '🔊' : '🔇';
+  $('#quitBtn').onclick = async () => { const c = await modal('<h2>Level verlassen?</h2><p>Du kannst es jederzeit nochmal spielen.</p>', [{ t: 'Ja, zum Garten' }, { t: 'Weiterspielen', cls: 'grey' }]); if (c === 0) { show('hub'); renderHub(); } };
+  $('#resetLink').onclick = async (e) => { e.preventDefault(); const c = await modal('<h2>Neu anfangen?</h2><p>Der ganze Garten wird zurückgesetzt.</p>', [{ t: 'Ja, neu anfangen' }, { t: 'Abbrechen', cls: 'grey' }]); if (c === 0) { S = fresh(); store(); renderTitle(); show('title'); } };
+
+  FAM.init().then(() => { renderTitle(); if ($('#hub').classList.contains('on')) renderHub(); FAM.autoAsk((ok) => ok && renderTitle()); });
+  renderTitle();
+
+  // für Tests
+  window.GARDEN = { makeLevel, AREAS, get S() { return S; }, set S(v) { S = v; }, renderHub, renderScene, doTask, ALLTASKS, playLevel, show, store };
+})();
