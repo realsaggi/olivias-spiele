@@ -93,8 +93,9 @@
 .fam-face{filter:drop-shadow(0 5px 4px rgba(0,0,0,.3))}
 
 /* ---------- Unser Haus: Räume mit Raumtiefe ---------- */
-.room{
-  background-image:
+.room::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:
     linear-gradient(rgba(0,0,0,.12),rgba(0,0,0,0) 32%),
     linear-gradient(90deg,rgba(0,0,0,.10),rgba(0,0,0,0) 12%,rgba(0,0,0,0) 88%,rgba(0,0,0,.10)),
     radial-gradient(ellipse at 50% 20%,rgba(255,240,200,.45),transparent 60%);
@@ -120,3 +121,27 @@ a.game:active{transform:translateY(4px) scale(.98)}
   a.game,a.game:hover{transition:none;transform:none}
   #bg::before,#game::before,#title::before,#bg::after,#game::after,.tile.sp-bomb .in{animation:none}
 }
+
+/* ---------- Bewegung: Steine federn, Treffer blitzen ---------- */
+.tile{transition-timing-function:cubic-bezier(.3,1.35,.6,1) !important}
+.tile.pop .in{animation:pop3d .25s ease-out forwards !important}
+@keyframes pop3d{
+  0%{transform:scale(1);filter:brightness(1) drop-shadow(0 0 0 #fff)}
+  40%{transform:scale(1.35) rotate(8deg);filter:brightness(1.8) drop-shadow(0 0 14px #fff)}
+  100%{transform:scale(0) rotate(-20deg);opacity:0;filter:brightness(2) drop-shadow(0 0 22px #fff)}
+}
+.beam{filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 18px rgba(255,230,120,.9))}
+.floattext{text-shadow:0 2px 0 rgba(0,0,0,.2),0 4px 8px rgba(0,0,0,.3),0 0 14px rgba(255,255,255,.9) !important}
+
+/* ---------- Überschriften mit Relief ---------- */
+h1,h2{text-shadow:0 1px 0 rgba(0,0,0,.10),0 2px 0 rgba(0,0,0,.10),0 3px 0 rgba(0,0,0,.08),0 7px 10px rgba(0,0,0,.20)}
+
+/* ---------- Panda-Zauber: Laternen leuchten, Polaroids schweben ---------- */
+.lantern b{box-shadow:0 0 18px rgba(255,90,90,.7),0 0 46px rgba(255,140,90,.45),inset -5px -6px 0 rgba(0,0,0,.15) !important}
+.pola{box-shadow:0 2px 0 #fff inset,0 10px 0 rgba(0,0,0,.05),0 18px 30px rgba(60,0,60,.32) !important}
+.lv{box-shadow:0 4px 0 #e2a6c4,0 8px 14px rgba(120,0,80,.18) !important}
+.lv.boss{box-shadow:0 4px 0 #9a78d0,0 8px 16px rgba(80,0,140,.25),0 0 18px rgba(190,140,255,.6) !important}
+.hud > *{box-shadow:inset 0 2px 0 rgba(255,255,255,.9),0 4px 0 rgba(0,0,0,.06),0 10px 20px rgba(60,0,60,.16)}
+.bamboo{filter:drop-shadow(6px 8px 6px rgba(60,0,80,.25)) saturate(1.15)}
+.bamboo.l{filter:drop-shadow(6px 8px 6px rgba(60,0,80,.25)) saturate(1.15) brightness(1.05)}
+.pagoda{filter:blur(1.5px) drop-shadow(0 0 30px rgba(255,255,255,.6))}
