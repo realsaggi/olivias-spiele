@@ -1,65 +1,103 @@
-/* 3D-Optik für alle Olivia-Spiele – nur Aussehen, keine Spiel-Logik, Spielstände bleiben unberührt */
+/* 3D-Optik für alle Olivia-Spiele – nur Aussehen, keine Spiel-Logik, Spielstände bleiben unberührt.
+   Die Spielstein-Formen kommen aus tiles-panda.css und tiles-garden.css. */
 
-/* ---------- Spielsteine: glänzende, gewölbte Bonbons ---------- */
+/* ---------- Spielsteine ---------- */
 .tile .in{
+  filter:drop-shadow(0 5px 3px rgba(40,0,40,.28)) drop-shadow(0 1px 0 rgba(0,0,0,.15));
   box-shadow:
     inset 0 -6px 0 rgba(0,0,0,.16),
     inset 0 -10px 14px rgba(0,0,0,.10),
     inset 0 8px 10px -4px rgba(255,255,255,.85),
-    0 4px 0 rgba(0,0,0,.10),
-    0 7px 10px rgba(0,0,0,.22) !important;
-  transform: translateZ(0);
+    0 4px 0 rgba(0,0,0,.10);
 }
-.tile:not(.sp-bomb) .in::before{
+.tile:is(.t8,.t9,.t10,.t11):not(.sp-bomb) .in::before{
   content:"";position:absolute;left:14%;top:7%;width:46%;height:26%;
   border-radius:50%;pointer-events:none;
   background:radial-gradient(ellipse at 40% 40%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%);
   transform:rotate(-14deg);
 }
 .tile .em{
-  position:relative;z-index:1;
-  filter:drop-shadow(0 3px 0 rgba(0,0,0,.18)) drop-shadow(0 5px 4px rgba(0,0,0,.22)) !important;
+  position:relative;z-index:1;transform:scale(.84) translateY(2%);
+  filter:drop-shadow(0 2px 0 rgba(255,255,255,.55)) drop-shadow(0 3px 2px rgba(0,0,0,.35)) !important;
 }
-.tile.sel .in{transform:translateY(-3px) scale(1.06)}
+.tile.sel .in{
+  outline:none !important;
+  filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 10px rgba(255,255,255,.9)) brightness(1.12) saturate(1.15);
+}
+/* Spezialsteine: Streifen und Bombe leuchten */
+.tile.sp-row .in,.tile.sp-col .in{filter:drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 5px 3px rgba(40,0,40,.28))}
+.tile.sp-bomb .in{animation:glow3d 1.2s ease-in-out infinite alternate}
+@keyframes glow3d{from{filter:drop-shadow(0 0 3px #ffe680) drop-shadow(0 5px 3px rgba(40,0,40,.28))}to{filter:drop-shadow(0 0 12px #ffd23f) drop-shadow(0 5px 3px rgba(40,0,40,.28))}}
 
-/* ---------- Spielbrett: Rahmen mit Tiefe ---------- */
+/* ---------- Spielbrett: Glasplatte mit Mulden ---------- */
 #board{
-  border-radius:20px;
+  border-radius:22px;
+  background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.12));
+  -webkit-backdrop-filter:blur(6px) saturate(1.2);backdrop-filter:blur(6px) saturate(1.2);
   box-shadow:
-    0 0 0 6px rgba(255,255,255,.55),
-    0 0 0 9px rgba(0,0,0,.06),
+    0 0 0 5px rgba(255,255,255,.75),
+    0 0 0 8px rgba(0,0,0,.07),
     0 12px 0 6px rgba(0,0,0,.10),
-    0 22px 36px rgba(0,0,0,.28),
-    inset 0 4px 14px rgba(0,0,0,.18);
+    0 26px 40px rgba(30,0,40,.32),
+    inset 0 2px 0 rgba(255,255,255,.8),
+    inset 0 6px 18px rgba(0,0,0,.16);
 }
-.cellbg{box-shadow:inset 0 3px 6px rgba(0,0,0,.12),inset 0 -2px 0 rgba(255,255,255,.35)}
+.cellbg{
+  box-shadow:inset 0 4px 7px rgba(0,0,0,.16),inset 0 -2px 0 rgba(255,255,255,.45);
+}
 
-/* ---------- Knöpfe: dicker, glänzender ---------- */
-.btn,.lv{position:relative;overflow:hidden}
-.btn::after,.lv::after{
+/* ---------- Lichtstimmung: Sonnenstrahlen und schwebende Lichter ---------- */
+@property --ray{syntax:'<angle>';inherits:false;initial-value:0deg}
+#bg::before,#game::before,#title::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.6;
+  background:repeating-conic-gradient(from var(--ray) at 50% -8%,rgba(255,255,255,.24) 0deg 6deg,rgba(255,255,255,0) 6deg 18deg);
+  -webkit-mask:radial-gradient(ellipse 90% 75% at 50% 0%,#000,transparent 80%);mask:radial-gradient(ellipse 90% 75% at 50% 0%,#000,transparent 80%);
+  animation:rays3d 40s linear infinite;
+}
+@keyframes rays3d{to{--ray:36deg}}
+#bg::after,#game::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(circle at 12% 22%,rgba(255,255,255,.55) 0 5px,transparent 7px),
+    radial-gradient(circle at 82% 14%,rgba(255,255,255,.45) 0 8px,transparent 11px),
+    radial-gradient(circle at 68% 46%,rgba(255,255,255,.35) 0 4px,transparent 6px),
+    radial-gradient(circle at 22% 70%,rgba(255,255,255,.40) 0 9px,transparent 13px),
+    radial-gradient(circle at 90% 78%,rgba(255,255,255,.45) 0 5px,transparent 8px),
+    radial-gradient(circle at 46% 88%,rgba(255,255,255,.30) 0 12px,transparent 17px),
+    radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.35),transparent 60%);
+  animation:bokeh3d 14s ease-in-out infinite alternate;
+}
+@keyframes bokeh3d{from{transform:translateY(0)}to{transform:translateY(-18px)}}
+#game.on #gameScene::after{z-index:200}
+
+/* ---------- Knöpfe: dick und glänzend ---------- */
+.btn,.lv,#playBtn{position:relative;overflow:hidden}
+.btn::after,.lv::after,#playBtn::after{
   content:"";position:absolute;left:8%;right:8%;top:3px;height:42%;
   border-radius:999px;pointer-events:none;
-  background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0));
+  background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,0));
 }
-.btn{text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.btn,#playBtn{text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.pill,.ibtn{box-shadow:0 3px 0 rgba(0,0,0,.08),0 6px 14px rgba(0,0,0,.12),inset 0 2px 0 #fff !important}
 
 /* ---------- Karten, Panels, Fenster: schwebend ---------- */
-.card,.panel,.modal,.box,.dlg{
+.card,.panel,.box,.sheet,.tcard{
   box-shadow:
     0 2px 0 rgba(255,255,255,.9) inset,
     0 -3px 0 rgba(0,0,0,.05) inset,
     0 6px 0 rgba(0,0,0,.06),
-    0 16px 34px rgba(40,0,40,.22) !important;
+    0 18px 38px rgba(40,0,40,.24) !important;
 }
 
-/* ---------- Figuren und Gesichter mit Schatten ---------- */
-.fam-face{filter:drop-shadow(0 4px 3px rgba(0,0,0,.28))}
+/* ---------- Figuren ---------- */
+.fam-face{filter:drop-shadow(0 5px 4px rgba(0,0,0,.3))}
 
 /* ---------- Unser Haus: Räume mit Raumtiefe ---------- */
 .room{
   background-image:
-    linear-gradient(rgba(0,0,0,.10),rgba(0,0,0,0) 30%),
-    linear-gradient(90deg,rgba(0,0,0,.08),rgba(0,0,0,0) 12%,rgba(0,0,0,0) 88%,rgba(0,0,0,.08));
+    linear-gradient(rgba(0,0,0,.12),rgba(0,0,0,0) 32%),
+    linear-gradient(90deg,rgba(0,0,0,.10),rgba(0,0,0,0) 12%,rgba(0,0,0,0) 88%,rgba(0,0,0,.10)),
+    radial-gradient(ellipse at 50% 20%,rgba(255,240,200,.45),transparent 60%);
 }
 .room::after{
   height:12px !important;
@@ -68,14 +106,17 @@
     linear-gradient(rgba(255,255,255,.18),rgba(0,0,0,.12)),
     repeating-linear-gradient(90deg,#c58f5c 0 22px,#b07c4c 22px 24px) !important;
 }
-.room .f{filter:drop-shadow(0 4px 2px rgba(0,0,0,.30)) drop-shadow(0 1px 0 rgba(0,0,0,.2)) !important}
+.room .f{filter:drop-shadow(0 5px 2px rgba(0,0,0,.32)) drop-shadow(0 1px 0 rgba(0,0,0,.2)) !important}
 
-/* ---------- Startseite: Spielkarten kippen leicht ---------- */
+/* ---------- Startseite ---------- */
 a.game{
   transition:transform .25s ease, box-shadow .25s ease;
-  box-shadow:0 6px 0 rgba(0,0,0,.08),0 14px 28px rgba(60,0,60,.20) !important;
+  box-shadow:0 6px 0 rgba(0,0,0,.08),0 16px 30px rgba(60,0,60,.22) !important;
 }
 a.game:active{transform:translateY(4px) scale(.98)}
 @media (hover:hover){a.game:hover{transform:perspective(600px) rotateX(4deg) translateY(-3px)}}
 
-@media (prefers-reduced-motion:reduce){a.game,a.game:hover{transition:none;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  a.game,a.game:hover{transition:none;transform:none}
+  #bg::before,#game::before,#title::before,#bg::after,#game::after,.tile.sp-bomb .in{animation:none}
+}
