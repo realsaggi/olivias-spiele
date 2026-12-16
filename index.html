@@ -91,12 +91,15 @@ function draw() {
   const al = FAM.album();
   document.getElementById('polas').innerHTML = al.length ? [5, 0, 6].map((i) => al[i] ? `<div class="pola"><img src="${al[i].src}" alt=""></div>` : '').join('') : '';
   document.getElementById('btnFotos').style.display = FAM.hasEnc() && !FAM.has() ? '' : 'none';
+  /* draw() ersetzt #polas komplett – danach das Album neu aufbauen. */
+  try { if (window.OLIVIA && OLIVIA.album) OLIVIA.album.aufbauen(); } catch (e) {}
 }
 const fl = ['🐼', '🌷', '🍬', '🐱', '🌸', '🐶', '⭐'];
 for (let i = 0; i < 10; i++) { const s = document.createElement('span'); s.className = 'floaty'; s.textContent = fl[i % fl.length]; s.style.left = Math.random() * 100 + 'vw'; s.style.animationDuration = 16 + Math.random() * 14 + 's'; s.style.animationDelay = -Math.random() * 30 + 's'; document.body.appendChild(s); }
 document.getElementById('btnFotos').onclick = () => FAM.askPassword((ok) => ok && draw());
 FAM.init().then(() => { draw(); FAM.autoAsk((ok) => ok && draw()); }); draw(); progress();
 </script>
+<script src="album.js"></script>
 <script src="musik.js"></script>
 <script src="film.js"></script>
 <script src="schoener.js"></script>
