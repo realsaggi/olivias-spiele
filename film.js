@@ -72,6 +72,16 @@
     }
     function akkord(b) { [0, 4, 7, 12].forEach(function (s, i) { setTimeout(function () { ton(b * Math.pow(2, s / 12), 0.5, 0.045); }, i * 110); }); }
 
+    /* requestAnimationFrame pausiert, wenn die Seite im Hintergrund liegt.
+       Dann wuerde der Film unsichtbar haengen bleiben. Deshalb immer
+       zusaetzlich ein Timer als Absicherung. */
+    function gleichDanach(fn) {
+      var getan = false;
+      function einmal() { if (!getan) { getan = true; fn(); } }
+      try { requestAnimationFrame(einmal); } catch (e) {}
+      setTimeout(einmal, 60);
+    }
+
     /* ---------- Szenen ---------- */
     function emo(z, txt, links, oben, groesse, anim, verzoeg) {
       var s = document.createElement('span');
@@ -130,13 +140,18 @@
           emo(z, '\u{1F33B}', 18, 76, 'clamp(24px,6vw,40px)', 'wachs .6s ease both 2.3s');
           emo(z, '\u{1F436}', 70, 78, 'clamp(28px,7vw,46px)', 'wachs .6s ease both 2.7s');
         } },
-      { hg: 'hg-ende', dauer: 5200, klang: 988, bau: function (z) {
+      { hg: 'hg-ende', dauer: 9200, klang: 988, bau: function (z) {
           z.querySelector('.inhalt').innerHTML =
-            '<div style="font-size:clamp(34px,11vw,64px);letter-spacing:4px" id="filmFam">🧔🏻 👸🏼 👧🏼 🐶</div>' +
+            '<div style="font-size:clamp(34px,11vw,64px)" id="filmFam">' +
+            '<span class="tanzt paar-l">🧔🏻</span><span class="tanzt paar-r">👸🏼</span>' +
+            '<span class="tanzt" style="animation-delay:.4s">👧🏼</span>' +
+            '<span class="tanzt" style="animation-delay:.8s">🐶</span></div>' +
             '<h2 style="margin-top:12px">Viel Spaß, Olivia!</h2>' +
             '<p>Gemacht mit ganz viel Liebe 💚</p>';
+          /* Die Figuren tanzen selbst – der Rahmen bleibt ruhig,
+             sonst wuerde er die Tanz-Animation der Kinder ueberschreiben. */
           var f = z.querySelector('#filmFam');
-          if (f) f.style.animation = 'drehRein .8s cubic-bezier(.2,1.5,.4,1) both .2s';
+          if (f) f.style.opacity = '1';
           for (var i = 0; i < 14; i++) {
             var h = document.createElement('span');
             h.className = 'fall'; h.textContent = ['💚', '💖', '⭐'][i % 3];
@@ -156,6 +171,7 @@
       var f = document.getElementById('film');
       if (f) { f.classList.remove('an'); setTimeout(function () { try { f.remove(); } catch (e) {} }, 520); }
       laeuft = false;
+      try { if (window.MUSIK) MUSIK.stopp(); } catch (e) {}
       try { localStorage.setItem('oliviaFilmGesehen', '1'); } catch (e) {}
     }
 
@@ -167,28 +183,35 @@
       f.innerHTML = '<div class="leiste"></div><div class="steuer">' +
                     '<button id="filmSkip">Überspringen ✕</button></div>';
       document.body.appendChild(f);
-      requestAnimationFrame(function () { f.classList.add('an'); });
+      gleichDanach(function () { f.classList.add('an'); });
       f.querySelector('#filmSkip').onclick = stopp;
+
+      /* Das Titelthema läuft unter dem ganzen Film. */
+      try { if (window.MUSIK && !MUSIK.stumm()) { MUSIK.weiter(); MUSIK.spielen(1); } } catch (e) {}
 
       var gesamt = SZENEN.reduce(function (a, s) { return a + s.dauer; }, 0);
       var leiste = f.querySelector('.leiste');
       leiste.style.transition = 'width ' + gesamt + 'ms linear';
-      requestAnimationFrame(function () { leiste.style.width = '100%'; });
+      gleichDanach(function () { leiste.style.width = '100%'; });
 
       var t = 0;
       SZENEN.forEach(function (sz, nr) {
         uhren.push(setTimeout(function () {
+          /* Saubere Ueberblendung: die alte Szene bleibt voll sichtbar,
+             die neue blendet darueber ein. Wuerde die alte gleichzeitig
+             ausblenden, schiene zwischendurch der dunkle Filmhintergrund
+             durch und das Bild saeckte kurz ab. */
+          var alt = f.querySelectorAll('.szene');
           var z = document.createElement('div');
           z.className = 'szene';
           z.innerHTML = '<div class="hg ' + sz.hg + '"></div><div class="inhalt"></div>';
           f.appendChild(z);
-          requestAnimationFrame(function () { z.classList.add('da'); });
+          gleichDanach(function () { z.classList.add('da'); });
           try { sz.bau(z); } catch (e) {}
-          if (!leise) akkord(sz.klang);
           uhren.push(setTimeout(function () {
-            z.classList.add('weg');
-            uhren.push(setTimeout(function () { try { z.remove(); } catch (e) {} }, 700));
-          }, sz.dauer - 600));
+            for (var k = 0; k < alt.length; k++) { try { alt[k].remove(); } catch (e) {} }
+          }, 800));
+          if (!leise && !(window.MUSIK && MUSIK.laeuft())) akkord(sz.klang);
           if (nr === SZENEN.length - 1) {
             uhren.push(setTimeout(function () {
               if (window.OLIVIA && OLIVIA.konfetti) OLIVIA.konfetti(90);

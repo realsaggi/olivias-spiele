@@ -97,7 +97,37 @@ for (let i = 0; i < 10; i++) { const s = document.createElement('span'); s.class
 document.getElementById('btnFotos').onclick = () => FAM.askPassword((ok) => ok && draw());
 FAM.init().then(() => { draw(); FAM.autoAsk((ok) => ok && draw()); }); draw(); progress();
 </script>
+<script src="musik.js"></script>
 <script src="film.js"></script>
 <script src="schoener.js"></script>
+<script>
+/* Musik-Knopf: Browser erlauben Ton erst nach einer Berührung,
+   deshalb startet die Schleife beim ersten Tippen. */
+(function () {
+  var b = document.createElement('button');
+  b.id = 'btnMusik';
+  b.style.cssText = 'display:block;margin:10px auto 0;border:0;border-radius:999px;padding:9px 18px;' +
+    'font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;color:#6b1f52;' +
+    'background:rgba(255,255,255,.92);box-shadow:0 4px 0 rgba(90,0,60,.12),0 8px 18px rgba(90,0,60,.18)';
+  function zeichne() { b.textContent = MUSIK.stumm() ? '\uD83D\uDD07 Musik aus' : '\uD83C\uDFB5 Musik an'; }
+  b.onclick = function () {
+    var aus = !MUSIK.stumm();
+    MUSIK.stummSetzen(aus);
+    zeichne();
+    if (!aus) { MUSIK.schleife(); OLIVIA.tanzAn(); }
+    else OLIVIA.tanzAus();
+  };
+  zeichne();
+  (document.querySelector('main') || document.body).appendChild(b);
+
+  var gestartet = false;
+  function ersteBeruehrung() {
+    if (gestartet || MUSIK.stumm()) return;
+    gestartet = true;
+    if (!document.getElementById('film')) { MUSIK.schleife(); OLIVIA.tanzAn(); }
+  }
+  document.addEventListener('pointerdown', ersteBeruehrung, { once: true });
+})();
+</script>
 </body>
 </html>

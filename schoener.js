@@ -28,6 +28,9 @@
     function gruss(titel, text, emoji) {
       try {
         if (!document.body) return;
+        /* Waehrend der Film laeuft, nicht dazwischenfunken –
+           sein Ueberspringen-Knopf sitzt an derselben Stelle. */
+        if (document.getElementById('film')) return;
         if (!feld) {
           feld = document.createElement('div');
           feld.id = 'oGruss';
@@ -132,6 +135,39 @@
         levelGruss(text, emoji);
       }).observe(el, { childList: true, characterData: true, subtree: true });
     }
+
+    /* ---------- Figuren reagieren aufs Antippen ---------- */
+    document.addEventListener('pointerdown', function (ev) {
+      try {
+        var p = ev.target && ev.target.closest && ev.target.closest('.person');
+        if (!p || p.classList.contains('walk')) return;
+        p.classList.remove('hupf');
+        void p.offsetWidth;
+        p.classList.add('hupf');
+        setTimeout(function () { p.classList.remove('hupf'); }, 650);
+      } catch (e) {}
+    }, { passive: true });
+
+    /* ---------- Tanzen, solange Musik läuft ---------- */
+    function tanzAn(wurzel) {
+      try {
+        var gs = (wurzel || document).querySelectorAll('.fam-face');
+        for (var i = 0; i < gs.length; i++) {
+          gs[i].classList.add('tanzt');
+          gs[i].style.animationDelay = (i * 0.26) + 's';
+        }
+      } catch (e) {}
+    }
+    function tanzAus() {
+      try {
+        var gs = document.querySelectorAll('.fam-face.tanzt');
+        for (var i = 0; i < gs.length; i++) {
+          gs[i].classList.remove('tanzt'); gs[i].style.animationDelay = '';
+        }
+      } catch (e) {}
+    }
+    window.OLIVIA.tanzAn = tanzAn;
+    window.OLIVIA.tanzAus = tanzAus;
 
     function start() {
       try {

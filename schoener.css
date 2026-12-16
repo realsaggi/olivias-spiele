@@ -105,3 +105,62 @@ h1{letter-spacing:.3px}
   .tile.sel .in,#oKonfetti i,.oFunke,.card,.panel,.box,.sheet,.tcard{animation:none !important}
   #oGruss.an{animation:none;opacity:1}
 }
+
+/* ============================================================
+   9. Lebendige Figuren – Atmen, Hüpfen, Tanzen
+   Wichtig: .person traegt selbst ein transform:translateX(-50%)
+   fuer die Positionierung. Deshalb wird nie .person animiert,
+   sondern immer nur der Koerper darin (.doll/.dog/.fig).
+   Beim Laufen hat die Lauf-Animation Vorrang (:not(.walk)).
+   ============================================================ */
+.person:not(.walk) .doll,
+.person:not(.walk) .dog{
+  animation:atmen 4.4s ease-in-out infinite;
+  transform-origin:50% 100%;
+}
+@keyframes atmen{
+  0%,100%{transform:scaleY(1) scaleX(1) translateY(0)}
+  50%{transform:scaleY(1.035) scaleX(.985) translateY(-1.5px)}
+}
+
+/* Antippen: kurzer Hüpfer */
+.person.hupf .doll,.person.hupf .dog{animation:hupfen .6s cubic-bezier(.3,1.5,.5,1)}
+@keyframes hupfen{
+  0%{transform:translateY(0) scaleY(1)}
+  25%{transform:translateY(0) scaleY(.86) scaleX(1.1)}
+  55%{transform:translateY(-16px) scaleY(1.1) scaleX(.94) rotate(-5deg)}
+  80%{transform:translateY(0) scaleY(.94) scaleX(1.05)}
+  100%{transform:translateY(0) scaleY(1)}
+}
+
+/* Unser Haus: Figuren in den Räumen wippen leicht */
+.room .f:not(.tv):not(.pulse){animation:wippen 5.2s ease-in-out infinite;transform-origin:50% 95%}
+@keyframes wippen{
+  0%,100%{transform:rotate(-2.5deg) translateY(0)}
+  50%{transform:rotate(2.5deg) translateY(-2px)}
+}
+
+/* ---------- Tanzen zur Ballade ---------- */
+.tanzt{animation:tanzen 3.2s ease-in-out infinite;transform-origin:50% 92%;display:inline-block}
+@keyframes tanzen{
+  0%,100%{transform:rotate(-7deg) translateY(0) scale(1)}
+  25%{transform:rotate(0deg) translateY(-9px) scale(1.05)}
+  50%{transform:rotate(7deg) translateY(0) scale(1)}
+  75%{transform:rotate(0deg) translateY(-9px) scale(1.05)}
+}
+/* Olivia und Martin tanzen einander zugewandt */
+.tanzt.paar-l{animation-name:tanzenL}
+.tanzt.paar-r{animation-name:tanzenR}
+@keyframes tanzenL{
+  0%,100%{transform:rotate(6deg) translateX(0) translateY(0)}
+  50%{transform:rotate(-4deg) translateX(7px) translateY(-7px)}
+}
+@keyframes tanzenR{
+  0%,100%{transform:rotate(-6deg) translateX(0) translateY(0)}
+  50%{transform:rotate(4deg) translateX(-7px) translateY(-7px)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .person:not(.walk) .doll,.person:not(.walk) .dog,
+  .room .f:not(.tv):not(.pulse),.tanzt{animation:none !important}
+}
