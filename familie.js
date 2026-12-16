@@ -33,7 +33,7 @@ window.FAM = (() => {
     const key = id === 'oma' ? 'stefania' : id === 'ritter' ? 'martin' : id;
     const f = fotos[key];
     const inner = f
-      ? `<img src="${f}" alt="${c.n}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`
+      ? `<img src="${f}" alt="${c.n}" style="width:100%;height:100%;object-fit:cover;object-position:50% 32%;border-radius:50%">`
       : `<span style="font-size:${Math.round(size * 0.62)}px;line-height:1">${c.e}</span>`;
     const bw = size < 34 ? 2 : 3;
     const badge = c.b && !/nobadge/.test(cls) ? `<i style="position:absolute;right:-6px;bottom:-4px;font-style:normal;font-size:${Math.round(size * 0.34)}px">${c.b}</i>` : '';
