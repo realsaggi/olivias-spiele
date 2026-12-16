@@ -83,7 +83,7 @@ const prog = (id, pct, label) => { document.getElementById(id).innerHTML = `<spa
 function progress() {
   const g = get('oliviasgarden_v1'), p = get('pandazauber_v1'), h = get('unserhaus_v1');
   if (g && g.level) { const n = Object.keys(g.done || {}).length; prog('pGarden', n / 36 * 100, g.finale ? '🏆 Durchgespielt' : `Level ${g.level} · ${n} von 36 Aufgaben`); } else prog('pGarden', 0, 'Noch nicht gespielt');
-  if (p && p.unlocked) prog('pPanda', p.done2 ? 100 : (p.unlocked - 1) / 18 * 100, p.done2 ? '🎂 Durchgespielt' : `Level ${Math.min(18, p.unlocked)} von 18`); else prog('pPanda', 0, 'Noch nicht gespielt');
+  if (p && p.unlocked) { const n = Math.min(21, p.unlocked); prog('pPanda', (n - 1) / 21 * 100, n > 21 || (p.done2 && n >= 21) ? '💝 Alles geschafft' : `Level ${n} von 21`); } else prog('pPanda', 0, 'Noch nicht gespielt');
   if (h && h.week) prog('pHaus', Math.min(104, h.week - 1) / 104 * 100, h.week > 104 ? '🏡 Zwei Jahre geschafft' : `Woche ${h.week} von 104`); else prog('pHaus', 0, 'Noch nicht gespielt');
 }
 function draw() {
