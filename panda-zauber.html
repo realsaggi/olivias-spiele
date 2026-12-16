@@ -142,6 +142,7 @@ body.ingame .lantern{display:none}
 </style>
 <link rel="stylesheet" href="3d.css">
 <link rel="stylesheet" href="tiles-panda.css">
+<link rel="stylesheet" href="schoener.css">
 </head>
 <body>
 <div id="bg" aria-hidden="true"><div id="bgphoto"></div><div id="bgdeco"></div></div>
@@ -564,9 +565,9 @@ function setup() {
   drawFrost();
 
 /* Einmaliger Geschenk-Bonus: 2 Bonus-Bomben (eigener Speicherplatz, Spielstand bleibt unberührt) */
-try { const BK = 'pandazauber_bonusbomben_v1'; let bn = localStorage.getItem(BK); if (bn === null) bn = '2'; if (!localStorage.getItem(BK + '_extra1')) { bn = String(+bn + 1); localStorage.setItem(BK + '_extra1', '1'); localStorage.setItem(BK, bn); }
+try { const BK = 'pandazauber_bonusbomben_v1'; let bn = localStorage.getItem(BK); if (bn === null) bn = '2'; if (!localStorage.getItem(BK + '_extra1')) { bn = String(+bn + 1); localStorage.setItem(BK + '_extra1', '1'); localStorage.setItem(BK, bn); } if (!localStorage.getItem(BK + '_extra2')) { bn = String(+bn + 2); localStorage.setItem(BK + '_extra2', '1'); localStorage.setItem(BK, bn); }
   if (+bn > 0) { const cand = grid.flat().filter((x) => x && x.t < 6 && !x.sp); const bt = cand[Math.floor(Math.random() * cand.length)];
-    if (bt) { bt.sp = 'bomb'; paint(bt); localStorage.setItem(BK, String(+bn - 1)); setTimeout(() => floatText('🎁 Bonus-Bombe für Profi-Panda Olivia!', 3, 0, 17), 700); } } } catch (e) {}
+    if (bt) { bt.sp = 'bomb'; paint(bt); localStorage.setItem(BK, String(+bn - 1)); setTimeout(() => floatText('🎁 Bonus-Bombe für dich, hübsche Olivia!', 3, 0, 17), 700); } } } catch (e) {}
   grid.flat().forEach((t) => place(t, true));
   $('#lvTitle').textContent = endless ? '🍭 Zuckerwatte-Wiese – so viele Punkte wie möglich!' : `Level ${LI + 1}: ${L.name}`;
   const bw = $('#bosswrap');
@@ -716,7 +717,7 @@ async function trySwap(a, b) {
   resetIdle();
   swapCells(a, b); place(ta); place(tb);
   beep(380, 0.06);
-  await sleep(200);
+  await sleep(165);
 
   // Regenbogen
   if (ta.t === RAINBOW || tb.t === RAINBOW) {
@@ -750,7 +751,7 @@ async function trySwap(a, b) {
   if (!findRuns().length) {
     swapCells(a, b); place(ta); place(tb);
     beep(200, 0.1, 'square', 0.03);
-    await sleep(200);
+    await sleep(165);
     busy = false;
     return;
   }
@@ -866,7 +867,7 @@ async function explode(clearSet, creations) {
   }
   drawFrost();
   hud();
-  await sleep(260);
+  await sleep(190);
 }
 
 async function gravity() {
@@ -885,7 +886,7 @@ async function gravity() {
   }
   await sleep(20);
   grid.flat().forEach((t) => t && place(t));
-  await sleep(230);
+  await sleep(180);
 }
 
 function floatText(txt, r, c, size) {
@@ -899,7 +900,7 @@ async function endMove() {
   moves--; movesMade++;
   grid.flat().forEach((t) => t && (t.fired = false));
   hud();
-  if (!endless && L.goals.every(goalDone)) { busy = true; await sleep(400); return win(); }
+  if (!endless && L.goals.every(goalDone)) { busy = true; await sleep(330); return win(); }
   // Wolfgangs Grummel-Fluch
   if (L.boss && bossHp > 0 && movesMade % 3 === 0 && moves > 0) {
     const cands = grid.flat().filter((t) => t && matchable(t.t) && !t.sp && t.r > 0);
@@ -1088,5 +1089,6 @@ buildBg();
 FAM.init().then(() => { renderTitle(); FAM.autoAsk((ok) => ok && renderTitle()); });
 renderTitle();
 </script>
+<script src="schoener.js"></script>
 </body>
 </html>

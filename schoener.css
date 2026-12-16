@@ -1,0 +1,107 @@
+/* ============================================================
+   schoener.css – Verschönerung + weichere Bewegung für alle
+   Olivia-Spiele. Liegt ÜBER 3d.css, ändert nur Aussehen und
+   Timing, niemals Spiel-Logik oder Spielstände.
+   ============================================================ */
+
+/* ---------- 1. Weichere, flüssigere Bewegung ---------- */
+/* Spielsteine fallen etwas schneller und federn am Ende leicht nach.
+   Passend dazu sind die Wartezeiten im JS verkürzt. */
+.tile{transition:transform .16s cubic-bezier(.34,1.26,.58,1) !important}
+.tile.pop .in{animation-duration:.19s !important}
+
+/* Steine reagieren sofort auf Berührung – das macht das Tauschen „direkt“. */
+.tile .in{transition:filter .12s ease, transform .12s ease}
+.tile:active .in{transform:scale(.93)}
+.tile.sel .in{animation:wackel .7s ease-in-out infinite}
+@keyframes wackel{0%,100%{transform:scale(1.06) rotate(-3deg)}50%{transform:scale(1.06) rotate(3deg)}}
+
+/* Kein Blau-Blitzen beim Tippen auf dem Handy, kein versehentliches Markieren */
+*{-webkit-tap-highlight-color:transparent}
+#board,.tile,.btn,.lv,.ibtn,.pill{user-select:none;-webkit-user-select:none}
+#board{touch-action:manipulation}
+
+/* ---------- 2. Knöpfe mit Druckgefühl ---------- */
+.btn,#playBtn,.ibtn,.lv{transition:transform .12s cubic-bezier(.3,1.4,.6,1),box-shadow .12s ease,filter .2s ease}
+.btn:active,#playBtn:active,.ibtn:active,.lv:active{transform:translateY(3px) scale(.985);filter:brightness(1.04)}
+@media (hover:hover){
+  .btn:hover,#playBtn:hover,.ibtn:hover{filter:brightness(1.07) saturate(1.06)}
+  .lv:hover{transform:translateY(-2px) scale(1.03)}
+}
+
+/* ---------- 3. Gesichter: weicher Ring statt harter weißer Kante ---------- */
+.fam-face{
+  transition:transform .3s cubic-bezier(.3,1.3,.6,1),filter .3s ease;
+  box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 0 5px rgba(255,170,215,.45),0 6px 14px rgba(70,0,60,.28) !important;
+}
+@media (hover:hover){.fam-face:hover{transform:translateY(-3px) scale(1.06)}}
+/* Olivia bekommt einen warmen Schimmer */
+.fam-face.olivia,.f.olivia,[data-who="olivia"] .fam-face{
+  box-shadow:0 0 0 3px #fff,0 0 0 6px rgba(255,140,200,.55),0 0 22px rgba(255,150,210,.55),0 8px 18px rgba(70,0,60,.3) !important;
+}
+
+/* ---------- 4. Karten und Fenster: weicher Auftritt ---------- */
+.card,.panel,.box,.sheet,.tcard,.mbox,#mbox > *{animation:auftritt .34s cubic-bezier(.2,1.25,.5,1) both}
+@keyframes auftritt{from{opacity:0;transform:translateY(16px) scale(.95)}to{opacity:1;transform:none}}
+
+/* ---------- 5. Olivia-Gruß ---------- */
+#oGruss{
+  position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);z-index:9000;
+  width:max-content;max-width:min(94vw,440px);pointer-events:none;
+  display:flex;align-items:center;gap:11px;
+  padding:11px 17px 11px 11px;border-radius:999px;
+  background:linear-gradient(135deg,rgba(255,255,255,.97),rgba(255,238,248,.97));
+  box-shadow:0 2px 0 #fff inset,0 8px 22px rgba(120,0,80,.28),0 0 0 2px rgba(255,160,210,.5);
+  font-family:"Nunito","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  color:#5d2a55;font-weight:700;font-size:14.5px;line-height:1.28;
+  opacity:0;
+}
+#oGruss .av{
+  flex:0 0 auto;width:40px;height:40px;border-radius:50%;
+  display:grid;place-items:center;font-size:25px;
+  background:radial-gradient(circle at 35% 30%,#fff,#ffd9ec);
+  box-shadow:0 0 0 2px #fff,0 0 12px rgba(255,140,200,.6);
+}
+#oGruss b{display:block;font-size:12.5px;font-weight:800;color:#e0457b;letter-spacing:.2px;white-space:nowrap}
+#oGruss.an{animation:grussRein 3.6s cubic-bezier(.2,1.3,.5,1) forwards}
+@keyframes grussRein{
+  0%{opacity:0;transform:translateX(-50%) translateY(26px) scale(.9)}
+  12%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+  16%{transform:translateX(-50%) translateY(-4px) scale(1.02)}
+  20%{transform:translateX(-50%) translateY(0) scale(1)}
+  84%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+  100%{opacity:0;transform:translateX(-50%) translateY(18px) scale(.96)}
+}
+
+/* ---------- 6. Konfetti und Funkeln ---------- */
+#oKonfetti{position:fixed;inset:0;pointer-events:none;z-index:8900;overflow:hidden}
+#oKonfetti i{
+  position:absolute;top:-24px;width:10px;height:14px;border-radius:2px;
+  opacity:.95;animation:konfettiFall linear forwards;
+}
+@keyframes konfettiFall{
+  0%{transform:translateY(-10px) rotate(0) scale(1);opacity:1}
+  100%{transform:translateY(102vh) rotate(760deg) scale(.85);opacity:.15}
+}
+.oFunke{
+  position:fixed;pointer-events:none;z-index:8800;font-size:18px;
+  animation:funke .85s ease-out forwards;
+}
+@keyframes funke{
+  0%{opacity:1;transform:translate(-50%,-50%) scale(.3) rotate(0)}
+  60%{opacity:1;transform:translate(-50%,-50%) scale(1.25) rotate(90deg)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(180deg)}
+}
+
+/* ---------- 7. Überschriften etwas edler ---------- */
+h1{letter-spacing:.3px}
+.hud > *{transition:transform .2s cubic-bezier(.3,1.4,.6,1)}
+.hud > *.puls{animation:hudPuls .45s cubic-bezier(.3,1.4,.6,1)}
+@keyframes hudPuls{0%{transform:scale(1)}45%{transform:scale(1.14)}100%{transform:scale(1)}}
+
+/* ---------- 8. Rücksicht auf „weniger Bewegung“ ---------- */
+@media (prefers-reduced-motion:reduce){
+  .tile.sel .in,#oKonfetti i,.oFunke,.card,.panel,.box,.sheet,.tcard{animation:none !important}
+  #oGruss.an{animation:none;opacity:1}
+}

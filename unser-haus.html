@@ -306,6 +306,7 @@ header h1{font-size:19px;margin:0 6px;letter-spacing:.3px}
 </style>
 <link rel="stylesheet" href="3d.css">
 <link rel="stylesheet" href="haus-3d.css">
+<link rel="stylesheet" href="schoener.css">
 </head>
 <body>
 <div id="titleScreen">
@@ -1045,5 +1046,6 @@ $('#camBtn').onclick = () => FAM.askPassword((ok) => ok && renderAll());
 FAM.init().then(() => { renderTitle(); FAM.autoAsk((ok) => ok && renderTitle()); });
 renderTitle();
 </script>
+<script src="schoener.js"></script>
 </body>
 </html>

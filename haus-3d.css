@@ -131,7 +131,9 @@ header{
 .chip{box-shadow:inset 0 2px 0 rgba(255,255,255,.9),0 3px 0 rgba(0,0,0,.08),0 5px 10px rgba(0,0,0,.08)}
 .bar{box-shadow:0 2px 0 #fff inset,0 4px 0 rgba(60,40,20,.06),0 8px 16px rgba(60,40,20,.12) !important}
 .bar .track{box-shadow:inset 0 2px 3px rgba(0,0,0,.18)}
-.bar .track i{background-image:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0) 60%) !important;box-shadow:0 0 6px rgba(255,255,255,.6)}
+.bar .track i{position:relative;box-shadow:0 0 6px rgba(255,255,255,.6);transition:width .55s cubic-bezier(.33,1.2,.5,1),background .3s ease}
+/* Glanz liegt als eigene Ebene UEBER der Farbe, statt sie zu ersetzen. */
+.bar .track i::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,0) 62%)}
 header h1{text-shadow:0 1px 0 rgba(0,0,0,.08),0 2px 0 rgba(0,0,0,.08),0 3px 0 rgba(0,0,0,.08),0 6px 8px rgba(0,0,0,.18)}
 
 @media (prefers-reduced-motion:reduce){.sun{animation:none}}

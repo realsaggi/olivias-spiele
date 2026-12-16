@@ -96,9 +96,9 @@ window.Match = (() => {
     layout(); drawGrass();
 
     /* Einmaliger Geschenk-Bonus: 2 Bonus-Bomben (eigener Speicherplatz, Spielstand bleibt unberührt) */
-    try { const BK = 'oliviasgarden_bonusbomben_v1'; let bn = localStorage.getItem(BK); if (bn === null) bn = '2'; if (!localStorage.getItem(BK + '_extra1')) { bn = String(+bn + 1); localStorage.setItem(BK + '_extra1', '1'); localStorage.setItem(BK, bn); }
+    try { const BK = 'oliviasgarden_bonusbomben_v1'; let bn = localStorage.getItem(BK); if (bn === null) bn = '2'; if (!localStorage.getItem(BK + '_extra1')) { bn = String(+bn + 1); localStorage.setItem(BK + '_extra1', '1'); localStorage.setItem(BK, bn); } if (!localStorage.getItem(BK + '_extra2')) { bn = String(+bn + 2); localStorage.setItem(BK + '_extra2', '1'); localStorage.setItem(BK, bn); }
       if (+bn > 0) { const cand = grid.flat().filter((x) => x && x.t < 6 && !x.sp); const bt = cand[Math.floor(Math.random() * cand.length)];
-        if (bt) { bt.sp = 'bomb'; paint(bt); localStorage.setItem(BK, String(+bn - 1)); setTimeout(() => floatText('🎁 Bonus-Bombe für Profi-Panda Olivia!', 3, 0, 17), 700); } } } catch (e) {}
+        if (bt) { bt.sp = 'bomb'; paint(bt); localStorage.setItem(BK, String(+bn - 1)); setTimeout(() => floatText('🎁 Bonus-Bombe für dich, hübsche Olivia!', 3, 0, 17), 700); } } } catch (e) {}
     grid.flat().forEach((t) => place(t, true));
     hud(); renderBoosters();
     resetIdle();
@@ -250,7 +250,7 @@ window.Match = (() => {
     if (!swappable(ta) || !swappable(tb)) return;
     busy = true; resetIdle();
     swapCells(a, b); place(ta); place(tb); beep(380, 0.06);
-    await sleep(200);
+    await sleep(165);
     thistleHit = false;
     // Regenbogen
     if (ta.t === RAINBOW || tb.t === RAINBOW) {
@@ -284,7 +284,7 @@ window.Match = (() => {
     }
     if (!findRuns().length && !findSquares().length) {
       swapCells(a, b); place(ta); place(tb); beep(200, 0.1, 'square', 0.03);
-      await sleep(200); busy = false; return;
+      await sleep(165); busy = false; return;
     }
     await cascade([key(a[0], a[1]), key(b[0], b[1])]);
     endMove();
@@ -426,7 +426,7 @@ window.Match = (() => {
     score += pts;
     if (n) { const ks = [...clear]; const mid = ks[Math.floor(ks.length / 2)] ?? 0; floatText('+' + pts, Math.floor(mid / N), mid % N, 16); }
     drawGrass(); hud();
-    await sleep(260);
+    await sleep(190);
   }
 
   async function gravity() {
@@ -438,7 +438,7 @@ window.Match = (() => {
     }
     await sleep(20);
     grid.flat().forEach((t) => t && place(t));
-    await sleep(230);
+    await sleep(180);
   }
 
   function floatText(txt, r, c, size) {

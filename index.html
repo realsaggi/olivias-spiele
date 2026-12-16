@@ -48,6 +48,7 @@ button{margin-top:18px;border:0;border-radius:999px;padding:11px 20px;font-size:
 @media (prefers-reduced-motion:reduce){.floaty{display:none}}
 </style>
 <link rel="stylesheet" href="3d.css">
+<link rel="stylesheet" href="schoener.css">
 </head>
 <body>
   <header>
@@ -96,5 +97,7 @@ for (let i = 0; i < 10; i++) { const s = document.createElement('span'); s.class
 document.getElementById('btnFotos').onclick = () => FAM.askPassword((ok) => ok && draw());
 FAM.init().then(() => { draw(); FAM.autoAsk((ok) => ok && draw()); }); draw(); progress();
 </script>
+<script src="film.js"></script>
+<script src="schoener.js"></script>
 </body>
 </html>
