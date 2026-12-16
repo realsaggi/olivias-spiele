@@ -493,7 +493,7 @@ window.Match = (() => {
   async function finish(won) {
     busy = true; ended = true; clearTimeout(idleT);
     await sleep(350);
-    if (won) { chord(659); setTimeout(() => chord(784), 250); cb.onWin({ n: L.n, movesLeft: moves, score }); }
+    if (won) { chord(659); setTimeout(() => chord(784), 250); try { window.OLIVIA && OLIVIA.lob && OLIVIA.lob(); } catch (e) {} cb.onWin({ n: L.n, movesLeft: moves, score }); }
     else cb.onLose({ n: L.n, goals: L.goals.map((g) => goalView(g)) });
   }
   function addMoves(n) { moves += n; ended = false; busy = false; hud(); resetIdle(); }

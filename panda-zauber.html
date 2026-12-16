@@ -924,7 +924,7 @@ async function endMove() {
 function starsFor(s) { return L.stars.filter((x) => s >= x).length || 1; }
 
 async function win() {
-  clearTimeout(idleT);
+  clearTimeout(idleT); try { window.OLIVIA && OLIVIA.lob && OLIVIA.lob(); } catch (e) {} 
   // Restzüge → Bonbon-Bonus
   const bonus = moves * 250;
   score += bonus;

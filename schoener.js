@@ -75,6 +75,23 @@
     }
     window.OLIVIA.konfetti = konfetti;
 
+    /* ---------- Lob nach gewonnenem Level ---------- */
+    var LOB = [
+      'Das war stark 💪', 'Perfekt gelöst ⭐', 'Richtig gut gemacht 🌟',
+      'Das sah leicht aus 😎', 'Geschafft – und wie! 🎉',
+      'Du bist echt gut darin ✨', 'Sauber gespielt 💚'
+    ];
+    function lob() {
+      try {
+        gruss(r(ANREDE) + '!', r(LOB), '🏆');
+        konfetti(80);
+        /* Das Lob verbraucht die Bremse, damit nicht gleich danach
+           noch die Level-Begrüßung hinterherkommt. */
+        zuletzt = Date.now();
+      } catch (e) {}
+    }
+    window.OLIVIA.lob = lob;
+
     /* ---------- Funkeln beim Tippen ---------- */
     if (!leise) {
       document.addEventListener('pointerdown', function (ev) {
