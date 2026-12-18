@@ -105,6 +105,7 @@ body.ingame .lantern{display:none}
   background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,255,255,.75) 5px 9px)}
 .sp-col .in::after{background:repeating-linear-gradient(90deg,transparent 0 5px,rgba(255,255,255,.75) 5px 9px)}
 .sp-bomb .in{box-shadow:0 0 0 3px #fff,0 0 12px 4px var(--gold),inset 0 -4px 0 rgba(0,0,0,.12)}
+#btnLine.armed{animation:lbpulse .6s infinite alternate}@keyframes lbpulse{to{transform:scale(1.12);box-shadow:0 0 0 4px #fff,0 0 22px 8px var(--gold)}}
 .sp-bomb .in::before{content:"✨";position:absolute;top:-6px;right:-4px;font-size:16px}
 .beam{position:absolute;z-index:5;background:linear-gradient(90deg,transparent,#fff,transparent);border-radius:10px;animation:beam .35s forwards;pointer-events:none}
 @keyframes beam{from{opacity:1}to{opacity:0;transform:scale(1.2)}}
@@ -191,6 +192,7 @@ body.ingame .lantern{display:none}
     <button class="btn lila klein" id="btnQuit">🗺️ Karte</button>
     <button class="btn lila klein" id="btnSound">🔊</button>
     <button class="btn lila klein" id="btnHint">💡 Tipp</button>
+    <button class="btn gold klein" id="btnLine" style="display:none">💣 Linien-Bombe <b id="lineN">0</b></button>
   </div>
 </section>
 
@@ -585,6 +587,7 @@ try { const BK = 'pandazauber_bonusbomben_v1'; let bn = localStorage.getItem(BK)
   if (+bn > 0) { const cand = grid.flat().filter((x) => x && x.t < 6 && !x.sp); const bt = cand[Math.floor(Math.random() * cand.length)];
     if (bt) { bt.sp = 'bomb'; paint(bt); localStorage.setItem(BK, String(+bn - 1)); setTimeout(() => floatText('🎁 Bonus-Bombe für dich, hübsche Olivia!', 3, 0, 17), 700); } } } catch (e) {}
   grid.flat().forEach((t) => place(t, true));
+  lineArmed = false; lineBtn();
   $('#lvTitle').textContent = endless ? '🍭 Zuckerwatte-Wiese – so viele Punkte wie möglich!' : `Level ${LI + 1}: ${L.name}`;
   const bw = $('#bosswrap');
   bw.classList.toggle('on', !!L.boss);
@@ -649,12 +652,48 @@ board.addEventListener('pointermove', (e) => {
 board.addEventListener('pointerup', () => {
   if (!down || down.used || busy) { down = null; return; }
   const p = down.p; down = null;
+  if (lineArmed) { lineArmed = false; clearSel(); fireLineBomb(p[0]); return; }
   if (sel && Math.abs(sel[0] - p[0]) + Math.abs(sel[1] - p[1]) === 1) { const s = sel; clearSel(); trySwap(s, p); return; }
   clearSel();
   if (sel && sel[0] === p[0] && sel[1] === p[1]) { sel = null; return; }
   sel = p; grid[p[0]][p[1]] && grid[p[0]][p[1]].el.classList.add('sel');
   beep(440, 0.04);
 });
+/* ---------------- Linien-Bombe: Booster, räumt eine ganze Reihe ab (kostet keinen Zug) ---------------- */
+const LBK = 'pandazauber_linienbomben_v1';
+try { if (!localStorage.getItem(LBK + '_gabe1')) { localStorage.setItem(LBK, String((+localStorage.getItem(LBK) || 0) + 3)); localStorage.setItem(LBK + '_gabe1', '1'); } } catch (e) {}
+let lineArmed = false;
+const lineCount = () => { try { return +localStorage.getItem(LBK) || 0; } catch (e) { return 0; } };
+function lineBtn() {
+  const n = lineCount(), b = $('#btnLine');
+  b.style.display = n > 0 && !endless ? '' : 'none';
+  $('#lineN').textContent = n;
+  b.classList.toggle('armed', lineArmed);
+}
+$('#btnLine').onclick = () => {
+  if (busy || lineCount() <= 0) return;
+  lineArmed = !lineArmed; down = null; clearSel(); lineBtn();
+  if (lineArmed) floatText('💣 Tippe auf die Reihe, die weg soll!', 3, 0, 17);
+};
+async function fireLineBomb(r) {
+  if (busy) return;
+  busy = true; clearTimeout(idleT);
+  try { localStorage.setItem(LBK, String(Math.max(0, lineCount() - 1))); } catch (e) {}
+  lineBtn();
+  beamRow(r); beep(160, 0.25, 'sawtooth', 0.05);
+  const set = new Set(); for (let x = 0; x < N; x++) set.add(key(r, x));
+  floatText('💥 BUMM!', r, 3, 20);
+  combo = 1;
+  await explode(set, []);
+  await gravity();
+  await cascade();
+  grid.flat().forEach((t) => t && (t.fired = false));
+  hud();
+  if (!endless && L.goals.every(goalDone)) { await sleep(330); return win(); }
+  if (!findMove()) { shuffle(); await sleep(300); }
+  busy = false; resetIdle();
+}
+
 function clearSel() { if (sel && grid[sel[0]][sel[1]]) grid[sel[0]][sel[1]].el.classList.remove('sel'); sel = null; }
 
 function resetIdle() {
