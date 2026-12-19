@@ -4,31 +4,151 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#e0457b">
-<title>Spiele für Olivia</title>
+<title>Für Olivia</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐼</text></svg>">
+<link rel="stylesheet" href="3d.css">
+<link rel="stylesheet" href="schoener.css">
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;font-family:"Nunito","Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#3a1f4a;
-  background:radial-gradient(circle at 15% 0,#ffe3f1 0,transparent 45%),radial-gradient(circle at 100% 30%,#e3f4ff 0,transparent 40%),linear-gradient(#ffd3e6,#d9f0dc);
-  display:flex;flex-direction:column;align-items:center;padding:22px 12px 28px;overflow-x:hidden}
-.floaty{position:fixed;top:105vh;font-size:22px;opacity:.5;pointer-events:none;animation:up linear infinite;z-index:0}
+:root{--ink:#3a1f4a;--soft:#7a5a88;--accent:#e0457b;--accent2:#6b3fa0;--card:rgba(255,255,255,.9);--line:rgba(107,63,160,.14);--hero:#fff;--heroShadow:0 3px 0 #e0457b,0 8px 18px rgba(120,0,70,.3)}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;min-height:100vh;font-family:"Nunito","Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);overflow-x:hidden;background:#ffd3e6}
+#bg{position:fixed;inset:0;z-index:-2;transition:opacity .8s;background-size:cover;background-position:center}
+#bgPhoto{position:fixed;inset:-40px;z-index:-1;background-size:cover;background-position:center;filter:blur(26px) saturate(1.2) brightness(1.05);opacity:0;transition:opacity 1s}
+.floaty{position:fixed;top:105vh;font-size:22px;opacity:.45;pointer-events:none;animation:up linear infinite;z-index:0}
 @keyframes up{to{transform:translateY(-125vh) rotate(30deg)}}
-header{position:relative;z-index:1;text-align:center}
-h1{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:clamp(38px,10vw,58px);margin:4px 0 2px;color:#fff;text-shadow:0 3px 0 #e0457b,0 8px 18px rgba(120,0,70,.3)}
-p.sub{margin:0 0 12px;font-weight:bold;color:#6b3f7a}
-.faces{display:flex;gap:8px;justify-content:center;margin:6px 0 6px;flex-wrap:wrap}
-.polas{display:flex;justify-content:center;margin:10px 0 4px}
-.pola{width:92px;background:#fff;padding:5px 5px 18px;border-radius:4px;box-shadow:0 6px 16px rgba(60,0,40,.25);margin:0 -6px}
+
+/* Kopfleiste */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;padding:8px 10px;background:rgba(255,255,255,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 2px 14px rgba(60,0,60,.1)}
+.top nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1}
+.top nav::-webkit-scrollbar{display:none}
+.top nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:800;font-size:13.5px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.85);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.top nav a:active{transform:scale(.95)}
+.ic{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:#fff;font-size:18px;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.15);display:grid;place-items:center;padding:0}
+.ic.on{background:var(--accent);color:#fff;animation:puls 1.6s ease-in-out infinite}
+@keyframes puls{50%{box-shadow:0 0 0 7px rgba(224,69,123,.18)}}
+
+/* Kopf */
+header{position:relative;z-index:1;text-align:center;padding:22px 12px 6px}
+h1{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:clamp(40px,10vw,64px);margin:2px 0 0;color:var(--hero);text-shadow:var(--heroShadow)}
+.gruss{margin:4px 0 6px;font-weight:800;color:var(--hero);text-shadow:0 1px 6px rgba(0,0,0,.25);font-size:16px}
+.faces{display:flex;gap:8px;justify-content:center;margin:8px 0 4px;flex-wrap:wrap}
+.polas{display:flex;justify-content:center;margin:12px 0 0;min-height:10px}
+.pola{width:96px;background:#fff;padding:5px 5px 18px;border-radius:4px;box-shadow:0 6px 16px rgba(60,0,40,.25);margin:0 -6px;cursor:pointer}
 .pola img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 32%;display:block}
 .pola:nth-child(1){transform:rotate(-8deg)}.pola:nth-child(2){transform:translateY(-8px) rotate(3deg);z-index:2}.pola:nth-child(3){transform:rotate(8deg)}
-main{position:relative;z-index:1;display:flex;flex-direction:column;gap:14px;width:min(94vw,500px);margin-top:10px}
-a.game{display:block;text-decoration:none;color:inherit;background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 10px 26px rgba(60,0,60,.16);transition:transform .15s}
+
+/* Raster */
+.wrap{position:relative;z-index:1;width:min(1120px,100%);margin:0 auto;padding:10px 12px 40px}
+.layout{display:grid;grid-template-columns:1fr;gap:14px}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+@media(min-width:960px){.layout{grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr)}}
+.card{background:var(--card);border-radius:24px;padding:16px;box-shadow:0 10px 26px rgba(60,0,60,.14);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.card h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 small{margin-left:auto;font-size:12px;font-weight:700;color:var(--soft)}
+.muted{color:var(--soft);font-size:13px}
+.btn{border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer;background:var(--accent);color:#fff;box-shadow:0 3px 10px rgba(224,69,123,.3);text-decoration:none;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn.b2{background:var(--accent2);box-shadow:0 3px 10px rgba(107,63,160,.28)}
+.btn.ghost{background:#fff;color:var(--accent2);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.wa{background:#25a35a;box-shadow:0 3px 10px rgba(37,163,90,.3)}
+.btn:active{transform:scale(.97)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row .btn{flex:1 1 auto}
+
+/* gesperrt */
+.lock{text-align:center;padding:22px 16px}
+.lock .big{font-size:44px}
+.lock p{margin:6px 0 14px}
+
+/* Termine */
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.t{display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:center;padding:9px 10px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.t.wichtig{background:linear-gradient(90deg,#fff6e8,#fff);box-shadow:inset 0 0 0 2px #f6c16b}
+.t.weihnachten{background:linear-gradient(90deg,#ffe9e9,#f0fff3);box-shadow:inset 0 0 0 2px #e66}
+.t.wir{background:linear-gradient(90deg,#ffe3f1,#fff);box-shadow:inset 0 0 0 2px #f39cc3}
+.dat{text-align:center;border-radius:12px;background:var(--accent2);color:#fff;padding:5px 0;line-height:1.1}
+.dat b{display:block;font-size:20px}.dat span{font-size:11px;font-weight:800;text-transform:uppercase}
+.t .ti{font-weight:800;font-size:15px}
+.t .zt{font-size:13px;color:var(--soft);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.chip{font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:#f1e6f4;color:#5a3a6a}
+.chip.in{background:#e0457b;color:#fff}
+.mehr{margin-top:10px;background:none;border:0;color:var(--accent2);font:inherit;font-weight:800;cursor:pointer;padding:4px}
+
+/* Wetter */
+.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.wgrid{grid-template-columns:1fr}}
+.wc{border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:20px;padding:12px;background:linear-gradient(160deg,#e8f6ff,#fff);box-shadow:inset 0 0 0 1px var(--line);position:relative}
+.wc.sel{box-shadow:inset 0 0 0 3px var(--accent2)}
+.wc .ort{font-weight:900;font-size:15px}.wc .wer{font-size:12px;color:var(--soft);font-weight:700}
+.wc .now{display:flex;align-items:center;gap:8px;margin:6px 0}
+.wc .now i{font-style:normal;font-size:38px}.wc .now b{font-size:30px}
+.wc .tip{font-size:12.5px;font-weight:700;line-height:1.35}
+.wc .mehrw{display:block;margin-top:6px;font-size:11.5px;font-weight:900;color:var(--accent2)}
+.days{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:thin}
+.day{flex:none;width:74px;border:0;font:inherit;color:inherit;border-radius:14px;padding:7px 4px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);text-align:center;cursor:pointer}
+.day.sel{background:var(--accent2);color:#fff}
+.day i{display:block;font-style:normal;font-size:24px}.day small{display:block;font-size:11px;font-weight:800}
+.day .papa{display:block;font-size:10px;font-weight:900;color:var(--accent);margin-top:2px}.day.sel .papa{color:#ffd1e6}
+.ddet{margin-top:8px;padding:12px;border-radius:16px;background:#fbf6ff}
+.hours{display:flex;gap:4px;overflow-x:auto;margin:8px 0}
+.hour{flex:none;width:44px;text-align:center;font-size:11px;font-weight:800}.hour i{display:block;font-style:normal;font-size:18px}
+.kl{margin:6px 0 0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.kl li{font-weight:700;font-size:14px}
+
+/* Fotos */
+.album{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+@media(min-width:620px){.album{grid-template-columns:repeat(4,1fr)}}
+.album button{border:0;padding:0;border-radius:12px;overflow:hidden;cursor:pointer;aspect-ratio:1;position:relative;background:#eee}
+.album img{width:100%;height:100%;object-fit:cover;object-position:50% 32%;display:block;transition:transform .3s}
+.album button:hover img{transform:scale(1.06)}
+.lb{position:fixed;inset:0;z-index:60;background:rgba(20,5,25,.92);display:none;flex-direction:column;align-items:center;justify-content:center;padding:14px}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:74vh;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.lb p{color:#fff;font-weight:800;text-align:center;margin:12px 0 8px;font-size:16px;max-width:560px}
+.lb .ctl{display:flex;gap:10px}
+.lb .ctl button{border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer}
+
+/* Vereinbarung */
+.xmas{border-radius:18px;padding:12px 14px;margin:0 0 10px;color:#fff;background:linear-gradient(135deg,#c0392b,#1e8449);box-shadow:0 6px 18px rgba(150,30,30,.25)}
+.xmas b{display:block;font-size:15.5px;margin-bottom:3px}.xmas p{margin:0;font-size:14px;line-height:1.45}
+.regeln{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+@media(max-width:480px){.regeln{grid-template-columns:1fr}}
+.regel{background:#fff;border-radius:16px;padding:10px 12px;box-shadow:inset 0 0 0 1px var(--line)}
+.regel b{display:block}.regel span{font-size:13.5px}
+details{margin:0 0 10px}details summary{cursor:pointer;font-weight:800;color:var(--accent2)}
+details li{font-size:14px;margin:4px 0}
+
+/* Seitenleiste */
+.zaehler{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.z{border-radius:16px;padding:10px;text-align:center;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.z b{display:block;font-size:26px;color:var(--accent);line-height:1.1}.z span{font-size:12px;font-weight:800;color:var(--soft)}
+.z.breit{grid-column:1/-1}
+.jahr{list-style:none;margin:0 0 0 14px;padding:0 0 0 14px;border-left:3px dotted #f39cc3}
+.jahr li{position:relative;margin:0 0 12px;padding-left:6px}
+.jahr li i{position:absolute;left:-36px;top:-2px;font-style:normal;font-size:18px;background:#fff;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.jahr li small{display:block;font-weight:900;color:var(--accent2);font-size:11.5px}
+.jahr li span{font-weight:700;font-size:14px}
+
+/* Ideen-Rad */
+.radbox{display:flex;flex-direction:column;align-items:center;gap:10px}
+.rad{position:relative;width:min(270px,78vw);aspect-ratio:1}
+.rad svg{width:100%;height:100%;transition:transform 4.2s cubic-bezier(.17,.89,.2,1);filter:drop-shadow(0 6px 12px rgba(60,0,60,.25))}
+.rad .zeiger{position:absolute;left:50%;top:-8px;transform:translateX(-50%);font-size:30px;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.rad .mitte{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;border:0;background:#fff;font:inherit;font-weight:900;color:var(--accent);cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25);font-size:14px}
+.modi{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.modi button{border:0;border-radius:999px;padding:7px 12px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;background:#fff;box-shadow:inset 0 0 0 2px var(--line);color:var(--ink)}
+.modi button.on{background:var(--accent2);color:#fff;box-shadow:none}
+.idee{min-height:48px;text-align:center;font-weight:900;font-size:17px}
+
+/* Spiele */
+.games{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:700px){.games{grid-template-columns:1fr 1fr 1fr}}
+a.game{display:block;text-decoration:none;color:inherit;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 8px 20px rgba(60,0,60,.14);transition:transform .15s}
 a.game:active{transform:scale(.97)}
-a.game:focus-visible{outline:4px solid #e0457b;outline-offset:3px}
-.banner{position:relative;height:96px;overflow:hidden;display:flex;align-items:flex-end;padding:0 16px 10px}
-.banner h2{position:relative;z-index:2;margin:0;font-size:25px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.18),0 3px 12px rgba(0,0,0,.25)}
-.banner .big{position:absolute;right:14px;bottom:4px;font-size:60px;z-index:2;filter:drop-shadow(0 4px 4px rgba(0,0,0,.2))}
-.neu{position:absolute;left:14px;top:12px;z-index:3;background:#fff;color:#2a7a43;font-weight:bold;font-size:12px;border-radius:10px;padding:3px 9px}
+.banner{position:relative;height:90px;overflow:hidden;display:flex;align-items:flex-end;padding:0 14px 10px}
+.banner h3{position:relative;z-index:2;margin:0;font-size:21px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.18),0 3px 12px rgba(0,0,0,.25)}
+.banner .big{position:absolute;right:12px;bottom:4px;font-size:52px;z-index:2;filter:drop-shadow(0 4px 4px rgba(0,0,0,.2))}
 .b-garden{background:radial-gradient(circle at 82% 18%,#fff3a8 0 6%,transparent 7%),linear-gradient(#8fd3ff 0 52%,#7ccc5e 52%,#4f9a3c)}
 .b-garden::before{content:"🌷🌼🌸🌻🌷🌼🌸🌻🌷🌼";position:absolute;left:0;bottom:30px;font-size:18px;letter-spacing:5px;white-space:nowrap;opacity:.9}
 .b-panda{background:radial-gradient(circle at 20% 20%,#ffd1e6,transparent 50%),linear-gradient(135deg,#c79ae6,#ff8fbf)}
@@ -36,101 +156,518 @@ a.game:focus-visible{outline:4px solid #e0457b;outline-offset:3px}
 .b-haus{background:linear-gradient(#ffe2b8 0 55%,#9ad37a 55%)}
 .b-haus::before{content:"";position:absolute;left:42%;bottom:24px;width:70px;height:44px;background:#f3e3cf;box-shadow:inset 0 -12px 0 #e8d3b8}
 .b-haus::after{content:"";position:absolute;left:calc(42% - 8px);bottom:66px;width:86px;height:30px;background:#b04a37;clip-path:polygon(50% 0,100% 100%,0 100%)}
-.txt{padding:12px 16px 14px}
-.txt p{margin:0;font-size:14.5px;line-height:1.45}
-.prog{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;font-weight:bold;color:#7a5a88}
+.txt{padding:10px 14px 12px}.txt p{margin:0;font-size:14px;line-height:1.42}
+.prog{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;font-weight:bold;color:#7a5a88}
 .bar{flex:1;height:8px;border-radius:5px;background:#f1e6f4;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#ff8fbf,#e0457b)}
-.g .bar i{background:linear-gradient(90deg,#7ccc5e,#3f9f5a)}
-.h .bar i{background:linear-gradient(90deg,#ffd36b,#f3a712)}
-button{margin-top:18px;border:0;border-radius:999px;padding:11px 20px;font-size:15px;font-weight:bold;background:#6b3fa0;color:#fff;cursor:pointer;font-family:inherit;position:relative;z-index:1}
-.muted{color:#7a5a88;font-size:12px;margin-top:16px;text-align:center;position:relative;z-index:1}
-@media (prefers-reduced-motion:reduce){.floaty{display:none}}
+.g .bar i{background:linear-gradient(90deg,#7ccc5e,#3f9f5a)}.h .bar i{background:linear-gradient(90deg,#ffd36b,#f3a712)}
+
+/* Dialoge */
+.dlg{position:fixed;inset:0;z-index:50;background:rgba(30,10,40,.55);display:none;align-items:flex-end;justify-content:center;padding:10px}
+.dlg.on{display:flex}
+@media(min-width:600px){.dlg{align-items:center}}
+.dlg .box{background:#fff;border-radius:24px;padding:18px;width:min(480px,100%);max-height:92vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.dlg h3{margin:0 0 4px;font-size:20px}
+.dlg label{display:block;font-weight:800;font-size:13px;margin:10px 0 4px;color:var(--soft)}
+.dlg input,.dlg textarea{width:100%;padding:11px;border-radius:12px;border:2px solid #eadcf0;font:inherit;font-size:16px;color:var(--ink)}
+.dlg textarea{min-height:120px;resize:vertical}
+.dlg .zwei{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+.themen{display:flex;flex-wrap:wrap;gap:6px}
+.themen button{border:0;border-radius:999px;padding:7px 11px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;background:#f6eef8;color:var(--ink)}
+.themen button.on{background:var(--accent);color:#fff}
+.dlg .row{margin-top:14px}
+.zu{float:right;border:0;background:#f3eaf6;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer}
+
+/* Musik */
+#musik{position:fixed;left:10px;bottom:10px;z-index:40;background:#fff;border-radius:18px;padding:8px;box-shadow:0 8px 26px rgba(0,0,0,.25);display:none;width:224px}
+#musik.on{display:block}
+#musik .kopf{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:900;margin-bottom:6px}
+#musik .kopf span{flex:1}
+#musik .kopf button{border:0;background:#f3eaf6;border-radius:50%;width:28px;height:28px;cursor:pointer}
+#ytWrap{width:208px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}
+#ytWrap iframe,#ytWrap>div{width:100%;height:100%}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#3a1f4a;color:#fff;font-weight:800;padding:10px 16px;border-radius:999px;z-index:70;opacity:0;transition:opacity .3s;pointer-events:none;font-size:14px;max-width:92vw;text-align:center}
+.toast.on{opacity:1}
+footer{text-align:center;font-size:12px;color:var(--hero);text-shadow:0 1px 4px rgba(0,0,0,.35);margin-top:18px;font-weight:700}
+@media (prefers-reduced-motion:reduce){.floaty{display:none}.rad svg{transition-duration:.6s}}
 </style>
-<link rel="stylesheet" href="3d.css">
-<link rel="stylesheet" href="schoener.css">
 </head>
 <body>
-  <header>
-    <h1>Für Olivia</h1>
-    <p class="sub">Drei Spiele mit Pandas, Katzen, Elmo und der ganzen Familie</p>
-    <div class="faces" id="faces"></div>
-    <div class="polas" id="polas"></div>
-  </header>
-  <main>
-    <a class="game g" href="olivias-garden.html">
-      <div class="banner b-garden"><span class="neu">Neu</span><h2>Olivia's Garden</h2><span class="big">🌷</span></div>
-      <div class="txt"><p>Knifflige Garten-Level lösen und aus dem verwilderten Garten ein Paradies machen – mit Ava, Elmo, Oma und Opa, den Nachbarn, Freunden und einem gar nicht so wütenden Wolf.</p><div class="prog" id="pGarden"></div></div>
-    </a>
-    <a class="game" href="panda-zauber.html">
-      <div class="banner b-panda"><h2>Olivias Panda-Zauber</h2><span class="big">🐼</span></div>
-      <div class="txt"><p>Bonbons tauschen, Reihen bilden und Ritter Martin, Königsmutter Stefania und Königskind Ava vom Wütenden Wolfgang befreien – und danach sein Geheimnis lüften.</p><div class="prog" id="pPanda"></div></div>
-    </a>
-    <a class="game h" href="unser-haus.html">
-      <div class="banner b-haus"><h2>Unser Haus</h2><span class="big">🏡</span></div>
-      <div class="txt"><p>Zwei Jahre Familienleben: renovieren, Erdwärme, Pool, neue Etagen – und Elmo verjagt Herrn Klee.</p><div class="prog" id="pHaus"></div></div>
-    </a>
-    <a class="alt-link" href="alt/" style="display:block;text-align:center;margin:14px auto 0;font-size:15px;font-weight:bold;color:#6b3fa0;text-decoration:none">🕰️ Lieber die alte Version spielen? Dein Spielstand bleibt erhalten.</a>
-  </main>
-  <button id="btnFotos" style="display:none">📷 Familienfotos freischalten</button>
-  <p class="muted">Tipp: Im Handy-Browser über „Zum Startbildschirm hinzufügen“ wie eine App speichern.</p>
+<div id="bg"></div><div id="bgPhoto"></div>
+
+<div class="top">
+  <nav>
+    <a href="#termine">📅 Termine</a>
+    <a href="#wetter">🌦️ Wetter</a>
+    <a href="#fotos">📷 Fotos</a>
+    <a href="#vereinbarung">🤝 Vereinbarung</a>
+    <a href="#rad">🎡 Ideen</a>
+    <a href="#spiele">🎮 Spiele</a>
+  </nav>
+  <button class="ic" id="btnMusik" title="Musik: You're Still the One" aria-label="Musik an oder aus">🎵</button>
+  <button class="ic" id="btnBg" title="Anderer Hintergrund" aria-label="Anderer Hintergrund">🎨</button>
+</div>
+
+<header>
+  <h1>Für Olivia</h1>
+  <p class="gruss" id="gruss"></p>
+  <div class="faces" id="faces"></div>
+  <div class="polas" id="polas"></div>
+</header>
+
+<div class="wrap">
+  <div class="layout">
+    <div class="col">
+      <section class="card" id="termine">
+        <h2>📅 Nächste Termine mit Ava <small id="stand"></small></h2>
+        <div id="termineInhalt"></div>
+      </section>
+
+      <section class="card" id="wetter">
+        <h2>🌦️ Wetter & was Ava anzieht <small>antippen für andere Tage</small></h2>
+        <div id="wetterInhalt"></div>
+      </section>
+
+      <section class="card" id="fotos">
+        <h2>📷 Unser Fotoalbum <small id="fotoZahl"></small></h2>
+        <div id="fotosInhalt"></div>
+      </section>
+
+      <section class="card" id="vereinbarung">
+        <h2>🤝 Elternvereinbarung</h2>
+        <div id="vereinbarungInhalt"></div>
+      </section>
+    </div>
+
+    <aside class="col side">
+      <section class="card" id="zaehler">
+        <h2>⏳ Unsere Tage</h2>
+        <div class="zaehler" id="zaehlerInhalt"></div>
+      </section>
+
+      <section class="card" id="jahr">
+        <h2>💞 <span id="jahrTitel">2026 zusammen</span></h2>
+        <div id="jahrInhalt"></div>
+      </section>
+
+      <section class="card" id="rad">
+        <h2>🎡 Was machen wir als Nächstes?</h2>
+        <div class="radbox">
+          <div class="modi" id="modi"></div>
+          <div class="rad"><span class="zeiger">🔻</span><svg id="radSvg" viewBox="-100 -100 200 200"></svg><button class="mitte" id="drehen">Drehen</button></div>
+          <div class="idee" id="idee">Dreh am Rad – es gibt eine Idee für uns.</div>
+          <div class="row" id="ideeAktion" style="display:none;width:100%"></div>
+        </div>
+      </section>
+
+      <section class="card" id="wuensche">
+        <h2>💬 Wünsche & Vorschläge</h2>
+        <p class="muted" style="margin:0 0 10px">Du möchtest etwas anders haben – mit Ava, beim Umgang, bei den Zeiten oder sonst etwas? Schreib es einfach hier rein, ich bekomme es sofort.</p>
+        <div class="row"><button class="btn" data-dlg="vorschlag">💬 Vorschlag schreiben</button><button class="btn b2" data-dlg="termin">＋ Termin eintragen</button></div>
+      </section>
+    </aside>
+  </div>
+
+  <section id="spiele" style="margin-top:16px">
+    <div class="card">
+      <h2>🎮 Deine Spiele</h2>
+      <div class="games">
+        <a class="game g" href="olivias-garden.html">
+          <div class="banner b-garden"><h3>Olivia's Garden</h3><span class="big">🌷</span></div>
+          <div class="txt"><p>Knifflige Garten-Level lösen und aus dem verwilderten Garten ein Paradies machen.</p><div class="prog" id="pGarden"></div></div>
+        </a>
+        <a class="game" href="panda-zauber.html">
+          <div class="banner b-panda"><h3>Panda-Zauber</h3><span class="big">🐼</span></div>
+          <div class="txt"><p>Bonbons tauschen und Ritter Martin, Königsmutter Stefania und Ava vom Wütenden Wolfgang befreien.</p><div class="prog" id="pPanda"></div></div>
+        </a>
+        <a class="game h" href="unser-haus.html">
+          <div class="banner b-haus"><h3>Unser Haus</h3><span class="big">🏡</span></div>
+          <div class="txt"><p>Zwei Jahre Familienleben: renovieren, Pool, neue Etagen – und Elmo verjagt Herrn Klee.</p><div class="prog" id="pHaus"></div></div>
+        </a>
+      </div>
+      <main style="text-align:center"></main>
+      <a href="alt/" style="display:block;text-align:center;margin:14px auto 0;font-size:14px;font-weight:bold;color:#6b3fa0;text-decoration:none">🕰️ Lieber die alte Version spielen? Dein Spielstand bleibt erhalten.</a>
+    </div>
+  </section>
+  <footer>Tipp: Im Handy-Browser über „Zum Startbildschirm hinzufügen“ wie eine App speichern. ♥</footer>
+</div>
+
+<!-- Dialog: Vorschlag -->
+<div class="dlg" id="dlg-vorschlag"><div class="box">
+  <button class="zu" data-zu>✕</button>
+  <h3>💬 Vorschlag an Martin</h3>
+  <p class="muted" style="margin:0">Was möchtest du anders haben? Ganz offen – ich lese alles in Ruhe.</p>
+  <label>Worum geht es?</label>
+  <div class="themen" id="themen"></div>
+  <label for="vText">Dein Vorschlag</label>
+  <textarea id="vText" placeholder="z. B. Ich fände es schöner, wenn …"></textarea>
+  <label for="vWarum">Warum / Idee dazu (freiwillig)</label>
+  <input id="vWarum" placeholder="kurz begründen, wenn du magst">
+  <div class="row"><button class="btn wa" id="vWa">WhatsApp an Martin</button><button class="btn b2" id="vMail">✉️ Per E-Mail</button></div>
+  <p class="muted" id="vFormal" style="margin:12px 0 0"></p>
+</div></div>
+
+<!-- Dialog: Termin -->
+<div class="dlg" id="dlg-termin"><div class="box">
+  <button class="zu" data-zu>✕</button>
+  <h3>＋ Termin eintragen</h3>
+  <p class="muted" style="margin:0">Ein Termin mit Ava, für uns alle oder etwas, das ich wissen sollte.</p>
+  <label for="tWas">Was?</label>
+  <input id="tWas" placeholder="z. B. Kita-Fest, Arzt, Ausflug, Ava bei Papa …">
+  <div class="zwei">
+    <div><label for="tTag">Tag</label><input id="tTag" type="date"></div>
+    <div><label for="tVon">von</label><input id="tVon" type="time"></div>
+    <div><label for="tBis">bis</label><input id="tBis" type="time"></div>
+  </div>
+  <label for="tNotiz">Notiz (freiwillig)</label>
+  <input id="tNotiz" placeholder="Ort, was Ava braucht …">
+  <div class="row"><button class="btn wa" id="tWa">WhatsApp an Martin</button><button class="btn b2" id="tMail">✉️ Per E-Mail</button></div>
+  <p class="muted" id="tDirekt" style="margin:12px 0 0"></p>
+</div></div>
+
+<!-- Fotos groß -->
+<div class="lb" id="lb">
+  <img id="lbImg" alt="">
+  <p id="lbText"></p>
+  <div class="ctl"><button id="lbPrev">◀</button><button id="lbShow">▶ Diashow</button><button id="lbNext">▶</button><button id="lbZu">✕</button></div>
+</div>
+
+<div id="musik"><div class="kopf"><span>🎵 You're Still the One</span><button id="mPause" title="Pause">⏸</button><button id="mZu" title="Aus">✕</button></div><div id="ytWrap"><div id="yt"></div></div></div>
+<div class="toast" id="toast"></div>
+
 <script src="familie.js"></script>
 <script src="fotos.js" onerror="void 0"></script>
+<script src="privat.js" onerror="void 0"></script>
 <script src="fotos.enc.js" onerror="void 0"></script>
 <script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const toast = (t) => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2800); };
+const WT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], WTL = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+const MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+const tag = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+const isoTag = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const heute0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const tageBis = (d) => Math.round((tag(isoTag(d)) - heute0()) / 864e5);
+const uhr = (s) => /^\d\d:\d\d$/.test(s || '') ? s : null;
+const P = () => FAM.privat();
+
+/* ---------- Hintergründe: jedes Mal ein anderer ---------- */
+const THEMES = [
+  { n: 'Rosé', bg: 'radial-gradient(circle at 15% 0,#ffe3f1 0,transparent 45%),radial-gradient(circle at 100% 30%,#e3f4ff 0,transparent 40%),linear-gradient(#ffd3e6,#d9f0dc)', fl: ['🐼', '🌷', '🍬', '🌸', '⭐'] },
+  { n: 'Bambus', bg: 'repeating-linear-gradient(90deg,transparent 0 60px,rgba(80,160,80,.18) 60px 68px,transparent 68px 130px),linear-gradient(160deg,#e6f7d9,#bfe6b0 60%,#8ccf8a)', fl: ['🐼', '🎋', '🍃', '🐾'] },
+  { n: 'Winterzauber', bg: 'radial-gradient(circle at 80% 10%,rgba(255,255,255,.35),transparent 40%),linear-gradient(#1d3b72,#4a6fb3 55%,#b9d3f2)', fl: ['❄️', '⛄', '✨', '🎄', '⭐'], dark: true },
+  { n: 'Abendrot', bg: 'radial-gradient(circle at 50% 110%,#ffd36b 0,transparent 45%),linear-gradient(#5b2a86,#c2477d 55%,#ff9a6b)', fl: ['💞', '✨', '🌙', '🦋'], dark: true },
+  { n: 'Lavendel', bg: 'radial-gradient(circle at 20% 20%,#fff 0,transparent 35%),linear-gradient(135deg,#e9d8ff,#cdb6f0 50%,#ffd6ec)', fl: ['💜', '🦄', '🌸', '🎀'] },
+  { n: 'Meer', bg: 'radial-gradient(circle at 70% 15%,#fffbe0 0,transparent 30%),linear-gradient(#bfefff,#7fd3e6 55%,#f7e3b5 55.5%,#f2d59a)', fl: ['🐚', '🐠', '☀️', '🌊'] },
+  { n: 'Sternennacht', bg: 'radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#fff,transparent),radial-gradient(1px 1px at 40% 70%,#fff,transparent),radial-gradient(1.5px 1.5px at 85% 60%,#fff,transparent),radial-gradient(circle at 80% 15%,#3b3f8f,transparent 50%),linear-gradient(#0f1238,#2b2d6e 60%,#6b3fa0)', fl: ['⭐', '🌙', '✨', '💫'], dark: true },
+  { n: 'Erdbeere', bg: 'radial-gradient(circle,#ffffff55 2px,transparent 3px) 0 0/26px 26px,linear-gradient(160deg,#ffb3c7,#ff8fa8 50%,#ffe0e8)', fl: ['🍓', '💗', '🍰', '🌷'] },
+  { n: 'Foto', foto: true, bg: 'linear-gradient(#ffd3e6,#d9f0dc)', fl: ['💞', '🐼', '✨'] },
+];
+let themeIdx = -1;
+function setTheme(i) {
+  const al = FAM.album();
+  if (THEMES[i].foto && !al.length) i = (i + 1) % THEMES.length;
+  themeIdx = i; const t = THEMES[i];
+  $('#bg').style.background = t.bg;
+  const bp = $('#bgPhoto');
+  if (t.foto) { bp.style.backgroundImage = `url(${al[Math.floor(Math.random() * al.length)].src})`; bp.style.opacity = .85; } else bp.style.opacity = 0;
+  document.documentElement.style.setProperty('--heroShadow', t.dark || t.foto ? '0 2px 10px rgba(0,0,0,.45)' : '0 3px 0 #e0457b,0 8px 18px rgba(120,0,70,.3)');
+  document.querySelectorAll('.floaty').forEach((e) => e.remove());
+  for (let k = 0; k < 11; k++) { const s = document.createElement('span'); s.className = 'floaty'; s.textContent = t.fl[k % t.fl.length]; s.style.left = Math.random() * 100 + 'vw'; s.style.animationDuration = 16 + Math.random() * 14 + 's'; s.style.animationDelay = -Math.random() * 30 + 's'; document.body.appendChild(s); }
+  try { localStorage.setItem('start_theme', i); } catch (e) {}
+}
+function zufallsTheme() {
+  let alt = -1; try { alt = +localStorage.getItem('start_theme'); } catch (e) {}
+  let i; do { i = Math.floor(Math.random() * THEMES.length); } while (i === alt);
+  setTheme(i);
+}
+$('#btnBg').onclick = () => { setTheme((themeIdx + 1) % THEMES.length); toast('🎨 ' + THEMES[themeIdx].n); };
+
+/* ---------- Kopf ---------- */
+function kopf() {
+  const h = new Date().getHours();
+  $('#gruss').textContent = (h < 11 ? 'Guten Morgen' : h < 17 ? 'Hallo' : h < 22 ? 'Guten Abend' : 'Gute Nacht') + ', Olivia ' + (h < 11 ? '☀️' : h < 17 ? '💐' : '🌙');
+  $('#faces').innerHTML = ['martin', 'olivia', 'ava', 'elmo'].map((w) => FAM.face(w, w === 'olivia' ? 84 : 62)).join('');
+  const al = FAM.album();
+  $('#polas').innerHTML = al.length ? [5, 0, 6].map((i) => al[i] ? `<div class="pola" data-foto="${i}"><img src="${al[i].src}" alt=""></div>` : '').join('') : '';
+  try { if (window.OLIVIA && OLIVIA.album) OLIVIA.album.aufbauen(); } catch (e) {}
+}
+
+/* ---------- gesperrt ---------- */
+const lockHtml = (was) => FAM.has() && !FAM.privat() ? `<div class="lock"><div class="big">🛠️</div><p><b>${was}</b><br><span class="muted">Wird gerade aktualisiert – schau gleich noch mal rein.</span></p></div>` : `<div class="lock"><div class="big">🔐</div><p><b>${was}</b><br><span class="muted">Nur für uns – mit dem Familien-Passwort freischalten.</span></p><button class="btn" data-unlock>Freischalten</button></div>`;
+document.addEventListener('click', (e) => { if (e.target.closest('[data-unlock]')) FAM.askPassword((ok) => ok && alles()); });
+
+/* ---------- Termine ---------- */
+const ICON = { mittwoch: '🧸', wochenende: '🥋', weihnachten: '🎄', wir: '💞', ava: '🎂', urlaub: '🧳', sonder: '⭐', ausflug: '🚗' };
+function terminEnde(t) { const d = tag(t.ende_datum || t.datum); const u = uhr(t.ende) || '23:59'; d.setHours(+u.slice(0, 2), +u.slice(3)); return d; }
+function kommende() { const p = P(); if (!p) return []; const n = new Date(); return (p.termine || []).filter((t) => terminEnde(t) >= n); }
+function wann(t) {
+  const d = tag(t.datum), n = tageBis(d);
+  const rel = n <= 0 ? 'heute' : n === 1 ? 'morgen' : n < 7 ? 'in ' + n + ' Tagen' : '';
+  let z;
+  if (t.ende_datum) { const e = tag(t.ende_datum); z = (uhr(t.start) ? t.start + ' Uhr' : t.start || '') + ` → ${WT[e.getDay()]} ${e.getDate()}.${e.getMonth() + 1}.` + (t.ende ? ' ' + t.ende + ' Uhr' : ''); }
+  else if (t.ende) z = t.start + '–' + t.ende + ' Uhr';
+  else z = t.start ? (uhr(t.start) ? t.start + ' Uhr' : t.start) : 'ganzer Tag';
+  return { rel, z };
+}
+function terminHtml(t) {
+  const d = tag(t.datum), w = wann(t);
+  return `<li class="t ${t.wichtig ? 'wichtig' : ''} ${esc(t.art)}">
+    <div class="dat"><span>${WT[d.getDay()]}</span><b>${d.getDate()}</b><span>${MON[d.getMonth()]}</span></div>
+    <div><div class="ti">${ICON[t.art] || '📌'} ${esc(t.titel)}</div>
+    <div class="zt">${esc(w.z)}</div>
+    <div class="chips">${w.rel ? `<span class="chip in">${w.rel}</span>` : ''}${(t.packliste || []).map((p) => `<span class="chip">🎒 ${esc(p)}</span>`).join('')}</div>
+    ${t.notiz ? `<div class="muted" style="margin-top:3px">${esc(t.notiz)}</div>` : ''}</div></li>`;
+}
+let alleTermine = false;
+function termine() {
+  const p = P();
+  if (!p) { $('#termineInhalt').innerHTML = lockHtml('Termine mit Ava, Weihnachten & mehr'); $('#stand').textContent = ''; return; }
+  const k = kommende(), liste = alleTermine ? k : k.slice(0, 4);
+  $('#stand').textContent = 'Stand ' + p.stand.slice(8, 10) + '.' + p.stand.slice(5, 7) + '.';
+  $('#termineInhalt').innerHTML = (k.length ? `<ul class="tl">${liste.map(terminHtml).join('')}</ul>` : '<p class="muted">Gerade keine Termine eingetragen.</p>') +
+    (k.length > 4 ? `<button class="mehr" id="mehrT">${alleTermine ? '▲ Weniger anzeigen' : `▼ Alle ${k.length} Termine der nächsten Wochen`}</button>` : '') +
+    `<div class="row" style="margin-top:12px"><button class="btn b2" data-dlg="termin">＋ Termin eintragen</button><button class="btn" data-dlg="vorschlag">💬 Vorschlag</button></div>`;
+  const m = $('#mehrT'); if (m) m.onclick = () => { alleTermine = !alleTermine; termine(); };
+}
+function papaAm(iso) { // Ist Ava an diesem Tag (auch nur teilweise) bei Papa?
+  return kommende().some((t) => t.art !== 'wir' && t.art !== 'ava' && t.datum <= iso && (t.ende_datum || t.datum) >= iso);
+}
+
+/* ---------- Wetter (Open-Meteo, ohne Schlüssel) ---------- */
+const WMO = (c) => c === 0 ? ['☀️', 'Sonnig'] : c <= 1 ? ['🌤️', 'Überwiegend sonnig'] : c === 2 ? ['⛅', 'Wolkig'] : c === 3 ? ['☁️', 'Bedeckt'] : c <= 48 ? ['🌫️', 'Nebel'] : c <= 57 ? ['🌦️', 'Nieselregen'] : c <= 67 ? ['🌧️', 'Regen'] : c <= 77 ? ['🌨️', 'Schnee'] : c <= 82 ? ['🌧️', 'Schauer'] : c <= 86 ? ['🌨️', 'Schneeschauer'] : ['⛈️', 'Gewitter'];
+function kleidung(tmin, tmax, regen, code, wind) {
+  const t = tmin + (tmax - tmin) * 0.35, k = [];
+  if (t <= 0) k.push('🧥 Schneeanzug oder dicke Winterjacke', '🧤 Handschuhe, dicke Mütze & Schal', '🥾 gefütterte Stiefel');
+  else if (t <= 7) k.push('🧥 Winterjacke', '🧣 Mütze, Schal & Handschuhe', '👟 warme Schuhe');
+  else if (t <= 13) k.push('🧥 Übergangsjacke', '🧢 dünne Mütze', '👕 langer Pulli');
+  else if (t <= 19) k.push('🧶 Pulli oder Fleecejacke', '👖 lange Hose');
+  else if (t <= 24) k.push('👕 T-Shirt', '🧥 dünne Jacke für morgens/abends');
+  else k.push('👕 T-Shirt & kurze Hose', '👒 Sonnenhut', '🧴 Sonnencreme & viel trinken');
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) k.push('⛄ Schneehose – Schlitten raus!');
+  else if (regen >= 50 || (code >= 51 && code <= 82)) k.push('☔ Matschhose & Gummistiefel');
+  if (wind >= 35) k.push('💨 windig – Ohren gut einpacken');
+  return k;
+}
+const wetterDaten = {}; let wetterSel = null, tagSel = 0;
+async function wetterLaden(o) {
+  if (wetterDaten[o.id]) return wetterDaten[o.id];
+  const u = `https://api.open-meteo.com/v1/forecast?latitude=${o.lat}&longitude=${o.lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=Europe%2FBerlin&forecast_days=7`;
+  const r = await fetch(u); if (!r.ok) throw new Error('Wetter');
+  return (wetterDaten[o.id] = await r.json());
+}
+async function wetter() {
+  const p = P();
+  if (!p) { $('#wetterInhalt').innerHTML = lockHtml('Wetter bei uns mit Kleidungstipp für Ava'); return; }
+  const orte = p.orte || [];
+  $('#wetterInhalt').innerHTML = `<div class="wgrid">${orte.map((o) => `<button class="wc ${wetterSel === o.id ? 'sel' : ''}" data-ort="${o.id}"><div class="ort">📍 ${esc(o.name)}</div><div class="wer">${esc(o.wer)}</div><div class="now muted">lädt …</div></button>`).join('')}</div><div id="wTage"></div>`;
+  await Promise.all(orte.map(async (o) => {
+    const el = document.querySelector(`[data-ort="${o.id}"]`);
+    try {
+      const w = await wetterLaden(o), c = w.current, [ic, txt] = WMO(c.weather_code), d = w.daily;
+      const tip = kleidung(d.temperature_2m_min[0], d.temperature_2m_max[0], d.precipitation_probability_max[0], d.weather_code[0], d.wind_speed_10m_max[0]);
+      el.querySelector('.now').outerHTML = `<div class="now"><i>${ic}</i><b>${Math.round(c.temperature_2m)}°</b><span class="muted">${txt}<br>gefühlt ${Math.round(c.apparent_temperature)}°</span></div><div class="tip">Heute für Ava: ${tip.join(' · ')}</div><span class="mehrw">▸ 7 Tage & Stunden</span>`;
+    } catch (e) { el.querySelector('.now').textContent = 'Wetter gerade nicht erreichbar.'; }
+  }));
+  document.querySelectorAll('.wc').forEach((b) => b.onclick = () => { wetterSel = wetterSel === b.dataset.ort ? null : b.dataset.ort; tagSel = 0; document.querySelectorAll('.wc').forEach((x) => x.classList.toggle('sel', x.dataset.ort === wetterSel)); wetterTage(); });
+  wetterTage();
+}
+function wetterTage() {
+  const box = $('#wTage'); if (!box) return;
+  const o = ((P() || {}).orte || []).find((x) => x.id === wetterSel), w = o && wetterDaten[o.id];
+  if (!w) { box.innerHTML = ''; return; }
+  const d = w.daily;
+  box.innerHTML = `<div class="days">${d.time.map((iso, i) => { const t = tag(iso); return `<button class="day ${i === tagSel ? 'sel' : ''}" data-i="${i}"><small>${i === 0 ? 'Heute' : i === 1 ? 'Morgen' : WT[t.getDay()] + ' ' + t.getDate() + '.'}</small><i>${WMO(d.weather_code[i])[0]}</i><small>${Math.round(d.temperature_2m_max[i])}° / ${Math.round(d.temperature_2m_min[i])}°</small><small>☔ ${d.precipitation_probability_max[i] ?? 0}%</small>${papaAm(iso) ? '<span class="papa">🧸 bei Papa</span>' : ''}</button>`; }).join('')}</div><div class="ddet" id="ddet"></div>`;
+  box.querySelectorAll('.day').forEach((b) => b.onclick = () => { tagSel = +b.dataset.i; wetterTage(); });
+  const i = tagSel, iso = d.time[i], t = tag(iso);
+  const hs = w.hourly.time.map((h, k) => ({ h, k })).filter((x) => x.h.startsWith(iso) && +x.h.slice(11, 13) >= 7 && +x.h.slice(11, 13) <= 20);
+  const kl = kleidung(d.temperature_2m_min[i], d.temperature_2m_max[i], d.precipitation_probability_max[i], d.weather_code[i], d.wind_speed_10m_max[i]);
+  $('#ddet').innerHTML = `<b>${WTL[t.getDay()]}, ${t.getDate()}. ${MON[t.getMonth()]} in ${esc(o.name)}</b> – ${WMO(d.weather_code[i])[1]}, ${Math.round(d.temperature_2m_min[i])}° bis ${Math.round(d.temperature_2m_max[i])}°${papaAm(iso) ? ' · <b style="color:var(--accent)">Ava ist bei Papa</b>' : ''}
+    <div class="hours">${hs.map((x) => `<div class="hour">${x.h.slice(11, 13)}h<i>${WMO(w.hourly.weather_code[x.k])[0]}</i>${Math.round(w.hourly.temperature_2m[x.k])}°<br><span class="muted">${w.hourly.precipitation_probability[x.k] ?? 0}%</span></div>`).join('')}</div>
+    <b>Das zieht Ava an:</b><ul class="kl">${kl.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+}
+
+/* ---------- Fotoalbum ---------- */
+let lbI = 0, lbTimer = null;
+function fotos() {
+  const al = FAM.album();
+  $('#fotoZahl').textContent = al.length ? al.length + ' Fotos' : '';
+  if (!al.length) { $('#fotosInhalt').innerHTML = FAM.hasEnc() ? lockHtml('Unsere Fotos') : '<p class="muted">Noch keine Fotos.</p>'; return; }
+  $('#fotosInhalt').innerHTML = `<div class="album">${al.map((f, i) => `<button data-foto="${i}" title="${esc(f.text)}"><img src="${f.src}" alt="${esc(f.text)}" loading="lazy"></button>`).join('')}</div><div class="row" style="margin-top:10px"><button class="btn ghost" id="diashow">▶ Diashow starten</button></div>`;
+  $('#diashow').onclick = () => { zeige(0); diashow(true); };
+}
+function zeige(i) { const al = FAM.album(); if (!al.length) return; lbI = (i + al.length) % al.length; $('#lbImg').src = al[lbI].src; $('#lbText').textContent = al[lbI].text; $('#lb').classList.add('on'); }
+function diashow(an) { clearInterval(lbTimer); lbTimer = an ? setInterval(() => zeige(lbI + 1), 4000) : null; $('#lbShow').textContent = an ? '⏸ Pause' : '▶ Diashow'; }
+document.addEventListener('click', (e) => { const f = e.target.closest('[data-foto]'); if (f) zeige(+f.dataset.foto); });
+$('#lbPrev').onclick = () => zeige(lbI - 1); $('#lbNext').onclick = () => zeige(lbI + 1);
+$('#lbShow').onclick = () => diashow(!lbTimer);
+$('#lbZu').onclick = () => { diashow(false); $('#lb').classList.remove('on'); };
+let tx = null; $('#lb').addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; }, { passive: true });
+$('#lb').addEventListener('touchend', (e) => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 40) zeige(lbI + (dx < 0 ? 1 : -1)); tx = null; });
+document.addEventListener('keydown', (e) => { if (!$('#lb').classList.contains('on')) return; if (e.key === 'ArrowRight') zeige(lbI + 1); if (e.key === 'ArrowLeft') zeige(lbI - 1); if (e.key === 'Escape') $('#lbZu').click(); });
+
+/* ---------- Vereinbarung ---------- */
+function vereinbarung() {
+  const p = P();
+  if (!p) { $('#vereinbarungInhalt').innerHTML = lockHtml('Unsere Elternvereinbarung für Ava'); return; }
+  const v = p.vereinbarung || {}, x = p.weihnachten;
+  const st = v.stand ? v.stand.split('-').reverse().join('.') : '';
+  $('#vereinbarungInhalt').innerHTML = `
+    ${x && kommende().some((t) => t.art === 'weihnachten') ? `<div class="xmas"><b>🎄 ${esc(x.titel)}</b><p>${esc(x.text)}</p></div>` : ''}
+    <div class="regeln">${(v.regeln || []).map((r) => `<div class="regel"><b>${r.titel.startsWith('Mittwoch') ? '🧸' : '🥋'} ${esc(r.titel)}</b><span>${esc(r.text)}</span></div>`).join('')}</div>
+    <p class="muted" style="margin:0 0 8px">${esc(v.praeambel || '')}</p>
+    <details><summary>So läuft es ab</summary><ul>${(v.ablauf || []).map((a) => `<li>${esc(a)}</li>`).join('')}${(v.absprachen || []).map((a) => `<li>${esc(a)}</li>`).join('')}</ul></details>
+    <p class="muted" style="margin:0 0 10px">${esc(v.eltern || '')}${st ? ' · Stand ' + st : ''}</p>
+    <div class="row">${p.link_ava_seite ? `<a class="btn b2" href="${esc(p.link_ava_seite)}" target="_blank" rel="noopener">📖 Ganze Vereinbarung & Ava-Seite</a>` : ''}<button class="btn" data-dlg="vorschlag">✏️ Änderung vorschlagen</button></div>`;
+}
+
+/* ---------- Zähler & Jahr ---------- */
+function zaehler() {
+  const p = P(), z = [];
+  if (p) {
+    const g = tag(p.geburtstag_ava || '2023-11-07'), n = new Date();
+    let j = n.getFullYear() - g.getFullYear(), m = n.getMonth() - g.getMonth(), d = n.getDate() - g.getDate();
+    if (d < 0) { m--; d += new Date(n.getFullYear(), n.getMonth(), 0).getDate(); } if (m < 0) { j--; m += 12; }
+    z.push(`<div class="z breit"><b>${j} J · ${m} M · ${d} T</b><span>so alt ist Ava heute 👧🏼</span></div>`);
+    if (p.panda_tag) z.push(`<div class="z"><b>${-tageBis(tag(p.panda_tag))}</b><span>Tage seit unserem Panda-Tag 🐼</span></div>`);
+    const nk = kommende().find((t) => t.art !== 'wir' && t.art !== 'ava');
+    if (nk) { const n2 = tageBis(tag(nk.datum)); z.push(`<div class="z"><b>${n2 <= 0 ? 'heute' : n2}</b><span>${n2 <= 0 ? 'ist Ava bei Papa 🧸' : 'Tage, bis Ava wieder bei Papa ist 🧸'}</span></div>`); }
+    const wir = kommende().find((t) => t.art === 'wir');
+    if (wir) { const n3 = tageBis(tag(wir.datum)); z.push(`<div class="z"><b>${n3 <= 0 ? 'heute' : n3}</b><span>${n3 <= 0 ? '' : 'Tage bis zur '}${esc(wir.titel)} 💞</span></div>`); }
+  }
+  const j = new Date().getFullYear(); let w = new Date(j, 11, 24); if (tageBis(w) < 0) w = new Date(j + 1, 11, 24);
+  const tw = tageBis(w);
+  z.push(`<div class="z"><b>${tw === 0 ? '🎄' : tw}</b><span>${tw === 0 ? 'Frohe Weihnachten!' : 'Tage bis Heiligabend 🎄'}</span></div>`);
+  z.push(`<div class="z"><b>${tageBis(new Date(j + 1, 0, 1))}</b><span>Tage bis ${j + 1} 🎆</span></div>`);
+  $('#zaehlerInhalt').innerHTML = z.join('');
+}
+function jahr() {
+  const p = P();
+  if (!p || !p.jahr) { $('#jahrInhalt').innerHTML = lockHtml('Was wir dieses Jahr zusammen erlebt haben'); return; }
+  $('#jahrTitel').textContent = p.jahr.titel;
+  $('#jahrInhalt').innerHTML = `<ul class="jahr">${p.jahr.eintraege.map((e) => `<li><i>${e.emoji}</i><small>${esc(e.wann)}</small><span>${esc(e.text)}</span></li>`).join('')}</ul>`;
+}
+
+/* ---------- Ideen-Rad ---------- */
+const IDEEN = {
+  drei: { n: '👨‍👩‍👧 Wir drei', l: ['Zoo Krefeld', 'Aquazoo Düsseldorf', 'Picknick am Rhein', 'Plätzchen backen', 'Kinderkino mit Popcorn', 'Spielplatz & Kakao', 'Laternen basteln', 'Schwimmbad', 'Bauernhof besuchen', 'Pfannkuchen-Frühstück'] },
+  ava: { n: '🧔🏻👧🏼 Ava & Papa', l: ['Judo im Wohnzimmer', 'Puppenhaus-Theater', 'Arzt spielen', 'Autoteppich-Rallye', 'Schatzsuche im Wald', 'Bücherhöhle bauen', 'Kekse verzieren', 'Tanzparty', 'Hühnerstall-Abenteuer', 'Fingerfarben malen'] },
+  zwei: { n: '💞 Wir zwei', l: ['Zusammen kochen', 'Spaziergang am Rhein', 'Kinoabend', 'Wellness-Abend', 'Frühstück im Café', 'Panda-Zauber-Duell', 'Sterne gucken', 'Fotoalbum anschauen', 'Essen gehen', 'Spieleabend'] },
+};
+const FARBEN = ['#ff8fbf', '#c79ae6', '#7ccc5e', '#f3a712', '#5bb8e8', '#f39c6b', '#e0457b', '#6b3fa0', '#3f9f5a', '#d4a017'];
+let radModus = 'drei', radWinkel = 0, dreht = false, letzteIdee = '';
+function radZeichnen() {
+  const l = IDEEN[radModus].l, n = l.length, a = 360 / n;
+  const pt = (w, r) => [Math.sin(w * Math.PI / 180) * r, -Math.cos(w * Math.PI / 180) * r];
+  $('#radSvg').innerHTML = l.map((t, i) => {
+    const [x1, y1] = pt(i * a, 98), [x2, y2] = pt((i + 1) * a, 98), m = i * a + a / 2, [tx2, ty2] = pt(m, 58);
+    return `<path d="M0 0 L${x1} ${y1} A98 98 0 0 1 ${x2} ${y2} Z" fill="${FARBEN[i % FARBEN.length]}" stroke="#fff" stroke-width="1.5"/><text x="${tx2}" y="${ty2}" transform="rotate(${m - 90} ${tx2} ${ty2})" text-anchor="middle" dominant-baseline="middle" font-size="7.4" font-weight="800" fill="#fff" style="paint-order:stroke;stroke:rgba(0,0,0,.3);stroke-width:1.4px">${esc(t.length > 17 ? t.slice(0, 16) + '…' : t)}</text>`;
+  }).join('') + '<circle r="98" fill="none" stroke="#fff" stroke-width="3"/>';
+  $('#modi').innerHTML = Object.entries(IDEEN).map(([k, v]) => `<button class="${k === radModus ? 'on' : ''}" data-modus="${k}">${v.n}</button>`).join('');
+  document.querySelectorAll('[data-modus]').forEach((b) => b.onclick = () => { if (dreht) return; radModus = b.dataset.modus; radZeichnen(); });
+}
+$('#drehen').onclick = () => {
+  if (dreht) return; dreht = true;
+  const l = IDEEN[radModus].l, n = l.length, a = 360 / n, ziel = Math.floor(Math.random() * n);
+  // Segment „ziel“ muss unter den Zeiger oben (Winkel 0); kleine Abweichung innerhalb des Segments
+  const innen = (Math.random() - 0.5) * a * 0.6;
+  const rest = ((360 - (ziel * a + a / 2) - innen) % 360 + 360) % 360;
+  radWinkel = radWinkel - (((radWinkel % 360) + 360) % 360) + 360 * 5 + rest;
+  $('#radSvg').style.transform = `rotate(${radWinkel}deg)`;
+  $('#idee').textContent = '🎡 …';
+  setTimeout(() => {
+    dreht = false; letzteIdee = l[ziel];
+    $('#idee').textContent = '✨ ' + letzteIdee + '!';
+    const k = P() && P().kontakt;
+    $('#ideeAktion').style.display = k ? 'flex' : 'none';
+    if (k) {
+      $('#ideeAktion').innerHTML = `<button class="btn wa" id="ideeWa">Martin vorschlagen 💬</button>`;
+      $('#ideeWa').onclick = () => senden('wa', `🎡 Idee vom Ideen-Rad (${IDEEN[radModus].n.replace(/^\S+ /, '')}): ${letzteIdee} – wollen wir das machen? 😊`, 'Idee: ' + letzteIdee);
+    }
+  }, 4300);
+};
+
+/* ---------- Dialoge & Senden ---------- */
+function senden(weg, text, betreff) {
+  const k = P() && P().kontakt; if (!k) { FAM.askPassword((ok) => ok && alles()); return; }
+  if (weg === 'wa') window.open('https://wa.me/' + k.whatsapp + '?text=' + encodeURIComponent(text), '_blank');
+  else location.href = 'mailto:' + k.email + '?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(text);
+}
+const THEMEN = ['Umgang & Zeiten', 'Ava im Alltag', 'Kita & Judo', 'Urlaub & Feiertage', 'Etwas anderes'];
+let thema = THEMEN[0];
+function dialog(name) {
+  if (!P()) { FAM.askPassword((ok) => { if (ok) { alles(); dialog(name); } }); return; }
+  const p = P();
+  if (name === 'vorschlag') {
+    $('#themen').innerHTML = THEMEN.map((t) => `<button class="${t === thema ? 'on' : ''}" data-thema="${t}">${t}</button>`).join('');
+    document.querySelectorAll('[data-thema]').forEach((b) => b.onclick = () => { thema = b.dataset.thema; dialog('vorschlag'); });
+    $('#vFormal').innerHTML = p.link_ava_seite ? `Eine feste Änderung der Elternvereinbarung kannst du auch direkt auf <a href="${esc(p.link_ava_seite)}" target="_blank" rel="noopener">unserer Ava-Seite</a> (Reiter „Vereinbarung“) vorschlagen.` : '';
+  }
+  if (name === 'termin') {
+    if (!$('#tTag').value) $('#tTag').value = isoTag(new Date(Date.now() + 864e5));
+    $('#tDirekt').innerHTML = p.link_ava_seite ? `Termine, Urlaube und Ausflüge mit Ava kannst du auch direkt auf <a href="${esc(p.link_ava_seite)}" target="_blank" rel="noopener">unserer Ava-Seite</a> eintragen – dann landen sie gleich im Kalender.` : '';
+  }
+  $('#dlg-' + name).classList.add('on');
+}
+document.addEventListener('click', (e) => {
+  const d = e.target.closest('[data-dlg]'); if (d) dialog(d.dataset.dlg);
+  if (e.target.closest('[data-zu]') || e.target.classList.contains('dlg')) document.querySelectorAll('.dlg').forEach((x) => x.classList.remove('on'));
+});
+function vorschlagText() {
+  const t = $('#vText').value.trim(); if (!t) { toast('Schreib kurz rein, was du anders haben möchtest 🙂'); $('#vText').focus(); return null; }
+  const w = $('#vWarum').value.trim();
+  return `💬 Vorschlag von Olivia (${thema}):\n\n${t}${w ? '\n\nWarum: ' + w : ''}`;
+}
+$('#vWa').onclick = () => { const t = vorschlagText(); if (t) { senden('wa', t); fertig('vorschlag'); } };
+$('#vMail').onclick = () => { const t = vorschlagText(); if (t) { senden('mail', t, 'Vorschlag von Olivia: ' + thema); fertig('vorschlag'); } };
+function terminText() {
+  const was = $('#tWas').value.trim(), d = $('#tTag').value; if (!was || !d) { toast('Bitte „Was?“ und den Tag eintragen'); return null; }
+  const t = tag(d), v = $('#tVon').value, b = $('#tBis').value, n = $('#tNotiz').value.trim();
+  return `📅 Neuer Termin von Olivia:\n${was}\n${WTL[t.getDay()]}, ${t.getDate()}.${t.getMonth() + 1}.${t.getFullYear()}${v ? ', ' + v + (b ? '–' + b : '') + ' Uhr' : ''}${n ? '\nNotiz: ' + n : ''}\n\nTrägst du ihn bitte ein?`;
+}
+$('#tWa').onclick = () => { const t = terminText(); if (t) { senden('wa', t); fertig('termin'); } };
+$('#tMail').onclick = () => { const t = terminText(); if (t) { senden('mail', t, 'Termin: ' + $('#tWas').value.trim()); fertig('termin'); } };
+function fertig(n) { $('#dlg-' + n).classList.remove('on'); toast('Danke! Die Nachricht ist vorbereitet – nur noch auf Senden tippen 💌'); }
+
+/* ---------- Musik: Shania Twain – You're Still the One (offizielles Video) ---------- */
+const VIDEO = 'KNZH-emehxA';
+let yt = null, musikAn = false;
+function ytApi() { return new Promise((ok) => { if (window.YT && YT.Player) return ok(); window.onYouTubeIframeAPIReady = ok; const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s); }); }
+async function musik(an) {
+  musikAn = an; $('#btnMusik').classList.toggle('on', an); $('#musik').classList.toggle('on', an);
+  try { if (an) { if (window.MUSIK) MUSIK.stopp(); OLIVIA.tanzAn(); } else OLIVIA.tanzAus(); } catch (e) {}
+  if (!an) { if (yt && yt.pauseVideo) yt.pauseVideo(); return; }
+  if (yt) { if (yt.playVideo) yt.playVideo(); $('#mPause').textContent = '⏸'; return; }
+  await ytApi();
+  yt = new YT.Player('yt', { videoId: VIDEO, playerVars: { autoplay: 1, playsinline: 1, rel: 0, loop: 1, playlist: VIDEO },
+    events: { onReady: (e) => { e.target.setVolume(60); e.target.playVideo(); },
+      onError: () => { toast('Das Lied öffnet sich direkt bei YouTube 🎵'); window.open('https://www.youtube.com/watch?v=' + VIDEO, '_blank'); musik(false); } } });
+}
+$('#btnMusik').onclick = () => musik(!musikAn);
+$('#mZu').onclick = () => musik(false);
+$('#mPause').onclick = () => { if (!yt || !yt.getPlayerState) return; if (yt.getPlayerState() === 1) { yt.pauseVideo(); $('#mPause').textContent = '▶'; } else { yt.playVideo(); $('#mPause').textContent = '⏸'; } };
+
+/* ---------- Spielfortschritt ---------- */
 const get = (k) => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch (e) { return null; } };
 const prog = (id, pct, label) => { document.getElementById(id).innerHTML = `<span>${label}</span><span class="bar"><i style="width:${Math.max(3, Math.min(100, pct))}%"></i></span>`; };
 function progress() {
   const g = get('oliviasgarden_v1'), p = get('pandazauber_v1'), h = get('unserhaus_v1');
-  if (g && g.level) { const n = Object.keys(g.done || {}).length; prog('pGarden', n / 36 * 100, g.finale ? '🏆 Durchgespielt' : `Level ${g.level} · ${n} von 36 Aufgaben`); } else prog('pGarden', 0, 'Noch nicht gespielt');
+  if (g && g.level) { const n = Object.keys(g.done || {}).length; prog('pGarden', n / 36 * 100, g.finale ? '🏆 Durchgespielt' : `Level ${g.level} · ${n} von 36`); } else prog('pGarden', 0, 'Noch nicht gespielt');
   if (p && p.unlocked) { const n = Math.min(21, p.unlocked); prog('pPanda', (n - 1) / 21 * 100, n > 21 || (p.done2 && n >= 21) ? '💝 Alles geschafft' : `Level ${n} von 21`); } else prog('pPanda', 0, 'Noch nicht gespielt');
   if (h && h.week) prog('pHaus', Math.min(104, h.week - 1) / 104 * 100, h.week > 104 ? '🏡 Zwei Jahre geschafft' : `Woche ${h.week} von 104`); else prog('pHaus', 0, 'Noch nicht gespielt');
 }
-function draw() {
-  document.getElementById('faces').innerHTML = ['martin', 'olivia', 'ava', 'elmo'].map((w) => FAM.face(w, w === 'olivia' ? 84 : 62)).join('');
-  const al = FAM.album();
-  document.getElementById('polas').innerHTML = al.length ? [5, 0, 6].map((i) => al[i] ? `<div class="pola"><img src="${al[i].src}" alt=""></div>` : '').join('') : '';
-  document.getElementById('btnFotos').style.display = FAM.hasEnc() && !FAM.has() ? '' : 'none';
-  /* draw() ersetzt #polas komplett – danach das Album neu aufbauen. */
-  try { if (window.OLIVIA && OLIVIA.album) OLIVIA.album.aufbauen(); } catch (e) {}
-}
-const fl = ['🐼', '🌷', '🍬', '🐱', '🌸', '🐶', '⭐'];
-for (let i = 0; i < 10; i++) { const s = document.createElement('span'); s.className = 'floaty'; s.textContent = fl[i % fl.length]; s.style.left = Math.random() * 100 + 'vw'; s.style.animationDuration = 16 + Math.random() * 14 + 's'; s.style.animationDelay = -Math.random() * 30 + 's'; document.body.appendChild(s); }
-document.getElementById('btnFotos').onclick = () => FAM.askPassword((ok) => ok && draw());
-FAM.init().then(() => { draw(); FAM.autoAsk((ok) => ok && draw()); }); draw(); progress();
+
+/* ---------- Start ---------- */
+function alles() { kopf(); termine(); wetter(); fotos(); vereinbarung(); zaehler(); jahr(); }
+zufallsTheme(); radZeichnen(); progress(); alles();
+FAM.init().then((ok) => { if (ok) alles(); FAM.autoAsk((ok2) => ok2 && alles()); });
+setInterval(zaehler, 60000);
 </script>
 <script src="album.js"></script>
 <script src="musik.js"></script>
 <script src="film.js"></script>
 <script src="schoener.js"></script>
-<script>
-/* Musik-Knopf: Browser erlauben Ton erst nach einer Berührung,
-   deshalb startet die Schleife beim ersten Tippen. */
-(function () {
-  var b = document.createElement('button');
-  b.id = 'btnMusik';
-  b.style.cssText = 'display:block;margin:10px auto 0;border:0;border-radius:999px;padding:9px 18px;' +
-    'font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;color:#6b1f52;' +
-    'background:rgba(255,255,255,.92);box-shadow:0 4px 0 rgba(90,0,60,.12),0 8px 18px rgba(90,0,60,.18)';
-  function zeichne() { b.textContent = MUSIK.stumm() ? '\uD83D\uDD07 Musik aus' : '\uD83C\uDFB5 Musik an'; }
-  b.onclick = function () {
-    var aus = !MUSIK.stumm();
-    MUSIK.stummSetzen(aus);
-    zeichne();
-    if (!aus) { MUSIK.schleife(); OLIVIA.tanzAn(); }
-    else OLIVIA.tanzAus();
-  };
-  zeichne();
-  (document.querySelector('main') || document.body).appendChild(b);
-
-  var gestartet = false;
-  function ersteBeruehrung() {
-    if (gestartet || MUSIK.stumm()) return;
-    gestartet = true;
-    if (!document.getElementById('film')) { MUSIK.schleife(); OLIVIA.tanzAn(); }
-  }
-  document.addEventListener('pointerdown', ersteBeruehrung, { once: true });
-})();
-</script>
+<script>try { OLIVIA.album.aufbauen(); } catch (e) {}</script>
 </body>
 </html>

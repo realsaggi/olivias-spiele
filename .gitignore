@@ -3,3 +3,6 @@ fotos/
 fotos.js
 *.py
 verschluesseln.mjs
+# Private Daten (Termine, Vereinbarung) nur verschlüsselt in fotos.enc.js
+privat.js
+*.ps1
