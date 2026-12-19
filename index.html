@@ -66,6 +66,8 @@ h1{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:clamp
 .t.wichtig{background:linear-gradient(90deg,#fff6e8,#fff);box-shadow:inset 0 0 0 2px #f6c16b}
 .t.weihnachten{background:linear-gradient(90deg,#ffe9e9,#f0fff3);box-shadow:inset 0 0 0 2px #e66}
 .t.wir{background:linear-gradient(90deg,#ffe3f1,#fff);box-shadow:inset 0 0 0 2px #f39cc3}
+.t.ab{background:#f6f2f8;box-shadow:inset 0 0 0 1px var(--line);opacity:.75}.t.ab .ti{text-decoration:line-through}.t.ab .dat{background:#b9a7c4}
+.chip.aus{background:#7a5a88;color:#fff}
 .dat{text-align:center;border-radius:12px;background:var(--accent2);color:#fff;padding:5px 0;line-height:1.1}
 .dat b{display:block;font-size:20px}.dat span{font-size:11px;font-weight:800;text-transform:uppercase}
 .t .ti{font-weight:800;font-size:15px}
@@ -401,7 +403,7 @@ document.addEventListener('click', (e) => { if (e.target.closest('[data-unlock]'
 /* ---------- Termine ---------- */
 const ICON = { mittwoch: '🧸', wochenende: '🥋', weihnachten: '🎄', wir: '💞', ava: '🎂', urlaub: '🧳', sonder: '⭐', ausflug: '🚗' };
 function terminEnde(t) { const d = tag(t.ende_datum || t.datum); const u = uhr(t.ende) || '23:59'; d.setHours(+u.slice(0, 2), +u.slice(3)); return d; }
-function kommende() { const p = P(); if (!p) return []; const n = new Date(); return (p.termine || []).filter((t) => terminEnde(t) >= n); }
+function kommende(mitAbgesagten) { const p = P(); if (!p) return []; const n = new Date(); return (p.termine || []).filter((t) => terminEnde(t) >= n && (mitAbgesagten || t.status !== 'abgesagt')); }
 function wann(t) {
   const d = tag(t.datum), n = tageBis(d);
   const rel = n <= 0 ? 'heute' : n === 1 ? 'morgen' : n < 7 ? 'in ' + n + ' Tagen' : '';
@@ -413,19 +415,20 @@ function wann(t) {
 }
 function terminHtml(t) {
   const d = tag(t.datum), w = wann(t);
-  return `<li class="t ${t.wichtig ? 'wichtig' : ''} ${esc(t.art)}">
+  const ab = t.status === 'abgesagt';
+  return `<li class="t ${ab ? 'ab' : (t.wichtig ? 'wichtig' : '') + ' ' + esc(t.art)}">
     <div class="dat"><span>${WT[d.getDay()]}</span><b>${d.getDate()}</b><span>${MON[d.getMonth()]}</span></div>
     <div><div class="ti">${ICON[t.art] || '📌'} ${esc(t.titel)}</div>
     <div class="zt">${esc(w.z)}</div>
-    <div class="chips">${w.rel ? `<span class="chip in">${w.rel}</span>` : ''}${(t.packliste || []).map((p) => `<span class="chip">🎒 ${esc(p)}</span>`).join('')}</div>
+    <div class="chips">${ab ? '<span class="chip aus">fällt aus</span>' : (w.rel ? `<span class="chip in">${w.rel}</span>` : '') + (t.packliste || []).map((p) => `<span class="chip">🎒 ${esc(p)}</span>`).join('')}</div>
     ${t.notiz ? `<div class="muted" style="margin-top:3px">${esc(t.notiz)}</div>` : ''}</div></li>`;
 }
 let alleTermine = false;
 function termine() {
   const p = P();
   if (!p) { $('#termineInhalt').innerHTML = lockHtml('Termine mit Ava, Weihnachten & mehr'); $('#stand').textContent = ''; return; }
-  const k = kommende(), liste = alleTermine ? k : k.slice(0, 4);
-  $('#stand').textContent = 'Stand ' + p.stand.slice(8, 10) + '.' + p.stand.slice(5, 7) + '.';
+  const k = kommende(true), liste = alleTermine ? k : k.slice(0, 4);
+  $('#stand').textContent = 'aktualisiert ' + p.stand.slice(8, 10) + '.' + p.stand.slice(5, 7) + '. ' + p.stand.slice(11, 16);
   $('#termineInhalt').innerHTML = (k.length ? `<ul class="tl">${liste.map(terminHtml).join('')}</ul>` : '<p class="muted">Gerade keine Termine eingetragen.</p>') +
     (k.length > 4 ? `<button class="mehr" id="mehrT">${alleTermine ? '▲ Weniger anzeigen' : `▼ Alle ${k.length} Termine der nächsten Wochen`}</button>` : '') +
     `<div class="row" style="margin-top:12px"><button class="btn b2" data-dlg="termin">＋ Termin eintragen</button><button class="btn" data-dlg="vorschlag">💬 Vorschlag</button></div>`;
@@ -661,7 +664,16 @@ function progress() {
 /* ---------- Start ---------- */
 function alles() { kopf(); termine(); wetter(); fotos(); vereinbarung(); zaehler(); jahr(); }
 zufallsTheme(); radZeichnen(); progress(); alles();
-FAM.init().then((ok) => { if (ok) alles(); FAM.autoAsk((ok2) => ok2 && alles()); });
+function privatFrischLaden() {
+  return new Promise((fertig) => {
+    if (window.PRIVAT) return fertig();               // lokal: privat.js liegt unverschlüsselt vor
+    const s = document.createElement('script');
+    s.src = 'privat.enc.js?v=' + Date.now();          // immer der neueste Stand aus Saggis Parenting
+    s.onload = s.onerror = () => fertig();
+    document.head.appendChild(s);
+  });
+}
+privatFrischLaden().then(() => FAM.init()).then((ok) => { if (ok) alles(); FAM.autoAsk((ok2) => ok2 && alles()); });
 setInterval(zaehler, 60000);
 </script>
 <script src="album.js"></script>

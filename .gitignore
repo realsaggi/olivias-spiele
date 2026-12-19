@@ -6,3 +6,7 @@ verschluesseln.mjs
 # Private Daten (Termine, Vereinbarung) nur verschlüsselt in fotos.enc.js
 privat.js
 *.ps1
+.familienpasswort
+.olivia_seite_stand
+.olivia_seite_sperre
+*.log

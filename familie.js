@@ -42,19 +42,25 @@ window.FAM = (() => {
 
   const b64 = (s) => Uint8Array.from(atob(s), (ch) => ch.charCodeAt(0));
 
+  async function entschluesseln(enc, pw) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: b64(enc.salt), iterations: enc.iter, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(enc.iv) }, key, b64(enc.data));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+
   async function decrypt(pw) {
     const enc = window.FOTOS_ENC;
     if (!enc || !window.crypto || !crypto.subtle) return false;
     try {
-      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
-      const key = await crypto.subtle.deriveKey(
-        { name: 'PBKDF2', salt: b64(enc.salt), iterations: enc.iter, hash: 'SHA-256' },
-        base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-      const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(enc.iv) }, key, b64(enc.data));
-      fotos = JSON.parse(new TextDecoder().decode(pt));
+      fotos = await entschluesseln(enc, pw);
       try { localStorage.setItem('fam_pw', pw); } catch (e) {}
-      return true;
     } catch (e) { return false; }
+    // Termine & Vereinbarung liegen in einer eigenen kleinen Datei (privat.enc.js), gleiches Passwort
+    if (window.PRIVAT_ENC) { try { fotos.privat = await entschluesseln(window.PRIVAT_ENC, pw); } catch (e) {} }
+    return true;
   }
 
   async function init() {
