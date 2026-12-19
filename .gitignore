@@ -10,3 +10,4 @@ privat.js
 .olivia_seite_stand
 .olivia_seite_sperre
 *.log
+__pycache__/

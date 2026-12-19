@@ -1,0 +1,203 @@
+/* ============================================================
+   start.css – Grafik-Update der Startseite „Für Olivia“
+   Thema: Panda-Bonbon-Fotoalbum. Knöpfe wie glänzende Bonbons
+   (wie die Steine im Panda-Zauber), Karten wie Album-Seiten mit
+   Washi-Tape. Liegt NACH den Grundstilen in index.html.
+   ============================================================ */
+:root{
+  --himbeere:#e0457b; --himbeere-hell:#ff7aa8; --himbeere-tief:#a8285a;
+  --pflaume:#5b2a86;  --pflaume-hell:#8a52c2; --pflaume-tief:#3c1760;
+  --bambus:#4fa65a;   --bambus-hell:#7fd27f;  --bambus-tief:#2c7438;
+  --honig:#f5b83d;    --honig-tief:#c4841a;
+  --papier:#fffbfd;   --ink:#3a1f4a; --soft:#7a5a88;
+  --accent:var(--himbeere); --accent2:var(--pflaume);
+  --schatten:0 1px 0 rgba(255,255,255,.9) inset,0 18px 34px -16px rgba(91,42,134,.42),0 3px 8px rgba(91,42,134,.08);
+}
+body,button,input,textarea{font-family:"Nunito","Trebuchet MS",system-ui,sans-serif}
+.card h2,.btn,.zuspiel,.top nav a,h1,.banner h3,.modi button,.themen button,.dlg h3,.z b,.dat b,.idee,.rad .mitte,.mehr,.los{font-family:"Fredoka","Nunito",system-ui,sans-serif}
+
+/* ---------- Kopfleiste ---------- */
+.top{background:rgba(255,251,253,.78);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 6px 20px -10px rgba(91,42,134,.35);padding:8px 10px}
+.top nav a{font-weight:600;font-size:14px;letter-spacing:.2px;color:var(--pflaume);background:#fff;box-shadow:0 2px 0 rgba(91,42,134,.12),0 3px 8px rgba(91,42,134,.08);transition:transform .15s,background .2s,color .2s}
+.top nav a.aktiv{background:var(--pflaume);color:#fff;box-shadow:0 2px 0 var(--pflaume-tief)}
+.top nav a.spiele{background:linear-gradient(180deg,var(--himbeere-hell),var(--himbeere) 60%,#c93368);color:#fff;box-shadow:0 2px 0 var(--himbeere-tief),0 4px 10px rgba(224,69,123,.35)}
+.top nav a:focus-visible,.ic:focus-visible,.btn:focus-visible,.zuspiel:focus-visible,a.game:focus-visible{outline:3px solid var(--honig);outline-offset:3px}
+.ic{background:linear-gradient(180deg,#fff,#f6eefa);box-shadow:0 2px 0 rgba(91,42,134,.18),0 4px 10px rgba(91,42,134,.12);transition:transform .12s}
+.ic:active{transform:translateY(2px)}
+.ic.on{background:linear-gradient(180deg,var(--himbeere-hell),var(--himbeere));box-shadow:0 2px 0 var(--himbeere-tief)}
+.ic.leise{opacity:.55}
+
+/* ---------- Der eine große Auftritt: Bonbon-Schriftzug ---------- */
+header{padding:26px 12px 8px}
+h1{font-weight:700;font-style:normal;font-size:clamp(52px,14vw,92px);line-height:1;letter-spacing:-.5px;color:#fff;position:relative;display:inline-block;margin:6px 0 10px;
+  text-shadow:0 2px 0 #ffd0e2,0 4px 0 #ff8db6,0 6px 0 var(--himbeere),0 8px 0 var(--himbeere-tief),0 18px 28px rgba(91,42,134,.38);
+  animation:titelRein .9s cubic-bezier(.2,1.5,.4,1) both}
+h1::after{content:"🐼";position:absolute;right:-.42em;top:-.22em;font-size:.42em;transform:rotate(14deg);text-shadow:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.2));animation:aufkleber .6s .55s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes titelRein{from{opacity:0;transform:scale(.55) translateY(14px)}to{opacity:1;transform:none}}
+@keyframes aufkleber{from{opacity:0;transform:rotate(-30deg) scale(.2)}to{opacity:1;transform:rotate(14deg)}}
+.gruss{display:table;margin:2px auto 12px;padding:6px 16px;border-radius:999px;background:rgba(255,255,255,.82);color:var(--pflaume);text-shadow:none;font-weight:800;font-size:15.5px;box-shadow:0 2px 0 rgba(91,42,134,.12)}
+
+/* Großer Spiele-Knopf = größtes Bonbon */
+.zuspiel{position:relative;overflow:hidden;font-weight:600;font-size:19px;letter-spacing:.3px;padding:14px 30px 15px;
+  background:linear-gradient(180deg,var(--himbeere-hell) 0%,var(--himbeere) 55%,#c93368 100%);
+  box-shadow:0 5px 0 var(--himbeere-tief),0 14px 26px -6px rgba(168,40,90,.55),inset 0 -3px 6px rgba(120,0,50,.25);
+  animation:knopfRein .7s .35s cubic-bezier(.2,1.5,.4,1) both,hupf 3s 1.6s ease-in-out infinite;transition:transform .1s,box-shadow .1s}
+.zuspiel:active{transform:translateY(4px);box-shadow:0 1px 0 var(--himbeere-tief),0 6px 14px -6px rgba(168,40,90,.55)}
+@keyframes knopfRein{from{opacity:0;transform:translateY(-18px) scale(.8)}to{opacity:1;transform:none}}
+
+/* ---------- Bonbon-Knöpfe ---------- */
+.btn,.zuspiel,.rad .mitte{isolation:isolate}
+.btn{position:relative;overflow:hidden;font-weight:600;font-size:15.5px;letter-spacing:.2px;padding:11px 18px 12px;border-radius:999px;
+  background:linear-gradient(180deg,var(--himbeere-hell) 0%,var(--himbeere) 58%,#c93368 100%);
+  box-shadow:0 4px 0 var(--himbeere-tief),0 10px 18px -8px rgba(168,40,90,.55),inset 0 -2px 5px rgba(120,0,50,.22);transition:transform .1s,box-shadow .1s,filter .2s}
+.btn.b2{background:linear-gradient(180deg,var(--pflaume-hell) 0%,var(--pflaume) 58%,#4a2071 100%);box-shadow:0 4px 0 var(--pflaume-tief),0 10px 18px -8px rgba(60,23,96,.55),inset 0 -2px 5px rgba(30,0,60,.25)}
+.btn.wa{background:linear-gradient(180deg,var(--bambus-hell) 0%,var(--bambus) 58%,#3b8d47 100%);box-shadow:0 4px 0 var(--bambus-tief),0 10px 18px -8px rgba(44,116,56,.55),inset 0 -2px 5px rgba(0,60,20,.22)}
+.btn.ghost{background:linear-gradient(180deg,#fff,#f7f0fb);color:var(--pflaume);box-shadow:0 4px 0 #d9c6e6,0 10px 18px -10px rgba(91,42,134,.4)}
+.btn::before,.zuspiel::before,.rad .mitte::before{content:"";position:absolute;left:12%;right:12%;top:3px;height:44%;border-radius:999px;pointer-events:none;z-index:-1;
+  background:linear-gradient(rgba(255,255,255,.42),rgba(255,255,255,.08) 70%,rgba(255,255,255,0));filter:blur(.4px)}
+.btn.ghost::before{opacity:.5}
+.btn:active,.btn.b2:active,.btn.wa:active,.btn.ghost:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(60,0,60,.35),0 4px 10px -6px rgba(60,0,60,.4)}
+
+/* Kleine Funkel-Teilchen beim Drücken (klang.js) */
+.funke{position:fixed;z-index:9000;pointer-events:none;font-size:16px;left:0;top:0;animation:funkeFlug .7s cubic-bezier(.2,.8,.4,1) forwards}
+@keyframes funkeFlug{0%{opacity:1;transform:translate(var(--x0),var(--y0)) scale(.4)}100%{opacity:0;transform:translate(var(--x1),var(--y1)) scale(1.1) rotate(var(--r))}}
+
+/* ---------- Album-Seiten mit Washi-Tape ---------- */
+.card{position:relative;background:linear-gradient(180deg,rgba(255,251,253,.96),rgba(255,247,251,.93));border:1px solid rgba(255,255,255,.9);border-radius:28px;padding:20px 16px 16px;box-shadow:var(--schatten)}
+.card::before{content:"";position:absolute;top:-10px;left:26px;width:92px;height:22px;border-radius:3px;transform:rotate(-3deg);opacity:.92;
+  background:repeating-linear-gradient(45deg,var(--tape,#ffb3cf) 0 9px,var(--tape2,#ffd3e3) 9px 18px);box-shadow:0 2px 4px rgba(60,0,40,.15)}
+#termine{--tape:#c9a6ee;--tape2:#e2cdfa}
+#wetter{--tape:#9fd7f5;--tape2:#cdeafa}
+#fotos{--tape:#ffb3cf;--tape2:#ffd8e6}
+#vereinbarung{--tape:#9ed89a;--tape2:#c8ecc5}
+#zaehler{--tape:#ffd27a;--tape2:#ffe6b0}
+#jahr{--tape:#f7a1bd;--tape2:#fbd0de}
+#rad{--tape:#ffc38f;--tape2:#ffe0c4}
+#wuensche{--tape:#b6e3b2;--tape2:#daf2d7}
+#spiele .card{--tape:#ff9fc4;--tape2:#ffd0e2}
+#jahr.card::before,#zaehler.card::before,#wuensche.card::before{left:auto;right:26px;transform:rotate(4deg)}
+
+.card h2{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:10px;font-weight:600;font-size:21px;line-height:1.15;letter-spacing:.1px;color:var(--pflaume);margin:2px 0 14px}
+.card h2 small{margin-left:0;max-width:9.5em;text-align:right;line-height:1.25}
+.card h2 small{font-family:"Nunito",system-ui,sans-serif;font-weight:800}
+/* Bonbon-Symbol vor jeder Überschrift */
+.card h2 .ico{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:20px;position:relative;
+  background:radial-gradient(circle at 35% 28%,#fff 0 12%,transparent 13%),linear-gradient(180deg,var(--tape2,#ffd3e3),var(--tape,#ffb3cf));
+  box-shadow:0 3px 0 rgba(91,42,134,.18),inset 0 -3px 5px rgba(91,42,134,.12)}
+
+/* ---------- Termine ---------- */
+.t{border-radius:18px;background:#fff;box-shadow:0 2px 0 rgba(91,42,134,.08),inset 0 0 0 1px rgba(91,42,134,.08);padding:10px 12px;position:relative}
+.t.wichtig{background:linear-gradient(90deg,#fff4dc,#fff 70%);box-shadow:inset 0 0 0 2px #f6c16b}
+.t.weihnachten{background:linear-gradient(90deg,#ffe8e8,#effbef 80%);box-shadow:inset 0 0 0 2px #e98080}
+.t.wir{background:linear-gradient(90deg,#ffe1ef,#fff 75%);box-shadow:inset 0 0 0 2px #f39cc3}
+.dat{position:relative;overflow:hidden;border-radius:14px;padding:6px 0 7px;
+  background:linear-gradient(180deg,var(--pflaume-hell),var(--pflaume) 60%,#4a2071);box-shadow:0 3px 0 var(--pflaume-tief)}
+.dat::before{content:"";position:absolute;left:14%;right:14%;top:2px;height:36%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,0))}
+.t.weihnachten .dat{background:linear-gradient(180deg,#e85b5b,#c0392b 60%,#9e2a1f);box-shadow:0 3px 0 #7d1f16}
+.t.wir .dat{background:linear-gradient(180deg,var(--himbeere-hell),var(--himbeere) 60%,#c93368);box-shadow:0 3px 0 var(--himbeere-tief)}
+.dat b{font-weight:700;font-size:21px}
+.t .ti{font-weight:900;font-size:15.5px;color:var(--ink)}
+.chip{font-weight:800;background:#f4ebf8;color:#5a3a6a}
+.chip.in{background:linear-gradient(180deg,var(--himbeere-hell),var(--himbeere));box-shadow:0 2px 0 var(--himbeere-tief)}
+.mehr{font-weight:600;font-size:15px;color:var(--pflaume)}
+
+/* ---------- Wetter: Farbe passend zum Himmel ---------- */
+.wc{border-radius:22px;padding:13px 13px 12px;box-shadow:0 3px 0 rgba(91,42,134,.12),inset 0 0 0 1px rgba(255,255,255,.7);transition:transform .12s;color:var(--ink)}
+.wc:active{transform:translateY(2px)}
+.wc[data-himmel="sonne"]{background:linear-gradient(160deg,#fff3b8,#ffe08a 45%,#ffd2a1)}
+.wc[data-himmel="wolke"]{background:linear-gradient(160deg,#eef4fb,#d8e6f3 55%,#e9e3f5)}
+.wc[data-himmel="regen"]{background:linear-gradient(160deg,#d9e8f6,#b9d2ec 55%,#c9c6ea)}
+.wc[data-himmel="schnee"]{background:linear-gradient(160deg,#ffffff,#e6f3ff 55%,#dbe9fb)}
+.wc[data-himmel="nebel"]{background:linear-gradient(160deg,#f1eef2,#e1dde6)}
+.wc[data-himmel="gewitter"]{background:linear-gradient(160deg,#cfc8e8,#a99fd1 60%,#8f86c2)}
+.wc.sel{box-shadow:0 3px 0 var(--pflaume-tief),inset 0 0 0 3px var(--pflaume)}
+.wc .ort{font-family:"Fredoka",system-ui,sans-serif;font-weight:600;font-size:16.5px}
+.wc .now i{filter:drop-shadow(0 4px 4px rgba(0,0,0,.15))}
+.wc .now b{font-family:"Fredoka",system-ui,sans-serif;font-weight:600;font-size:34px}
+.wc .mehrw{font-family:"Fredoka",system-ui,sans-serif;font-weight:600}
+.day{border-radius:16px;box-shadow:0 2px 0 rgba(91,42,134,.1),inset 0 0 0 1px rgba(91,42,134,.08)}
+.day.sel{background:linear-gradient(180deg,var(--pflaume-hell),var(--pflaume));box-shadow:0 3px 0 var(--pflaume-tief)}
+.ddet{border-radius:18px;background:#f8f1fc}
+
+/* ---------- Fotos ---------- */
+.album{gap:8px}
+.album button{border-radius:14px;background:#fff;padding:4px 4px 12px;box-shadow:0 3px 8px rgba(60,0,40,.16);aspect-ratio:.86;transition:transform .2s}
+.album button img{border-radius:9px}
+.album button:nth-child(3n+1){transform:rotate(-1.6deg)}.album button:nth-child(3n+2){transform:rotate(1.2deg)}.album button:nth-child(4n){transform:rotate(-.6deg)}
+.album button:active{transform:scale(.96)}
+@media (hover:hover){.album button:hover{transform:rotate(0) scale(1.04);z-index:2}}
+
+/* ---------- Vereinbarung ---------- */
+.xmas{border-radius:20px;position:relative;overflow:hidden;box-shadow:0 4px 0 #7d1f16,0 12px 22px -10px rgba(150,30,30,.5)}
+.xmas::after{content:"❄ ✦ ❄ ✦ ❄";position:absolute;right:12px;top:8px;opacity:.35;letter-spacing:3px;font-size:12px}
+.regel{border-radius:18px;box-shadow:0 2px 0 rgba(91,42,134,.08),inset 0 0 0 1px rgba(91,42,134,.08)}
+.regel b{font-family:"Fredoka",system-ui,sans-serif;font-weight:600;color:var(--pflaume)}
+
+/* ---------- Unsere Tage ---------- */
+.z{border-radius:18px;background:#fff;box-shadow:0 2px 0 rgba(91,42,134,.08),inset 0 0 0 1px rgba(91,42,134,.08)}
+.z b{font-weight:700;font-size:30px;background:linear-gradient(180deg,var(--himbeere-hell),var(--himbeere-tief));-webkit-background-clip:text;background-clip:text;color:transparent}
+.z.breit{background:linear-gradient(135deg,#fff3f8,#f3ecff)}
+
+/* ---------- 2026 zusammen ---------- */
+.jahr{border-left:3px dashed #f39cc3}
+.jahr li i{background:linear-gradient(180deg,#fff,#fde9f2);box-shadow:0 2px 0 rgba(91,42,134,.15)}
+.jahr li small{font-family:"Fredoka",system-ui,sans-serif;font-weight:600;font-size:12.5px}
+
+/* ---------- Ideen-Rad mit Lichterkranz ---------- */
+.rad{width:min(288px,80vw)}
+.rad .birne{transition:fill .15s}
+.rad.dreht .birne:nth-of-type(odd){animation:blinkA .32s steps(1) infinite}
+.rad.dreht .birne:nth-of-type(even){animation:blinkB .32s steps(1) infinite}
+@keyframes blinkA{50%{fill:#fff6c2}}
+@keyframes blinkB{0%{fill:#fff6c2}50%{fill:#ffd46b}}
+.rad .zeiger{top:-12px;font-size:34px}
+.rad .mitte{width:70px;height:70px;font-weight:600;font-size:15px;overflow:hidden;color:var(--himbeere-tief);
+  background:linear-gradient(180deg,#fff,#ffe7f0);box-shadow:0 4px 0 #e7a9c3,0 8px 16px rgba(91,42,134,.3)}
+.rad .mitte:active{transform:translate(-50%,-50%) translateY(3px);box-shadow:0 1px 0 #e7a9c3}
+.modi button{font-weight:600;font-size:13.5px;background:#fff;box-shadow:0 2px 0 rgba(91,42,134,.15)}
+.modi button.on{background:linear-gradient(180deg,var(--pflaume-hell),var(--pflaume));box-shadow:0 2px 0 var(--pflaume-tief)}
+.idee{font-weight:600;font-size:19px;color:var(--pflaume)}
+.idee.treffer{animation:treffer .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes treffer{0%{transform:scale(.6)}100%{transform:none}}
+
+/* ---------- Spiele ---------- */
+a.game{border-radius:24px;box-shadow:0 4px 0 rgba(91,42,134,.16),0 16px 28px -14px rgba(91,42,134,.5);transition:transform .18s cubic-bezier(.3,1.4,.5,1),box-shadow .18s}
+a.game:active{transform:translateY(3px) scale(.99)}
+@media (hover:hover){a.game:hover{transform:translateY(-4px) rotate(-.4deg)}}
+.banner{height:104px}
+.banner h3{font-weight:700;font-size:23px}
+.txt{position:relative;padding:12px 14px 14px}
+.los{position:absolute;right:12px;top:-18px;z-index:3;padding:6px 13px 7px;border-radius:999px;font-weight:600;font-size:14px;color:#fff;overflow:hidden;
+  background:linear-gradient(180deg,var(--himbeere-hell),var(--himbeere) 60%,#c93368);box-shadow:0 3px 0 var(--himbeere-tief),0 6px 12px rgba(168,40,90,.35)}
+a.g .los{background:linear-gradient(180deg,var(--bambus-hell),var(--bambus) 60%,#3b8d47);box-shadow:0 3px 0 var(--bambus-tief)}
+a.h .los{background:linear-gradient(180deg,#ffd36b,var(--honig) 60%,#e09a24);box-shadow:0 3px 0 var(--honig-tief)}
+
+/* ---------- Gesperrt ---------- */
+.lock{padding:18px 12px 8px}
+.lock .big{font-size:50px;filter:drop-shadow(0 6px 6px rgba(91,42,134,.2))}
+.lock p b{font-family:"Fredoka",system-ui,sans-serif;font-weight:600;font-size:17px;color:var(--pflaume)}
+
+/* ---------- Dialoge ---------- */
+.dlg{background:rgba(40,12,55,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.dlg .box{position:relative;border-radius:28px;background:var(--papier);padding:22px 18px 18px;animation:dlgRein .35s cubic-bezier(.2,1.4,.4,1)}
+.dlg .box::before{content:"";position:absolute;top:-10px;left:50%;margin-left:-46px;width:92px;height:22px;transform:rotate(-2deg);border-radius:3px;opacity:.92;
+  background:repeating-linear-gradient(45deg,#ffb3cf 0 9px,#ffd8e6 9px 18px)}
+@keyframes dlgRein{from{opacity:0;transform:translateY(30px) scale(.96)}to{opacity:1;transform:none}}
+.dlg h3{font-weight:600;font-size:22px;color:var(--pflaume)}
+.dlg input,.dlg textarea{border-radius:14px;border:2px solid #eadcf0;background:#fff;transition:border-color .2s,box-shadow .2s}
+.dlg input:focus,.dlg textarea:focus{outline:none;border-color:var(--pflaume-hell);box-shadow:0 0 0 4px rgba(138,82,194,.18)}
+.themen button{font-weight:600;background:#f4ebf8;box-shadow:0 2px 0 rgba(91,42,134,.12)}
+.themen button.on{background:linear-gradient(180deg,var(--himbeere-hell),var(--himbeere));box-shadow:0 2px 0 var(--himbeere-tief)}
+.zu{background:#f3eaf6;transition:transform .12s}.zu:active{transform:scale(.9)}
+
+/* ---------- Fotos groß, Musik, Hinweis ---------- */
+.lb .ctl button{font-family:"Fredoka",system-ui,sans-serif;font-weight:600;background:linear-gradient(180deg,#fff,#f1e6f7);box-shadow:0 3px 0 #cdb6dd}
+#musik{border-radius:20px;background:var(--papier);box-shadow:0 4px 0 rgba(91,42,134,.15),0 14px 30px rgba(60,0,60,.3)}
+#musik .kopf span{font-family:"Fredoka",system-ui,sans-serif;font-weight:600;color:var(--pflaume)}
+.toast{font-family:"Fredoka",system-ui,sans-serif;font-weight:600;background:var(--pflaume);box-shadow:0 4px 0 var(--pflaume-tief),0 10px 24px rgba(60,0,60,.35)}
+footer{font-weight:800}
+
+@media (prefers-reduced-motion:reduce){
+  h1,h1::after,.zuspiel,.dlg .box,.idee.treffer,.rad.dreht .birne{animation:none!important}
+  .funke{display:none}
+}

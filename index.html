@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#e0457b">
 <title>Für Olivia</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐼</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap">
 <link rel="stylesheet" href="3d.css">
 <link rel="stylesheet" href="schoener.css">
 <style>
@@ -197,6 +200,7 @@ a.game:active{transform:scale(.97)}
 footer{text-align:center;font-size:12px;color:var(--hero);text-shadow:0 1px 4px rgba(0,0,0,.35);margin-top:18px;font-weight:700}
 @media (prefers-reduced-motion:reduce){.zuspiel{animation:none}.floaty{display:none}.rad svg{transition-duration:.6s}}
 </style>
+<link rel="stylesheet" href="start.css?v=2">
 </head>
 <body>
 <div id="bg"></div><div id="bgPhoto"></div>
@@ -210,6 +214,7 @@ footer{text-align:center;font-size:12px;color:var(--hero);text-shadow:0 1px 4px 
     <a href="#vereinbarung">🤝 Vereinbarung</a>
     <a href="#rad">🎡 Ideen</a>
   </nav>
+  <button class="ic" id="btnKlang" title="Töne aus" aria-label="Klick-Töne an oder aus">🔔</button>
   <button class="ic" id="btnMusik" title="Musik: You're Still the One" aria-label="Musik an oder aus">🎵</button>
   <button class="ic" id="btnBg" title="Anderer Hintergrund" aria-label="Anderer Hintergrund">🎨</button>
 </div>
@@ -226,39 +231,39 @@ footer{text-align:center;font-size:12px;color:var(--hero);text-shadow:0 1px 4px 
   <div class="layout">
     <div class="col">
       <section class="card" id="termine">
-        <h2>📅 Nächste Termine mit Ava <small id="stand"></small></h2>
+        <h2><i class="ico" aria-hidden="true">📅</i> Nächste Termine mit Ava <small id="stand"></small></h2>
         <div id="termineInhalt"></div>
       </section>
 
       <section class="card" id="wetter">
-        <h2>🌦️ Wetter & was Ava anzieht <small>antippen für andere Tage</small></h2>
+        <h2><i class="ico" aria-hidden="true">🌦️</i> Wetter & was Ava anzieht <small>antippen für andere Tage</small></h2>
         <div id="wetterInhalt"></div>
       </section>
 
       <section class="card" id="fotos">
-        <h2>📷 Unser Fotoalbum <small id="fotoZahl"></small></h2>
+        <h2><i class="ico" aria-hidden="true">📷</i> Unser Fotoalbum <small id="fotoZahl"></small></h2>
         <div id="fotosInhalt"></div>
       </section>
 
       <section class="card" id="vereinbarung">
-        <h2>🤝 Elternvereinbarung</h2>
+        <h2><i class="ico" aria-hidden="true">🤝</i> Elternvereinbarung</h2>
         <div id="vereinbarungInhalt"></div>
       </section>
     </div>
 
     <aside class="col side">
       <section class="card" id="zaehler">
-        <h2>⏳ Unsere Tage</h2>
+        <h2><i class="ico" aria-hidden="true">⏳</i> Unsere Tage</h2>
         <div class="zaehler" id="zaehlerInhalt"></div>
       </section>
 
       <section class="card" id="jahr">
-        <h2>💞 <span id="jahrTitel">2026 zusammen</span></h2>
+        <h2><i class="ico" aria-hidden="true">💞</i> <span id="jahrTitel">2026 zusammen</span></h2>
         <div id="jahrInhalt"></div>
       </section>
 
       <section class="card" id="rad">
-        <h2>🎡 Was machen wir als Nächstes?</h2>
+        <h2><i class="ico" aria-hidden="true">🎡</i> Was machen wir als Nächstes?</h2>
         <div class="radbox">
           <div class="modi" id="modi"></div>
           <div class="rad"><span class="zeiger">🔻</span><svg id="radSvg" viewBox="-100 -100 200 200"></svg><button class="mitte" id="drehen">Drehen</button></div>
@@ -268,7 +273,7 @@ footer{text-align:center;font-size:12px;color:var(--hero);text-shadow:0 1px 4px 
       </section>
 
       <section class="card" id="wuensche">
-        <h2>💬 Wünsche & Vorschläge</h2>
+        <h2><i class="ico" aria-hidden="true">💬</i> Wünsche & Vorschläge</h2>
         <p class="muted" style="margin:0 0 10px">Du möchtest etwas anders haben – mit Ava, beim Umgang, bei den Zeiten oder sonst etwas? Schreib es einfach hier rein, ich bekomme es sofort.</p>
         <div class="row"><button class="btn" data-dlg="vorschlag">💬 Vorschlag schreiben</button><button class="btn b2" data-dlg="termin">＋ Termin eintragen</button></div>
       </section>
@@ -277,19 +282,19 @@ footer{text-align:center;font-size:12px;color:var(--hero);text-shadow:0 1px 4px 
 
   <section id="spiele" style="margin-top:16px">
     <div class="card">
-      <h2>🎮 Deine Spiele</h2>
+      <h2><i class="ico" aria-hidden="true">🎮</i> Deine Spiele</h2>
       <div class="games">
         <a class="game g" href="olivias-garden.html">
           <div class="banner b-garden"><h3>Olivia's Garden</h3><span class="big">🌷</span></div>
-          <div class="txt"><p>Knifflige Garten-Level lösen und aus dem verwilderten Garten ein Paradies machen.</p><div class="prog" id="pGarden"></div></div>
+          <div class="txt"><p>Knifflige Garten-Level lösen und aus dem verwilderten Garten ein Paradies machen.</p><div class="prog" id="pGarden"></div><span class="los">▶ Spielen</span></div>
         </a>
         <a class="game" href="panda-zauber.html">
           <div class="banner b-panda"><h3>Panda-Zauber</h3><span class="big">🐼</span></div>
-          <div class="txt"><p>Bonbons tauschen und Ritter Martin, Königsmutter Stefania und Ava vom Wütenden Wolfgang befreien.</p><div class="prog" id="pPanda"></div></div>
+          <div class="txt"><p>Bonbons tauschen und Ritter Martin, Königsmutter Stefania und Ava vom Wütenden Wolfgang befreien.</p><div class="prog" id="pPanda"></div><span class="los">▶ Spielen</span></div>
         </a>
         <a class="game h" href="unser-haus.html">
           <div class="banner b-haus"><h3>Unser Haus</h3><span class="big">🏡</span></div>
-          <div class="txt"><p>Zwei Jahre Familienleben: renovieren, Pool, neue Etagen – und Elmo verjagt Herrn Klee.</p><div class="prog" id="pHaus"></div></div>
+          <div class="txt"><p>Zwei Jahre Familienleben: renovieren, Pool, neue Etagen – und Elmo verjagt Herrn Klee.</p><div class="prog" id="pHaus"></div><span class="los">▶ Spielen</span></div>
         </a>
       </div>
       <main style="text-align:center"></main>
@@ -445,6 +450,7 @@ function papaAm(iso) { // Ist Ava an diesem Tag (auch nur teilweise) bei Papa?
 
 /* ---------- Wetter (Open-Meteo, ohne Schlüssel) ---------- */
 const WMO = (c) => c === 0 ? ['☀️', 'Sonnig'] : c <= 1 ? ['🌤️', 'Überwiegend sonnig'] : c === 2 ? ['⛅', 'Wolkig'] : c === 3 ? ['☁️', 'Bedeckt'] : c <= 48 ? ['🌫️', 'Nebel'] : c <= 57 ? ['🌦️', 'Nieselregen'] : c <= 67 ? ['🌧️', 'Regen'] : c <= 77 ? ['🌨️', 'Schnee'] : c <= 82 ? ['🌧️', 'Schauer'] : c <= 86 ? ['🌨️', 'Schneeschauer'] : ['⛈️', 'Gewitter'];
+const HIMMEL = (c, tag) => c >= 95 ? 'gewitter' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'schnee' : c >= 51 ? 'regen' : c >= 45 ? 'nebel' : c >= 2 ? 'wolke' : tag === 0 ? 'wolke' : 'sonne';
 function kleidung(tmin, tmax, regen, code, wind) {
   const t = tmin + (tmax - tmin) * 0.35, k = [];
   if (t <= 0) k.push('🧥 Schneeanzug oder dicke Winterjacke', '🧤 Handschuhe, dicke Mütze & Schal', '🥾 gefütterte Stiefel');
@@ -461,7 +467,7 @@ function kleidung(tmin, tmax, regen, code, wind) {
 const wetterDaten = {}; let wetterSel = null, tagSel = 0;
 async function wetterLaden(o) {
   if (wetterDaten[o.id]) return wetterDaten[o.id];
-  const u = `https://api.open-meteo.com/v1/forecast?latitude=${o.lat}&longitude=${o.lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=Europe%2FBerlin&forecast_days=7`;
+  const u = `https://api.open-meteo.com/v1/forecast?latitude=${o.lat}&longitude=${o.lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=Europe%2FBerlin&forecast_days=7`;
   const r = await fetch(u); if (!r.ok) throw new Error('Wetter');
   return (wetterDaten[o.id] = await r.json());
 }
@@ -475,6 +481,7 @@ async function wetter() {
     try {
       const w = await wetterLaden(o), c = w.current, [ic, txt] = WMO(c.weather_code), d = w.daily;
       const tip = kleidung(d.temperature_2m_min[0], d.temperature_2m_max[0], d.precipitation_probability_max[0], d.weather_code[0], d.wind_speed_10m_max[0]);
+      el.dataset.himmel = HIMMEL(c.weather_code, c.is_day);
       el.querySelector('.now').outerHTML = `<div class="now"><i>${ic}</i><b>${Math.round(c.temperature_2m)}°</b><span class="muted">${txt}<br>gefühlt ${Math.round(c.apparent_temperature)}°</span></div><div class="tip">Heute für Ava: ${tip.join(' · ')}</div><span class="mehrw">▸ 7 Tage & Stunden</span>`;
     } catch (e) { el.querySelector('.now').textContent = 'Wetter gerade nicht erreichbar.'; }
   }));
@@ -559,7 +566,7 @@ function jahr() {
 
 /* ---------- Ideen-Rad ---------- */
 const IDEEN = {
-  drei: { n: '👨‍👩‍👧 Wir drei', l: ['Zoo Krefeld', 'Aquazoo Düsseldorf', 'Picknick am Rhein', 'Plätzchen backen', 'Kinderkino mit Popcorn', 'Spielplatz & Kakao', 'Laternen basteln', 'Schwimmbad', 'Bauernhof besuchen', 'Pfannkuchen-Frühstück'] },
+  drei: { n: '👨‍👩‍👧 Wir drei', l: ['Zoo Krefeld', 'Aquazoo Düsseldorf', 'Picknick am Rhein', 'Plätzchen backen', 'Kinderkino mit Popcorn', 'Spielplatz + Kakao', 'Laternen basteln', 'Schwimmbad', 'Bauernhof besuchen', 'Pfannkuchen-Frühstück'] },
   ava: { n: '🧔🏻👧🏼 Ava & Papa', l: ['Judo im Wohnzimmer', 'Puppenhaus-Theater', 'Arzt spielen', 'Autoteppich-Rallye', 'Schatzsuche im Wald', 'Bücherhöhle bauen', 'Kekse verzieren', 'Tanzparty', 'Hühnerstall-Abenteuer', 'Fingerfarben malen'] },
   zwei: { n: '💞 Wir zwei', l: ['Zusammen kochen', 'Spaziergang am Rhein', 'Kinoabend', 'Wellness-Abend', 'Frühstück im Café', 'Panda-Zauber-Duell', 'Sterne gucken', 'Fotoalbum anschauen', 'Essen gehen', 'Spieleabend'] },
 };
@@ -569,9 +576,11 @@ function radZeichnen() {
   const l = IDEEN[radModus].l, n = l.length, a = 360 / n;
   const pt = (w, r) => [Math.sin(w * Math.PI / 180) * r, -Math.cos(w * Math.PI / 180) * r];
   $('#radSvg').innerHTML = l.map((t, i) => {
-    const [x1, y1] = pt(i * a, 98), [x2, y2] = pt((i + 1) * a, 98), m = i * a + a / 2, [tx2, ty2] = pt(m, 58);
-    return `<path d="M0 0 L${x1} ${y1} A98 98 0 0 1 ${x2} ${y2} Z" fill="${FARBEN[i % FARBEN.length]}" stroke="#fff" stroke-width="1.5"/><text x="${tx2}" y="${ty2}" transform="rotate(${m - 90} ${tx2} ${ty2})" text-anchor="middle" dominant-baseline="middle" font-size="7.4" font-weight="800" fill="#fff" style="paint-order:stroke;stroke:rgba(0,0,0,.3);stroke-width:1.4px">${esc(t.length > 17 ? t.slice(0, 16) + '…' : t)}</text>`;
-  }).join('') + '<circle r="98" fill="none" stroke="#fff" stroke-width="3"/>';
+    const [x1, y1] = pt(i * a, 86), [x2, y2] = pt((i + 1) * a, 86), m = i * a + a / 2, [tx2, ty2] = pt(m, 52);
+    return `<path d="M0 0 L${x1} ${y1} A86 86 0 0 1 ${x2} ${y2} Z" fill="${FARBEN[i % FARBEN.length]}" stroke="#fff" stroke-width="1.5"/><text x="${tx2}" y="${ty2}" transform="rotate(${m < 180 ? m - 90 : m + 90} ${tx2} ${ty2})" text-anchor="middle" dominant-baseline="middle" font-size="6.6" font-weight="800" font-family="Nunito,sans-serif" fill="#fff" style="paint-order:stroke;stroke:rgba(0,0,0,.3);stroke-width:1.4px">${esc(t.length > 18 ? t.slice(0, 17) + '…' : t)}</text>`;
+  }).join('') + '<circle r="92.5" fill="none" stroke="url(#radRing)" stroke-width="12"/><circle r="86.5" fill="none" stroke="#fff" stroke-width="2"/>'
+    + Array.from({ length: 20 }, (_, i) => { const [bx, by] = pt(i * 18 + 9, 92.5); return `<circle class="birne" cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="2.6" fill="${i % 2 ? '#ffd46b' : '#fff6c2'}"/>`; }).join('')
+    + '<defs><linearGradient id="radRing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7aa8"/><stop offset="1" stop-color="#a8285a"/></linearGradient></defs>';
   $('#modi').innerHTML = Object.entries(IDEEN).map(([k, v]) => `<button class="${k === radModus ? 'on' : ''}" data-modus="${k}">${v.n}</button>`).join('');
   document.querySelectorAll('[data-modus]').forEach((b) => b.onclick = () => { if (dreht) return; radModus = b.dataset.modus; radZeichnen(); });
 }
@@ -583,10 +592,15 @@ $('#drehen').onclick = () => {
   const rest = ((360 - (ziel * a + a / 2) - innen) % 360 + 360) % 360;
   radWinkel = radWinkel - (((radWinkel % 360) + 360) % 360) + 360 * 5 + rest;
   $('#radSvg').style.transform = `rotate(${radWinkel}deg)`;
-  $('#idee').textContent = '🎡 …';
+  $('#idee').textContent = '🎡 …'; $('#idee').classList.remove('treffer');
+  document.querySelector('.rad').classList.add('dreht');
+  if (window.KLANG) KLANG.radTicks($('#radSvg'), n, 4300);
   setTimeout(() => {
     dreht = false; letzteIdee = l[ziel];
     $('#idee').textContent = '✨ ' + letzteIdee + '!';
+    $('#idee').classList.add('treffer'); document.querySelector('.rad').classList.remove('dreht');
+    if (window.KLANG) KLANG.spiel('tada');
+    try { if (window.OLIVIA && OLIVIA.konfetti) OLIVIA.konfetti(60); } catch (e) {}
     const k = P() && P().kontakt;
     $('#ideeAktion').style.display = k ? 'flex' : 'none';
     if (k) {
@@ -680,11 +694,21 @@ function privatFrischLaden() {
 }
 privatFrischLaden().then(() => FAM.init()).then((ok) => { if (ok) alles(); FAM.autoAsk((ok2) => ok2 && alles()); });
 setInterval(zaehler, 60000);
+/* Leiste oben: Bereich hervorheben, der gerade im Bild ist */
+if ('IntersectionObserver' in window) {
+  const links = [...document.querySelectorAll('.top nav a')];
+  const beob = new IntersectionObserver((eintraege) => eintraege.forEach((e) => {
+    if (!e.isIntersecting) return;
+    links.forEach((l) => l.classList.toggle('aktiv', l.getAttribute('href') === '#' + e.target.id && !l.classList.contains('spiele')));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  links.forEach((l) => { const z = document.querySelector(l.getAttribute('href')); if (z) beob.observe(z); });
+}
 </script>
 <script src="album.js"></script>
 <script src="musik.js"></script>
 <script src="film.js"></script>
 <script src="schoener.js"></script>
+<script src="klang.js?v=2"></script>
 <script>try { OLIVIA.album.aufbauen(); } catch (e) {}</script>
 </body>
 </html>
