@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1b4a">
+<title>Panda-Karawane</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐼</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Nunito:wght@600;700;800;900&display=swap">
+<link rel="stylesheet" href="winter.css?v=1">
+<style>
+.brett{position:relative;width:min(88vw,46vh,420px);aspect-ratio:1;border-radius:14px;overflow:hidden;box-shadow:0 0 0 6px #14247a,0 0 0 9px var(--birne),0 12px 26px rgba(0,0,20,.5);background:#dfeaff center/cover}
+.brett .hinter{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.brett canvas{position:absolute;inset:0;width:100%;height:100%}
+.bank{display:flex;gap:8px;justify-content:center;padding:8px 12px;border-radius:18px;background:#7a4a2b;box-shadow:inset 0 5px 0 #96603b,0 5px 0 #4d2c17}
+.platz{width:62px;height:62px;border-radius:14px;background:rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;position:relative}
+.trupp{width:58px;height:58px;border-radius:15px;background:#fff;display:flex;align-items:center;justify-content:center;position:relative;border:4px solid;padding:0;box-shadow:0 4px 0 rgba(20,30,90,.35)}
+.trupp em{position:absolute;right:-6px;bottom:-6px;font:900 14px Nunito,sans-serif;color:#fff;padding:1px 7px;border-radius:11px;min-width:26px;text-align:center;border:2px solid #fff}
+.platz .trupp{animation:huepf .5s infinite}.platz .trupp.wartet{animation:none;opacity:.8}@keyframes huepf{50%{transform:translateY(-4px)}}
+.spalten{display:flex;gap:12px;align-items:flex-start;justify-content:center;height:206px}
+.spalte{display:flex;flex-direction:column;gap:4px;align-items:center;width:58px}
+.spalte .trupp:not(:first-child){transform:scale(.8);filter:brightness(.78);pointer-events:none;margin-top:-4px}
+.spalte small{color:#fff;font-weight:800;text-shadow:0 1px 4px #0a1238}
+.wuerfel{position:fixed;width:13px;height:13px;border-radius:3px;z-index:15;pointer-events:none;transition:transform .32s cubic-bezier(.4,-.3,.7,1),opacity .32s}
+@media (prefers-reduced-motion:reduce){.platz .trupp{animation:none}}
+@media (max-height:720px){.brett{width:min(84vw,41vh,420px)}.spalten{height:172px}.spalte,.trupp{width:48px}.trupp{height:48px}.spalte .trupp:not(:first-child){margin-top:-7px}.platz{width:54px;height:54px}.trupp svg{width:36px}}
+</style>
+</head>
+<body>
+<script src="fotos.js" onerror="0"></script>
+<script src="fotos.enc.js?v=24"></script>
+<script src="familie.js?v=20"></script>
+<script src="winter-logik.js?v=1"></script>
+<script src="winter-bilder.js?v=1"></script>
+<script src="winter.js?v=1"></script>
+<script>
+'use strict';
+WINTER.start({
+  key: 'pandakarawane_v1', akt: 1, ort: 'promenade', titel: 'Panda-Karawane', unter: 'Erster Akt auf der Weihnachtspromenade',
+  vorwort: 'Der Wütende Wolfgang ist zurück! Er hat die Promenade und alle deine Lieben in Eisbilder verwandelt.',
+  hilfe: 'Tippe einen Pandatrupp an. Er trägt freie Eiswürfel in der Farbe seiner Mütze weg.', elmo: 'Elmo rückt die Bank: ein Platz mehr.', ava: 'Avas Karatehieb macht einen wartenden Trupp sofort fertig.',
+  start: [['bild', '🎄✨🎪<br>Weihnachtspromenade, kurz vor Heiligabend'], ['ava', 'Mama! Guck mal! Eine Kürbiskutsche aus echtem Gold! Und gaaanz viele Lichterbäume!'], ['olivia', 'Wie schön das leuchtet. Fehlen nur noch die anderen. Wo bleiben die denn?'], ['bild', '⚡🌨️⚡<br>KNISTER. KNACK. ZISCH.'], ['wolfgang', 'MUAHAHA! Da bin ich wieder! Der Wütende Wolfgang! Jetzt in der Winterausgabe!'], ['olivia', 'Wolfgang? Wir haben doch zusammen deinen Geburtstag gefeiert! Du hast drei Stück Torte gegessen!'], ['wolfgang', 'Vier. Aber das war im Sommer. Und jetzt ist Weihnachten und … ach, das verstehst du nicht! ALLES ZU EIS!'], ['elmo', 'WUFF! (Er hat Maike eingefroren! Und Larissa! Und den Bratwurststand! DEN BRATWURSTSTAND!)'], ['bambus', 'Ruhig, Pandolivia. Eis besteht aus vielen kleinen Würfeln. Und wir haben viele kleine Pandas.']],
+  kapitel: [
+    { wer: 'bambus', n: 'Die Lichterbäume', d: 'Ohne Licht findet niemand den Weg.', fertig: 'Die Promenade leuchtet wieder.', intro: [['bambus', 'Meine Karawane steht bereit. Jeder Trupp trägt nur Würfel in der Farbe seiner Mütze.'], ['ava', 'Und ich mach HAIJA, wenn einer nicht weiterkommt!']], ende: [['bild', '💡🌳💡🌳💡'], ['ava', 'Die Bäume leuchten wieder! Alle! Ich hab sie gezählt. Es sind elfzig.'], ['bambus', 'Elfzig. Genau richtig.']] },
+    { wer: 'maike', n: 'Maike im Eis', d: 'Mitten im Tanz eingefroren. Ein Arm oben, ein Bein auch.', fertig: 'Maike tanzt wieder.', intro: [['olivia', 'Maike! Sie steht da wie eine Eisprinzessin auf einer Spieluhr.'], ['wolfgang', 'Ich fand die Pose gut. Kunst nennt man das!']], ende: [['maike', 'Brrr! Olivia! Ich hab zwei Stunden auf einem Bein gestanden. Neuer Rekord!'], ['olivia', 'Geht es dir gut?'], ['maike', 'Bestens. Wo ist der Wolf? Dem bringe ich jetzt Rumba bei, bis er um Gnade bittet.']] },
+    { wer: 'larissa', n: 'Larissas Schleife', d: 'Larissa wollte nur Geschenke einpacken.', fertig: 'Larissa packt wieder ein.', intro: [['elmo', 'WUFF! (Ich rieche Geschenkpapier. Und Larissa. Und Leberwurst. Die Leberwurst zuerst?)'], ['olivia', 'Larissa zuerst, Elmo.'], ['elmo', 'Wuff. (Na gut.)']], ende: [['larissa', 'Danke, ihr Lieben! Ich war in meine eigene Schleife eingefroren. Peinlich.'], ['larissa', 'Ich hab von da drin alles gehört. Wolfgang schleicht jede Nacht um deinen Briefkasten, Olivia. Und dann seufzt er.'], ['maike', 'Er seufzt? Seltsam.']] },
+    { wer: 'jan', n: 'Opa Jans Werkzeugkiste', d: 'Festgefroren beim Reparieren des Karussells.', fertig: 'Das Karussell dreht sich wieder.', intro: [['ava', 'Opa Jan ist am Karussell! Er wollte den Schwan heile machen!'], ['wolfgang', 'Der Schwan hat gequietscht. Das macht mich wahnsinnig. Ich bin Musiker!']], ende: [['jan', 'So. Wo war ich? Ach ja, die Schraube.'], ['olivia', 'Papa, du warst eingefroren!'], ['jan', 'Hab ich gemerkt. Der Schraubenzieher war kalt. Sag mal, wo ist eigentlich deine Mutter?']] },
+    { wer: 'katharina', n: 'Elisabeth und Anna', d: 'Avas Freundinnen stecken mit Katharina und Markus im Kinderpunsch-Stand.', fertig: 'Vier Freunde sind wieder warm.', intro: [['ava', 'Da sind Elisabeth und Anna! Die haben ganz blaue Nasen!'], ['bambus', 'Achtung: Wolfgang mischt die Farben jetzt wilder. Denk zwei Trupps voraus.']], ende: [['elisabeth', 'Ava! Wir haben im Eis Verstecken gespielt!'], ['anna', 'Ich hab gewonnen. Mich hat keiner gefunden.'], ['markus', 'Der Punsch ist gerettet. Und wir auch. In der Reihenfolge.']] },
+    { wer: 'stefania', n: 'Das Rätsel der Schneekönigin', d: 'Eine Königin mit sehr bekannter Stimme.', fertig: 'Sie ist zum Eisschloss geflohen.', intro: [['stefania', 'Wer wagt es? Ich bin die Schneekönigin! Und wer nicht aufisst, wird ein Eiszapfen!', 1], ['olivia', 'Mama?!'], ['stefania', 'Ich kenne keine Olivia. Ich kenne nur Schnee. Schnee mit Dill.', 1], ['jan', 'Das ist sie. Ohne Zweifel.']], ende: [['olivia', 'Mama, ich bin es!'], ['stefania', 'Hm. Diese Stimme. Früher hat sie immer gesagt, sie habe schon aufgeräumt … NEIN! Zum Eisschloss!', 1], ['bild', '👑🛷💨']] },
+  ],
+  boss: [
+    [['wolfgang', 'Licht? Pah! Ich puste jede Birne einzeln aus. Pfff. Pfff. Puh. Sind das viele.']],
+    [['wolfgang', 'Tanzen? Ich kann auch tanzen! Aber mir sagt ja keiner, wann und wo getanzt wird!'], ['maike', 'Aha. Interessant.']],
+    [['wolfgang', 'Geschenke! Alle bekommen Geschenke! Ich hab mir letztes Jahr selbst eins gekauft. Es war eine Socke. Eine einzelne.']],
+    [['wolfgang', 'Das Karussell gehört mir! Ich fahre es allein! Allein ist … total lustig!'], ['ava', 'Der sieht gar nicht lustig aus.']],
+    [['wolfgang', 'Hört auf zu lachen! Dieses Kinderlachen geht durch jede Wand meiner Höhle!']],
+    [['wolfgang', 'Meine Schneekönigin! Mein bester Zauber! Nur kocht sie mir seitdem jeden Tag Suppe.'], ['stefania', 'Du bist zu dünn. ISS!', 1]],
+  ],
+  finale: [['bambus', 'Die Promenade ist frei. Aber hört ihr das Klopfen? Es kommt vom Eisschloss.'], ['martin', '(von ganz weit weg) Haaallooo! Ist da jemand? Ich sitze hier in einer Rüstung! Die ist zugeschraubt!'], ['ava', 'PAPA! Papa ist ein Ritter!'], ['martin', '(von weit weg) Und es zieht am linken Fuß!'], ['olivia', 'Halte durch, Ritter Martin. Elmo, hol den Schraubenzieher von Opa Jan!'], ['elmo', 'WUFF! (Schon unterwegs! Kurzer Halt am Bratwurststand!)']],
+  endeTitel: 'Ende des ersten Akts', endeText: 'Die Promenade leuchtet wieder. Jetzt wartet Ritter Martin im Eisschloss.', weiter: ['schrauben-schloss.html', 'Auf zum Eisschloss'],
+
+  spiel(w, i, api) {
+    const K = LOGIK.Karawane, N = K.groesse(i), F = BILDER.farben, L = K.bau(i, BILDER.mal(i, N, K.farben(i)), N), g = L.g.slice(), sp = L.spalten.map((s) => s.map((x) => ({ ...x }))), da = []; let max = L.plaetze, aus = false, uhr;
+    const foto = api.foto();
+    w.innerHTML = `<div class="brett"><div class="hinter">${foto ? '' : FAM.face(api.wer, 150)}</div><canvas width="640" height="640"></canvas></div><div class="bank"></div><div class="spalten"></div>`;
+    const br = w.querySelector('.brett'), x = w.querySelector('canvas').getContext('2d'), bank = w.querySelector('.bank'), spa = w.querySelector('.spalten'), Z = 640 / N; if (foto) br.style.backgroundImage = `url(${foto.src})`;
+    const malen = () => { x.clearRect(0, 0, 640, 640); g.forEach((c, k) => { if (c < 0) return; const X = k % N * Z, Y = (k / N | 0) * Z; x.fillStyle = F[c]; x.fillRect(X, Y, Z + .5, Z + .5); x.fillStyle = 'rgba(255,255,255,.42)'; x.fillRect(X, Y, Z, Z * .16); x.fillRect(X, Y, Z * .13, Z); x.fillStyle = 'rgba(10,20,70,.24)'; x.fillRect(X, Y + Z * .86, Z, Z * .14); x.fillRect(X + Z * .88, Y, Z * .12, Z); }); };
+    const trupp = (t, tag = 'div') => `<${tag} class="trupp ${t.wartet ? 'wartet' : ''}" style="border-color:${F[t.c]};background:color-mix(in srgb,${F[t.c]} 38%,#fff)" aria-label="Trupp ${BILDER.namen[t.c]}, ${t.n} Pandas">${WINTER.panda(F[t.c], 44)}<em style="background:${BILDER.dunkel[t.c]}">${t.n}</em></${tag}>`;
+    const leisten = () => {
+      bank.innerHTML = Array.from({ length: max }, (_, k) => `<div class="platz">${da[k] ? trupp(da[k]) : ''}</div>`).join('');
+      spa.innerHTML = sp.map((s) => `<div class="spalte">${s.slice(0, 3).map((t, k) => trupp(t, k ? 'div' : 'button')).join('')}${s.length > 3 ? `<small>+${s.length - 3}</small>` : ''}</div>`).join('');
+      [...spa.children].forEach((e, k) => { const b = e.querySelector('button'); if (b) b.onclick = () => nimm(k); });
+      api.info(`Noch ${g.filter((c) => c >= 0).length} Eiswürfel`);
+    };
+    function nimm(k) { if (aus || !sp[k] || !sp[k].length) return false; if (da.length >= max) { api.T.nein(); api.tipp('Die Bank ist gerade voll. Kurz warten!'); return false; } da.push(sp[k].shift()); api.T.tipp(); leisten(); return true; }
+    const flug = (k, t) => { if (api.ruhig) return; const b = br.getBoundingClientRect(), z = bank.children[da.indexOf(t)]; if (!z) return; const q = z.getBoundingClientRect(), e = document.createElement('i'), X = b.left + (k % N + .5) * b.width / N - 6, Y = b.top + ((k / N | 0) + .5) * b.height / N - 6; e.className = 'wuerfel'; e.style.cssText = `left:${X}px;top:${Y}px;background:${F[t.c]};box-shadow:inset 2px 2px 0 rgba(255,255,255,.5)`; document.body.append(e); requestAnimationFrame(() => requestAnimationFrame(() => { e.style.transform = `translate(${q.left + 25 - X}px,${q.top + 20 - Y}px) scale(.7)`; e.style.opacity = '.4'; })); setTimeout(() => e.remove(), 340); };
+    function takt() {
+      if (aus) return; let los = false;
+      for (const t of da.slice()) { const k = da.find((q) => q.c === t.c) === t ? K.frei(g, N, t.c) : -1; t.wartet = k < 0; if (k < 0) continue; g[k] = -1; t.n--; los = true; flug(k, t); if (!t.n) { da.splice(da.indexOf(t), 1); api.T.gut(); } }
+      if (los) { api.T.plopp(); malen(); leisten(); }
+      if (!g.some((c) => c >= 0)) { aus = true; leisten(); return api.sieg(); }
+      if (!los && da.length >= max) { aus = true; leisten(); api.verloren('Alle Plätze auf der Bank sind besetzt und keine Farbe liegt frei.'); }
+      else if (!los && da.some((t) => t.wartet)) bank.querySelectorAll('.trupp').forEach((e) => e.classList.add('wartet'));
+    }
+    malen(); leisten(); uhr = setInterval(takt, 55);
+    return {
+      L, nimm, stand: () => ({ da, sp, aus, rest: g.filter((c) => c >= 0).length }), ende() { clearInterval(uhr); },
+      elmo() { if (max >= 6) { api.tipp('Mehr Plätze hat die Bank nicht.'); return false; } max++; aus = false; leisten(); return true; },
+      ava() { const t = da.find((q) => q.wartet) || da[0]; if (!t || aus) { api.tipp('Schick erst einen Trupp auf die Bank.'); return false; } for (let k = g.length - 1; k >= 0 && t.n; k--) if (g[k] === t.c) { g[k] = -1; t.n--; } da.splice(da.indexOf(t), 1); malen(); leisten(); return true; },
+    };
+  },
+});
+</script>
+</body>
+</html>

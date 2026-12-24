@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1b4a">
+<title>Schrauben-Schloss</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔩</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Nunito:wght@600;700;800;900&display=swap">
+<link rel="stylesheet" href="winter.css?v=1">
+<style>
+.kisten{display:flex;gap:10px;justify-content:center;align-items:flex-end;min-height:84px}
+.kiste{width:104px;height:74px;border-radius:10px 10px 16px 16px;display:flex;align-items:center;justify-content:center;gap:5px;box-shadow:inset 0 -9px 0 rgba(0,0,0,.2),inset 0 5px 0 rgba(255,255,255,.4),0 5px 0 rgba(0,0,20,.35);animation:kiste .3s}
+.kiste i{width:25px;height:25px;border-radius:50%;background:rgba(0,0,30,.32)}.kiste i.voll,.loch.voll{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.85),transparent 42%),var(--f);box-shadow:0 2px 3px rgba(0,0,0,.4)}
+.kiste.leer{background:rgba(255,255,255,.12)!important;box-shadow:none}.kommt{color:#fff;font-size:12px;text-align:center;line-height:1.3;width:52px}.kommt span{display:inline-block;width:20px;height:16px;border-radius:4px;margin:1px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+@keyframes kiste{from{transform:translateY(-26px);opacity:0}}
+.loecher{display:flex;gap:9px;padding:9px 16px;border-radius:30px;background:#39457f;box-shadow:inset 0 3px 6px rgba(0,0,20,.5),0 0 0 2px #7f92cf}.loch{width:30px;height:30px;border-radius:50%;background:#1b2355;box-shadow:inset 0 3px 5px rgba(0,0,0,.6)}
+.tafel{position:relative;width:min(92vw,56vh,460px);aspect-ratio:330/350;border-radius:26px;background:linear-gradient(135deg,rgba(214,236,255,.94),rgba(158,196,240,.94));box-shadow:0 0 0 6px #fff,0 0 0 11px #7fa6e0,0 14px 30px rgba(0,0,20,.5)}
+.tafel .hinter{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:26px}.tafel .hinter img{width:100%;height:100%;object-fit:cover;opacity:.92}
+.tafel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pl{transition:transform .8s cubic-bezier(.5,0,.9,.5),opacity .8s;transform-box:fill-box;transform-origin:center}.pl.weg{transform:translateY(520px) rotate(32deg);opacity:0;pointer-events:none}
+.schr{cursor:pointer}.schr .kopf2{transition:transform .25s;transform-box:fill-box;transform-origin:center}.schr.dreh .kopf2{transform:rotate(300deg) scale(1.35)}.schr.nein{animation:wackel .3s}
+@media (max-height:640px){.kiste{height:58px}.kisten{min-height:62px}}
+</style>
+</head>
+<body>
+<script src="fotos.js" onerror="0"></script>
+<script src="fotos.enc.js?v=24"></script>
+<script src="familie.js?v=20"></script>
+<script src="winter-logik.js?v=1"></script>
+<script src="winter.js?v=1"></script>
+<script>
+'use strict';
+const EIS = [['#d9a066', '#b57a42'], ['#c8803f', '#9b5a26'], ['#e6bd8a', '#c39059'], ['#9fb8dc', '#7590bd'], ['#b9a2d8', '#8f76b4']];
+WINTER.start({
+  key: 'schraubenschloss_v1', akt: 2, ort: 'schloss', titel: 'Schrauben-Schloss', unter: 'Zweiter Akt im Eisschloss',
+  vorwort: 'Ritter Martin sitzt in einer zugeschraubten Rüstung. Sechs Tore trennen ihn von der Freiheit.',
+  hilfe: 'Tippe freie Schrauben an. Drei gleiche Farben füllen eine Kiste, der Rest wartet in den Löchern.', elmo: 'Elmo buddelt zwei Löcher mehr.', ava: 'Ava tritt eine dritte Kiste auf.',
+  start: [['bild', '🏰❄️🔩<br>Das Eisschloss'], ['martin', 'Endlich! Ich bin hier oben im Turm! Dritter Eiszapfen links!'], ['ava', 'Papa! Warum bist du ein Ritter?'], ['martin', 'Ich wollte euch retten. Dann war da ein Schild: „Rüstung, Größe L, nur heute gratis“. Und dann hat es klick gemacht.'], ['olivia', 'Du bist auf ein Sonderangebot reingefallen.'], ['martin', 'Es war wirklich ein gutes Angebot.'], ['wolfgang', 'MUAHAHA! Tausend Schrauben hab ich reingedreht! Mit der Hand! Ich hab Blasen an den Pfoten!'], ['jan', 'Schrauben? Na endlich ein Fall für uns.']],
+  kapitel: [
+    { wer: 'jan', n: 'Das Zugbrücken-Tor', d: 'Opa Jan hat den Schraubenzieher dabei.', fertig: 'Die Brücke ist unten.', intro: [['jan', 'Merk dir: Was obenauf liegt, kommt zuerst weg. Und immer schauen, welche Kiste gerade offen ist.'], ['elmo', 'WUFF! (Ich passe auf die Schrauben auf. Eine hab ich schon verschluckt. Kleiner Spaß.)']], ende: [['jan', 'Offen. Saubere Arbeit, Tochter.'], ['olivia', 'Vom Besten gelernt.']] },
+    { wer: 'mieze', n: 'Miezes Mauseloch', d: 'Die Besuchskatze sitzt hinter der zweiten Wand.', fertig: 'Mieze führt euch durch die Gänge.', intro: [['ava', 'Da miaut was in der Wand!'], ['mieze', 'Miau. (Ich bin nicht gefangen. Ich bin freiwillig hier. Aber macht ruhig auf.)']], ende: [['mieze', 'Miau. (Der Wolf schläft schlecht. Er murmelt immer „Post … keine Post …“. Sehr störend.)'], ['maike', 'Schon wieder die Post. Da stimmt doch was nicht.']] },
+    { wer: 'klee', n: 'Herrn Klees Zollschranke', d: 'Herr Klee kontrolliert die Schraubenabstände.', fertig: 'Herr Klee hat seinen Zollstock wieder.', intro: [['klee', 'Halt! Diese Schrauben sitzen 3 Millimeter zu weit links. Ich habe das dokumentiert!'], ['olivia', 'Herr Klee? Hat Wolfgang Sie auch gefangen?'], ['klee', 'Eingestellt! Als Prüfer! Unbezahlt, wie ich gerade merke.']], ende: [['klee', 'Ich kündige. Und ich lasse ausnahmsweise eine Schraube schief.'], ['ava', 'Der Herr Klee hat gelacht! Ich hab es gesehen!'], ['klee', 'Das war der Wind.']] },
+    { wer: 'larissa', n: 'Die Spiegelgalerie', d: 'Hier hängen Bilder. Auf jedem ist Wolfgang. Allein.', fertig: 'Larissa hat die Bilder umgehängt.', intro: [['larissa', 'Schaut mal: Wolfgang am Strand. Allein. Wolfgang beim Fondue. Allein. Mit sechs Gabeln.'], ['olivia', 'Ach, Wolfgang.']], ende: [['larissa', 'Ich hab unser Partyfoto dazugehängt. Das mit der Torte auf seiner Nase.'], ['wolfgang', '(hinter der Tür) … schnief. Ich hab nur Schnupfen!']] },
+    { wer: 'stefania', n: 'Der Thronsaal', d: 'Hier regiert die Schneekönigin. Es riecht nach Suppe.', fertig: 'Stefania ist wieder ganz die Alte.', intro: [['stefania', 'Wer hat hier die Schuhe nicht ausgezogen? AUF MEINEM EIS?', 1], ['jan', 'Stefania, Liebes. Ich bin es, dein Jan.'], ['stefania', 'Ich kenne keinen Jan! Aber zieh dir eine Mütze an, Jan!', 1], ['bambus', 'Ihr Herz erinnert sich schon. Nur der Kopf ist noch zugeschraubt. Findet die Zauberkrone!']], ende: [['bild', '👑💥✨<br>Die Zauberkrone zerspringt.'], ['stefania', 'Olivia? Kind! Warum stehen wir in einem Kühlschrank? Und warum trage ich Glitzer?'], ['olivia', 'Mama! Du bist wieder da!'], ['ava', 'Oma! Du warst eine böse Königin! Aber die Suppe war gut.'], ['stefania', 'Die Suppe ist immer gut. So. Und wer holt jetzt den Mann aus der Dose?']] },
+    { wer: 'martin', n: 'Ritter Martins Rüstung', d: 'Die letzten Schrauben. Es sind viele.', fertig: 'Der Ritter ist frei.', intro: [['martin', 'Ihr seid da! Ich würde ja winken, aber der Arm ist festgeschraubt.'], ['ava', 'Papa, du quietschst.'], ['martin', 'Das ist ritterlich, mein Schatz.']], ende: [['bild', '🛡️💨🔩🔩🔩<br>PLING. PLING. KLONK.'], ['martin', 'FREI! Ich kann meine Nase wieder kratzen! Danke, Pandolivia, tapferste aller Pandas!'], ['ava', 'Hoch auf die Schultern, Papa! HÖHER!']] },
+  ],
+  boss: [
+    [['wolfgang', 'Die Brücke kommt nicht runter! Ich hab sie extra doppelt verschraubt. Dreifach, wo es wackelte.']],
+    [['wolfgang', 'Diese Katze! Sie sitzt den ganzen Tag auf meiner Tastatur … äh, auf meinem Zauberbuch!']],
+    [['wolfgang', 'Klee! Sie sollten die aufhalten!'], ['klee', 'Ich habe ihnen ein Formular gegeben. Sie haben es ausgefüllt. Vorbildlich.']],
+    [['wolfgang', 'Nicht die Bilder anschauen! Das ist privat! Das mit den sechs Gabeln war ein Versehen!']],
+    [['wolfgang', 'Nimm mir nicht meine Königin! Sie hat mir einen Schal gestrickt! Mir hat noch nie jemand einen Schal gestrickt!']],
+    [['wolfgang', 'Der Ritter bleibt! Er kennt so viele Witze. Schlechte zwar, aber es ist sonst so still hier.'], ['martin', 'Was macht ein Pirat am Computer?'], ['wolfgang', 'Er drückt die Enter-Taste. Hihi. ARGH! Ich meine: MUAHAHA!']],
+  ],
+  finale: [['wolfgang', 'Na schön! Nehmt ihn! Nehmt sie alle! Dann mach ich eben … dann mach ich den größten Stau der Welt!'], ['bild', '🛷🛷🛷💨<br>Er springt in seinen Schlitten.'], ['larissa', 'Oje. Heute Abend wollen doch alle nach Hause. Zum Weihnachtsessen!'], ['stefania', 'Und mein Braten ist im Ofen! Seit drei Tagen!'], ['maike', 'Olivia, wir müssen die Schlitten freibekommen. Und herausfinden, was es mit dieser Post auf sich hat.'], ['elmo', '… wuff. (Post? Welche Post? Ich weiß von gar keiner Post. Schönes Wetter heute.)']],
+  endeTitel: 'Ende des zweiten Akts', endeText: 'Stefania ist erlöst und Ritter Martin ist frei. Nur Wolfgang ist im Schneegestöber verschwunden.', weiter: ['schlitten-raus.html', 'Hinterher'],
+
+  spiel(w, i, api) {
+    const R = LOGIK.Schrauben, L = R.bau(i), S = R.start(L), F = api.farben, weg = new Set(), foto = api.foto(); let aus = false, extra = false;
+    const platte = (p, k) => { const [a, b] = EIS[p.f]; return p.t === 'c' ? `<g><circle cx="${p.x}" cy="${p.y + 3}" r="${p.r}" fill="rgba(20,20,60,.35)"/><circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="${a}" stroke="${b}" stroke-width="3"/><circle cx="${p.x}" cy="${p.y}" r="${p.r * .62}" fill="none" stroke="${b}" stroke-width="2" opacity=".5"/><path d="M${p.x - p.r * .7} ${p.y - p.r * .5}A${p.r * .86} ${p.r * .86} 0 0 1 ${p.x + p.r * .3} ${p.y - p.r * .8}" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/></g>` : `<g transform="rotate(${p.a} ${p.x} ${p.y})"><rect x="${p.x - p.w / 2}" y="${p.y - p.h / 2 + 3}" width="${p.w}" height="${p.h}" rx="13" fill="rgba(20,20,60,.35)"/><rect x="${p.x - p.w / 2}" y="${p.y - p.h / 2}" width="${p.w}" height="${p.h}" rx="13" fill="${a}" stroke="${b}" stroke-width="3"/><path d="M${p.x - p.w / 2 + 14} ${p.y - p.h * .18}h${p.w - 28}M${p.x - p.w / 2 + 14} ${p.y + p.h * .2}h${p.w - 40}" stroke="${b}" stroke-width="2" opacity=".45" stroke-linecap="round"/><path d="M${p.x - p.w / 2 + 9} ${p.y - p.h / 2 + 5}h${p.w - 18}" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"/></g>`; };
+    const schr = (s, j) => `<g class="schr" data-j="${j}" role="button" aria-label="Schraube"><circle cx="${s.x}" cy="${s.y}" r="16" fill="transparent"/><g class="kopf2"><circle cx="${s.x}" cy="${s.y + 1.5}" r="11.5" fill="rgba(0,0,30,.4)"/><circle cx="${s.x}" cy="${s.y}" r="11" fill="${F[s.c]}" stroke="#fff" stroke-width="1.6"/><path d="M${s.x - 5.5} ${s.y}h11M${s.x} ${s.y - 5.5}v11" stroke="rgba(10,10,50,.6)" stroke-width="3" stroke-linecap="round"/><path d="M${s.x - 7} ${s.y - 4}a8 8 0 0 1 6-4.6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".9"/></g></g>`;
+    w.innerHTML = `<div class="kisten"></div><div class="loecher"></div><div class="tafel"><div class="hinter">${foto ? `<img src="${foto.src}" alt="">` : FAM.face(api.wer, 170)}</div><svg viewBox="0 0 ${R.B} ${R.H}">${L.platten.map((p, k) => `<g class="pl" data-p="${k}">${platte(p, k)}${L.schrauben.map((s, j) => s.p === k ? schr(s, j) : '').join('')}</g>`).join('')}</svg></div>`;
+    const kis = w.querySelector('.kisten'), loe = w.querySelector('.loecher');
+    const malen = () => {
+      kis.innerHTML = S.kisten.map((k) => k ? `<div class="kiste" style="background:${F[k.c]};--f:${F[k.c]}">${[0, 1, 2].map((q) => `<i class="${q < k.n ? 'voll' : ''}"></i>`).join('')}</div>` : '<div class="kiste leer"></div>').join('') + (S.naechste < L.kisten.length ? `<div class="kommt">Danach<br>${L.kisten.slice(S.naechste, S.naechste + 2).map((c) => `<span style="background:${F[c]}"></span>`).join('')}</div>` : '');
+      loe.innerHTML = Array.from({ length: S.max }, (_, k) => `<div class="loch ${S.puffer[k] == null ? '' : 'voll'}" style="--f:${F[S.puffer[k]] || ''}"></div>`).join(''); api.info(`Noch ${S.rest} Schrauben`);
+    };
+    function nimm(j) {
+      const s = L.schrauben[j], el = w.querySelector(`[data-j="${j}"]`); if (aus || weg.has(j)) return false;
+      if (R.verdeckt(L, s)) { api.T.nein(); el.classList.add('nein'); setTimeout(() => el.classList.remove('nein'), 320); api.tipp('Darüber liegt noch ein Brett.'); return false; }
+      weg.add(j); const e = R.zug(S, j); api.T[e === 'kiste' ? 'gut' : 'tipp'](); el.classList.add('dreh'); setTimeout(() => { el.style.display = 'none'; }, 200);
+      if (L.schrauben.every((q, k) => q.p !== s.p || weg.has(k))) { L.platten[s.p].weg = true; setTimeout(() => w.querySelector(`[data-p="${s.p}"]`)?.classList.add('weg'), 210); }
+      malen(); if (S.rest === 0) { aus = true; api.sieg(); } else if (e === 'voll') { aus = true; api.verloren('Alle Löcher sind voll und keine passende Kiste ist offen.'); } return true;
+    }
+    w.querySelector('svg').onclick = (e) => { const q = e.target.closest('.schr'); if (q) nimm(+q.dataset.j); };
+    malen();
+    return {
+      L, S, nimm, stand: () => ({ aus, rest: S.rest }), elmo() { if (S.max >= 9) { api.tipp('Mehr Löcher passen nicht in die Wand.'); return false; } S.max += 2; aus = false; malen(); return true; },
+      ava() { if (extra || aus || S.naechste >= L.kisten.length) { api.tipp(extra ? 'Die dritte Kiste ist schon offen.' : 'Es gibt keine weitere Kiste mehr.'); return false; } extra = true; S.kisten.push({ c: L.kisten[S.naechste++], n: 0 }); R.nachschub(S); malen(); return true; },
+    };
+  },
+});
+</script>
+</body>
+</html>

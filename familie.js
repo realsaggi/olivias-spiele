@@ -107,6 +107,7 @@ window.FAM = (() => {
     hasEnc: () => !!window.FOTOS_ENC && !window.FOTOS,
     has: () => Object.keys(fotos).length > 0,
     album: () => fotos.album || [],
+    winter: () => fotos.winter || [],
     privat: () => fotos.privat || window.PRIVAT || null,
   };
 })();

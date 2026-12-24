@@ -1,0 +1,68 @@
+/* Gemeinsame Optik der drei Winterspiele. Vorbild: Leuchtschild und Bogen der Weihnachtspromenade,
+   Avas rot-weiß gepunktete Gummistiefel (Knöpfe) und ihre Ringelstrumpfhose (Fortschritt). */
+:root{--nacht:#0d1b4a;--schild:#2036a6;--schild2:#14247a;--birne:#ffd983;--schnee:#f5f9ff;--stiefel:#d8232f;--tanne:#1d6a4d;--tinte:#1c2350}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:Nunito,"Segoe UI",system-ui,sans-serif;font-weight:700;color:var(--tinte);background:var(--nacht);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--birne);outline-offset:3px}
+#szene{position:fixed;inset:0;z-index:-2}#szene svg{width:100%;height:100%;display:block}
+#flocken{position:fixed;inset:0;z-index:-1;pointer-events:none;width:100%;height:100%}
+.seite{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;overflow-y:auto;padding:12px 12px 28px}
+.seite.an{display:flex}
+/* Leuchtschild */
+.bogen{width:min(94vw,460px);margin:6px 0 4px}.bogen svg{display:block;width:100%}
+.bogen text{font-family:"Berkshire Swash","Trebuchet MS",serif;fill:#fff}
+.bogen .lampe{animation:lampe 1.6s infinite}.bogen .lampe:nth-child(2n){animation-delay:.8s}
+@keyframes lampe{50%{opacity:.45}}
+.knopf{padding:14px 28px;border-radius:999px;color:#fff;font-weight:900;font-size:19px;text-shadow:0 2px 3px #7a0d15;background:radial-gradient(circle,#fff 0 2.6px,transparent 3.2px) 0 0/18px 18px,radial-gradient(circle,#fff 0 2.6px,transparent 3.2px) 9px 9px/18px 18px,var(--stiefel);box-shadow:inset 0 0 0 5px var(--stiefel),0 5px 0 #8c111b,0 10px 20px rgba(0,0,0,.35);position:relative}
+.knopf span{background:var(--stiefel);border-radius:99px;padding:2px 12px}
+.knopf:active{transform:translateY(4px);box-shadow:inset 0 0 0 5px var(--stiefel),0 1px 0 #8c111b}
+.leise{padding:11px 18px;border-radius:14px;background:rgba(255,255,255,.92);color:var(--schild2);font-weight:800;box-shadow:0 3px 0 #b9c6ea}
+.leise:active{transform:translateY(2px);box-shadow:none}
+.reihe{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;margin:8px 0}
+.vorwort{color:#fff;text-align:center;max-width:420px;line-height:1.45;margin:4px 0 10px;text-shadow:0 1px 6px #0a1238}
+.pola{background:#fff;padding:8px 8px 30px;position:relative;box-shadow:0 10px 26px rgba(0,0,20,.45);border-radius:3px}
+.pola img{display:block;width:100%;height:100%;object-fit:cover}.pola i{position:absolute;left:4px;right:4px;bottom:6px;text-align:center;font-style:normal;font-size:12px;line-height:1.1}
+.titelbild{width:min(56vw,230px);height:min(34vh,290px);transform:rotate(-3deg);margin:8px 0 16px}
+/* Karte */
+.kopf{width:min(96vw,520px);display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:-12px;padding:12px 0 8px;z-index:3}
+.kopf h2{font-family:"Berkshire Swash",serif;font-weight:400;font-size:clamp(19px,5.6vw,26px);white-space:nowrap;color:#fff;margin:0;text-shadow:0 2px 8px #0a1238}
+.ringel{width:min(94vw,500px);height:20px;border-radius:12px;background:rgba(255,255,255,.25);overflow:hidden;margin-bottom:12px;flex:none}
+.ringel i{display:block;height:100%;border-radius:12px;background:repeating-linear-gradient(90deg,#fff 0 9px,#e23b4e 9px 18px,#fff 18px 27px,#f0962e 27px 36px,#fff 36px 45px,#3b8fd6 45px 54px,#fff 54px 63px,#7a52c4 63px 72px)}
+.kap{width:min(96vw,520px);background:var(--schnee);border-radius:26px 26px 18px 18px;padding:14px;margin:0 0 16px;box-shadow:0 8px 0 #b9cbee,0 16px 30px rgba(0,0,30,.35);flex:none}
+.kap.zu{background:#c3d0ee;box-shadow:0 8px 0 #8fa3d3}.kap.zu h3,.kap.zu p{color:#46558a}
+.kap .oben{display:flex;gap:12px;align-items:center}.kap h3{margin:0;font-size:18px;font-weight:900}.kap p{margin:2px 0 0;font-size:14px;font-weight:600;line-height:1.35}
+.kap .frost{filter:grayscale(.7) hue-rotate(170deg) brightness(1.1)}
+.stufen{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.stufe{height:54px;border-radius:14px;background:#dfe9ff;font-weight:900;font-size:18px;box-shadow:0 4px 0 #a9bde8;line-height:1.1}
+.stufe small{display:block;font-size:11px;letter-spacing:1px;color:#c98600}
+.stufe.jetzt{background:var(--stiefel);color:#fff;box-shadow:0 4px 0 #8c111b}.stufe.jetzt small{color:#ffe3a1}
+.stufe.boss{background:#e3d6fa;box-shadow:0 4px 0 #b39ada}.stufe.boss.jetzt{background:#6b42ad;box-shadow:0 4px 0 #432375}
+.stufe:disabled{opacity:.5;box-shadow:none;cursor:default}
+.fotoreihe{display:flex;gap:12px;overflow-x:auto;width:min(96vw,520px);padding:8px 6px 14px;flex:none}
+.fotoreihe .pola{width:112px;height:148px;flex:none;padding:6px 6px 26px}.fotoreihe .pola i{font-size:10px}
+/* Spiel */
+#spiel{padding:0;overflow:hidden}
+.leiste{width:100%;max-width:640px;display:flex;align-items:center;gap:8px;padding:8px 10px;color:#fff;flex:none}
+.leiste b{flex:1;font-size:16px;line-height:1.15;text-shadow:0 1px 5px #0a1238}.leiste b small{display:block;font-weight:700;font-size:12px;opacity:.9}
+.rund{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.93);font-size:20px;position:relative;flex:none;box-shadow:0 3px 0 #b9c6ea;color:var(--schild2);padding:0}
+.rund em{position:absolute;right:-3px;bottom:-4px;font:900 12px Nunito,sans-serif;background:var(--stiefel);color:#fff;border-radius:10px;padding:1px 6px}
+.rund:disabled{opacity:.45}
+#buehne{flex:1;width:100%;max-width:640px;min-height:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:0 8px 12px}
+.wackel{animation:wackel .3s}@keyframes wackel{25%{translate:-5px 0}75%{translate:5px 0}}
+#tipp{position:absolute;left:50%;top:64px;translate:-50% 0;background:var(--schild);color:#fff;padding:9px 16px;border-radius:14px;font-size:14px;text-align:center;width:max-content;max-width:88vw;box-shadow:0 0 0 2px var(--birne),0 6px 18px rgba(0,0,0,.4);opacity:0;transition:opacity .25s;pointer-events:none;z-index:20}#tipp.an{opacity:1}
+/* Fenster */
+.decke{position:fixed;inset:0;background:rgba(8,14,50,.62);display:none;align-items:center;justify-content:center;padding:14px;z-index:60}
+.decke.an{display:flex}#rede{align-items:flex-end;cursor:pointer}
+.blase{background:var(--schnee);border-radius:24px;padding:18px;width:100%;max-width:520px;display:flex;gap:16px;box-shadow:0 14px 40px rgba(0,0,0,.45);margin-bottom:max(12px,env(safe-area-inset-bottom));min-height:130px}
+.blase h4{margin:0 0 4px;color:var(--stiefel);font-size:16px}.blase p{margin:0;font-size:17px;line-height:1.42;font-weight:600}
+.blase .zauber{animation:zauber 1.6s infinite}@keyframes zauber{50%{filter:hue-rotate(120deg) saturate(1.7);transform:rotate(-5deg)}}
+.blase .bild{flex:1;text-align:center;font-size:46px;align-self:center;line-height:1.25}
+.blase .mehr{display:block;text-align:right;font-size:13px;color:#6b77a8;margin-top:8px}
+.fenster{background:var(--schnee);border-radius:28px;padding:22px 18px;max-width:380px;width:100%;text-align:center;box-shadow:0 0 0 5px var(--schild),0 0 0 8px var(--birne),0 20px 50px rgba(0,0,0,.5);max-height:94vh;overflow:auto}
+.fenster h2{font-family:"Berkshire Swash",serif;font-weight:400;font-size:30px;margin:0 0 4px;color:var(--schild2)}
+.fenster p{line-height:1.45;margin:6px 0 12px;font-weight:600}.sterne{font-size:44px;letter-spacing:6px;color:#f1b21c;line-height:1.1}.sterne s{color:#cfd9f0;text-decoration:none}
+.fenster .pola{width:200px;height:250px;margin:10px auto 16px;transform:rotate(2deg)}
+.konfetti{position:fixed;top:-20px;width:10px;height:16px;z-index:70;pointer-events:none;animation:fall linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(900deg)}}
+@media (prefers-reduced-motion:reduce){.bogen .lampe,.blase .zauber,.konfetti{animation:none}.konfetti{display:none}}

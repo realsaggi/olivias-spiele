@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1b4a">
+<title>Schlitten raus!</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛷</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Nunito:wght@600;700;800;900&display=swap">
+<link rel="stylesheet" href="winter.css?v=1">
+<style>
+.schlange{width:100%;display:flex;align-items:center;gap:8px;background:linear-gradient(#fff,#dce7ff);border-radius:18px;padding:7px 10px;box-shadow:0 5px 0 #a9bde8;min-height:58px;overflow:hidden}
+.schlange .leute{display:flex;flex:1;overflow:hidden}.schlange .leute span{margin-right:-9px;flex:none}.schlange .leute span:first-child{transform:scale(1.18);margin:0 -4px 0 4px}.schlange b{font-size:14px;white-space:nowrap}
+.halt{display:flex;gap:7px;width:100%;justify-content:center}.hp{flex:1;max-width:88px;height:62px;border-radius:12px;border:3px dashed rgba(255,255,255,.75);background:rgba(13,27,74,.35);display:flex;align-items:center;justify-content:center;position:relative}
+.wagen{width:92%;height:46px;border-radius:9px 9px 18px 18px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:17px;text-shadow:0 1px 3px rgba(0,0,0,.5);box-shadow:inset 0 5px 0 rgba(255,255,255,.35),0 5px 0 -1px #6b4a2f;animation:rein .3s}@keyframes rein{from{transform:translateY(40px);opacity:0}}
+.platzfeld{width:min(94vw,54vh,470px);border-radius:22px;background:#f3f8ff;box-shadow:0 0 0 6px #c9d9f7,0 12px 26px rgba(0,0,20,.45);overflow:hidden}.platzfeld svg{display:block;width:100%}
+.sl{cursor:pointer;transition:transform .38s cubic-bezier(.5,0,.9,.6),opacity .38s}
+</style>
+</head>
+<body>
+<script src="fotos.js" onerror="0"></script>
+<script src="fotos.enc.js?v=24"></script>
+<script src="familie.js?v=20"></script>
+<script src="winter-logik.js?v=1"></script>
+<script src="winter.js?v=1"></script>
+<script>
+'use strict';
+WINTER.start({
+  key: 'schlittenraus_v1', akt: 3, ort: 'wald', titel: 'Schlitten raus!', unter: 'Dritter Akt im Winterwald',
+  vorwort: 'Heiligabend, und alle stecken im Schlittenstau. Bring jeden Panda in den passenden Schlitten und alle nach Hause.',
+  hilfe: 'Tippe einen Schlitten an. Er fährt in Pfeilrichtung hinaus und nimmt Pandas mit gleicher Mütze mit.', elmo: 'Elmo schaufelt einen Halteplatz frei.', ava: 'Ava schiebt den passenden Schlitten aus dem Stau.',
+  start: [['bild', '🛷🌲🛷🌲🛷<br>Stau im Winterwald'], ['stefania', 'Mein Braten! Um sechs wird gegessen, und hier bewegt sich nichts!'], ['wolfgang', '(aus der Ferne) MUAHAHA! Ich hab alle Wegweiser verdreht! Und einen davon verkehrt herum!'], ['martin', 'Keine Sorge, ich regle den Verkehr. Ich habe ja schon eine Rüstung mit Reflektoren.'], ['maike', 'Olivia, du sagst an, wer fährt. Du kannst das am besten.'], ['olivia', 'Dann los. Wer zuerst in der Schlange steht, darf zuerst einsteigen!']],
+  kapitel: [
+    { wer: 'maike', n: 'Tanzbus der Pandas', d: 'Maikes Tanzgruppe will zur Weihnachtsfeier.', fertig: 'Die Tanzgruppe ist da.', intro: [['maike', 'Meine Pandas haben die Mützen schon nach Farben sortiert. Na ja. Fast.'], ['martin', 'Achtung: Ein Schlitten fährt nur, wenn sein Weg ganz frei ist.']], ende: [['maike', 'Alle da! Und keiner hat einen Schal verloren. Außer Elmo.'], ['elmo', 'Wuff. (Der Schal hatte Geschmack.)']] },
+    { wer: 'manfred', n: 'Die Nachbarschaft rollt', d: 'Manfred, Uschi und Steffen bringen Würstchen, Kuchen und einen Schneepflug.', fertig: 'Die Nachbarn sind auf dem Weg.', intro: [['manfred', 'Ich hab achtzig Würstchen dabei!'], ['uschi', 'Und ich drei Kuchen. Einen für unterwegs.'], ['steffen', 'Und ich schiebe zur Not alles beiseite.']], ende: [['steffen', 'Straße frei!'], ['manfred', 'Neunundsiebzig Würstchen. Moment mal … ELMO!']] },
+    { wer: 'larissa', n: 'Larissas Geschenkeberg', d: 'Einundfünfzig Pakete und jedes hat eine Schleife.', fertig: 'Die Geschenke sind sicher.', intro: [['larissa', 'Ein Paket ist für Wolfgang. Es ist eine Socke. Dann hat er endlich zwei.'], ['olivia', 'Larissa, das ist das Schönste, was ich heute gehört habe.']], ende: [['larissa', 'Alles heil geblieben. Aber schau, was hinten in Elmos Körbchen steckt: ein Umschlag.'], ['elmo', 'Wuff?! (Nicht aufmachen! Das ist … Hundepost!)']] },
+    { wer: 'elmo', n: 'Elmos Geheimnis', d: 'Elmo benimmt sich sehr, sehr auffällig.', fertig: 'Elmo hat alles gestanden.', intro: [['olivia', 'Elmo. Was ist das für ein Umschlag?'], ['elmo', 'Wuff … (Erst die Schlitten. Dann vielleicht. Eventuell. Mein Anwalt ist eine Katze.)'], ['mieze', 'Miau. (Ich rate meinem Mandanten zu schweigen.)']], ende: [['bild', '✉️🐾<br>„Lieber Wolfgang, feierst du Weihnachten mit uns? Deine Olivia“'], ['olivia', 'Die Einladung! Ich hab sie vor Wochen geschrieben. Sie ist nie angekommen!'], ['elmo', 'Winsel. (Ich sollte sie austragen. Aber der Kleber hat nach Leberwurst geschmeckt.)'], ['ava', 'Der arme Wolfgang! Der denkt, wir haben ihn vergessen!']] },
+    { wer: 'stefania', n: 'Stefanias Suppenexpress', d: 'Stefania kocht jetzt freiwillig für einen Wolf.', fertig: 'Die Suppe ist heiß und unterwegs.', intro: [['stefania', 'Der Junge ist nicht böse. Der ist unterzuckert. Los, wir fahren zu ihm.'], ['jan', 'Stefania, er hat dich verzaubert.'], ['stefania', 'Du hast mich auch verzaubert, Jan, und dich hab ich geheiratet.']], ende: [['stefania', 'Da oben brennt Licht. Das ist seine Höhle.'], ['martin', 'Das ist der steilste Stau, den ich je gesehen habe. Pandolivia, dein Einsatz!']] },
+    { wer: 'wolfgang', n: 'Der Weg zu Wolfgang', d: 'Der allerletzte Stau. Dahinter sitzt ein sehr stiller Wolf.', fertig: 'Wolfgang sitzt mit am Tisch.', intro: [['bild', '🏔️🕯️<br>Eine Höhle. Ein Teller. Eine einzelne Socke.'], ['ava', 'Er hat für sich ganz allein gedeckt.'], ['olivia', 'Heute nicht. Alle Schlitten hier lang!']], ende: [['olivia', 'Wolfgang! Mach auf! Wir haben dir einen Brief mitgebracht. Er ist ein bisschen angekaut.'], ['wolfgang', '… Der ist für mich? Mit meinem Namen? Und einem Herz auf dem i?'], ['ava', 'Da ist gar kein i in Wolfgang.'], ['wolfgang', 'Eben! Sie hat extra eins dazugemalt!']] },
+  ],
+  boss: [
+    [['wolfgang', 'Ihr feiert ja sowieso ohne mich! Also feiert eben im Stau!']],
+    [['wolfgang', 'Würstchen? Ich rieche Würstchen! Nein! Stark bleiben, Wolfgang! Du bist wütend!']],
+    [['wolfgang', 'Geschenke, Geschenke! Für jeden eins! Nur für mich wieder … schon gut.']],
+    [['wolfgang', 'Letzte Warnung! Kehrt um! Ich meine es ernst! Meistens!']],
+    [['wolfgang', 'Ist das … Suppe? Die mit den kleinen Nudeln? Das ist unfair!']],
+    [['wolfgang', 'Geht weg! Ich weine nicht! Mir ist nur ein ganzer Schneemann ins Auge geflogen!']],
+  ],
+  finale: [['bild', '🎄🕯️🍲🎁<br>Heiligabend, an einem sehr langen Tisch'], ['stefania', 'Setzen! Alle! Wolfgang, du kriegst den großen Teller.'], ['larissa', 'Und das hier ist für dich.'], ['wolfgang', 'Eine Socke! Jetzt hab ich ZWEI! Ein PAAR! Das ist das schönste Weihnachten meines Lebens!'], ['klee', 'Der Baum steht zwei Grad schief. … Gefällt mir.'], ['maike', 'Und jetzt wird getanzt! Wolfgang, Rumba!'], ['elmo', 'WUFF! (Und wer trägt nächstes Jahr die Einladungen aus?)'], ['bild', '„ICH!“<br>riefen alle gleichzeitig.'], ['martin', 'Liebe Pandolivia, du hast wieder einmal alle nach Hause gebracht. Danke dafür.'], ['ava', 'Frohe Weihnachten, Mama! Du bist die beste Panda-Mama der Welt!']],
+  endeTitel: 'Frohe Weihnachten, Pandolivia!', endeText: 'Alle sind zu Hause, alle sind satt, und Wolfgang trägt zwei Socken. Du hast den dritten Akt geschafft.', weiter: null,
+
+  spiel(w, i, api) {
+    const T = LOGIK.Schlitten, L = T.bau(i), S = T.start(L), F = api.farben, Q = 60; let aus = false, uhr;
+    const D = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+    const bild = (s, k) => { const l = s.l * Q - 8, b = Q - 10; let z = ''; for (let q = 0; q < s.l; q++) z += `<rect x="${-b / 2 + 9}" y="${22 + q * Q}" width="${b - 18}" height="${Q - 27}" rx="9" fill="rgba(0,0,30,.2)"/>`;
+      return `<g class="sl" data-k="${k}" role="button" aria-label="Schlitten"><g transform="translate(${s.x * Q + Q / 2} ${s.y * Q + Q / 2}) rotate(${s.d * 90}) translate(0 ${-Q / 2 + 4})"><path d="M${-b / 2 - 1} ${l}V16Q${-b / 2} -2 ${-b / 2 + 12} 2M${b / 2 + 1} ${l}V16Q${b / 2} -2 ${b / 2 - 12} 2" stroke="#6b4a2f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M${-b / 2 + 3} 20Q0 -6 ${b / 2 - 3} 20V${l - 10}a10 10 0 0 1-10 10H${-b / 2 + 13}a10 10 0 0 1-10-10z" fill="${F[s.c]}" stroke="rgba(255,255,255,.9)" stroke-width="2.5"/>${z}<path d="M0 ${l * .22}V${l * .72}M-9 ${l * .22 + 11}L0 ${l * .22}L9 ${l * .22 + 11}" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></g>`; };
+    let spur = ''; for (let y = 0; y < L.H; y++) for (let x = 0; x < L.B; x++) if ((x + y) % 2) spur += `<rect x="${x * Q}" y="${y * Q}" width="${Q}" height="${Q}" fill="#e6effd"/>`;
+    w.innerHTML = `<div class="schlange"><div class="leute"></div><b></b></div><div class="halt"></div><div class="platzfeld"><svg viewBox="0 0 ${L.B * Q} ${L.H * Q}">${spur}${L.schlitten.map(bild).join('')}</svg></div>`;
+    w.querySelector('.platzfeld').style.width = `min(94vw, ${(54 * L.B / L.H).toFixed(1)}vh, 470px)`;
+    const leute = w.querySelector('.leute'), zahl = w.querySelector('.schlange b'), halt = w.querySelector('.halt');
+    const schlange = () => { leute.innerHTML = S.q.slice(0, 16).map((c) => `<span>${WINTER.panda(F[c], 38)}</span>`).join(''); zahl.textContent = S.q.length > 16 ? `+${S.q.length - 16}` : ''; };
+    const plaetze = () => { halt.innerHTML = Array.from({ length: S.max }, (_, k) => { const p = S.park[k]; return `<div class="hp">${p ? `<div class="wagen" style="background:${F[p.c]}${p.alt ? ';animation:none' : ''}">${p.voll}/${p.platz}</div>` : ''}</div>`; }).join(''); S.park.forEach((p) => { p.alt = true; }); api.info(`${S.da.length} Schlitten im Stau, ${S.q.length} Pandas warten`); };
+    function raus(s, el) { const [dx, dy] = D[s.d]; el.style.pointerEvents = 'none'; el.style.transform = `translate(${dx * 700}px,${dy * 700}px)`; el.style.opacity = '0'; setTimeout(() => el.remove(), 400); T.raus(S, s); api.T.fahr(); plaetze(); }
+    function nimm(k) {
+      const s = L.schlitten[k], el = w.querySelector(`[data-k="${k}"]`); if (aus || !S.da.includes(s)) return false;
+      if (S.park.length >= S.max) { api.T.nein(); api.tipp('Alle Halteplätze sind besetzt.'); return false; }
+      const b = T.blocker(L, s, S.da);
+      if (b) { const [dx, dy] = D[s.d], frei = T.weg(L, s).findIndex(([x, y]) => T.zellen(b).some(([p, q]) => p === x && q === y)); el.style.transform = `translate(${dx * (frei * Q + 7)}px,${dy * (frei * Q + 7)}px)`; setTimeout(() => { el.style.transform = ''; }, 260); api.T.nein(); return false; }
+      raus(s, el); return true;
+    }
+    function takt() {
+      if (aus) return; const s = T.einsteigen(S); if (s) { api.T.plopp(); schlange(); plaetze(); if (s.voll === s.platz) api.T.gut(); return; }
+      if (!S.q.length && !S.da.length) { aus = true; return api.sieg(); } if (T.fest(S)) { aus = true; api.verloren('Alle Halteplätze sind voll und der erste Panda findet keinen passenden Schlitten.'); }
+    }
+    w.querySelector('svg').onclick = (e) => { const q = e.target.closest('.sl'); if (q) nimm(+q.dataset.k); };
+    schlange(); plaetze(); uhr = setInterval(takt, 95);
+    return {
+      L, S, nimm, stand: () => ({ aus, rest: S.q.length }), ende() { clearInterval(uhr); },
+      elmo() { if (S.max >= 7) { api.tipp('Mehr Halteplätze gibt es nicht.'); return false; } S.max++; aus = false; plaetze(); return true; },
+      ava() { const s = !aus && S.park.length < S.max && S.da.find((q) => q.c === S.q[0]); if (!s) { api.tipp('Gerade passt kein Schlitten zum ersten Panda, oder es ist kein Platz frei.'); return false; } raus(s, w.querySelector(`[data-k="${L.schlitten.indexOf(s)}"]`)); return true; },
+    };
+  },
+});
+</script>
+</body>
+</html>
