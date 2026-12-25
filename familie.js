@@ -1,4 +1,5 @@
 // Gemeinsame Figuren und Familienfotos für beide Spiele.
+// Ohne Foto erscheint die gezeichnete Trickfigur aus bilder/figuren/, fehlt auch die, das Emoji.
 // Fotos: lokal über fotos.js (window.FOTOS, wird NICHT hochgeladen),
 // online nur verschlüsselt über fotos.enc.js (window.FOTOS_ENC) + Familien-Passwort.
 window.FAM = (() => {
@@ -27,6 +28,7 @@ window.FAM = (() => {
   CH.ritter = CH.martin;
 
   let fotos = {};
+  const FIGUREN = new URL('bilder/figuren/', (document.currentScript && document.currentScript.src) || location.href).href;
 
   function face(id, size = 64, cls = '') {
     const c = CH[id] || CH.bambus;
@@ -34,7 +36,7 @@ window.FAM = (() => {
     const f = fotos[key];
     const inner = f
       ? `<img src="${f}" alt="${c.n}" style="width:100%;height:100%;object-fit:cover;object-position:50% 32%;border-radius:50%">`
-      : `<span style="font-size:${Math.round(size * 0.62)}px;line-height:1">${c.e}</span>`;
+      : `<span style="display:none;font-size:${Math.round(size * 0.62)}px;line-height:1">${c.e}</span><img src="${FIGUREN}${CH[key] ? key : 'bambus'}.webp" alt="${c.n}" onerror="this.previousSibling.style.display='';this.remove()" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
     const bw = size < 34 ? 2 : 3;
     const badge = c.b && !/nobadge/.test(cls) ? `<i style="position:absolute;right:-6px;bottom:-4px;font-style:normal;font-size:${Math.round(size * 0.34)}px">${c.b}</i>` : '';
     return `<div class="fam-face ${cls}" title="${c.n}" style="position:relative;width:${size}px;height:${size}px;border-radius:50%;background:${c.bg};display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.25);border:${bw}px solid #fff;flex:none">${inner}${badge}</div>`;
@@ -78,7 +80,7 @@ window.FAM = (() => {
     d.innerHTML = `<div style="background:#fff;border-radius:22px;padding:22px;max-width:320px;width:86%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)">
       <div style="font-size:42px">📷🔐</div>
       <h3 style="margin:6px 0 4px">Familienfotos freischalten</h3>
-      <p style="margin:0 0 12px;font-size:14px;color:#555">Mit dem Familien-Passwort erscheinen echte Gesichter statt Emojis.</p>
+      <p style="margin:0 0 12px;font-size:14px;color:#555">Mit dem Familien-Passwort erscheinen echte Gesichter statt Trickfiguren.</p>
       <input type="password" placeholder="Passwort" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:2px solid #ddd;font-size:16px">
       <p class="fam-err" style="color:#c0245c;font-size:13px;min-height:18px;margin:6px 0"></p>
       <div style="display:flex;gap:8px"><button class="fam-x" style="flex:1;padding:11px;border-radius:12px;border:0;background:#eee;font-size:15px">Später</button>

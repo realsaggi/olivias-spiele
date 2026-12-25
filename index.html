@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#e0457b">
 <title>Für Olivia</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐼</text></svg>">
+<link rel="icon" href="bilder/symbole/start.png"><link rel="apple-touch-icon" href="bilder/symbole/start.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap">
@@ -157,7 +157,9 @@ a.game{display:block;text-decoration:none;color:inherit;background:#fff;border-r
 a.game:active{transform:scale(.97)}
 .banner{position:relative;height:90px;overflow:hidden;display:flex;align-items:flex-end;padding:0 14px 10px}
 .banner h3{position:relative;z-index:2;margin:0;font-size:21px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.18),0 3px 12px rgba(0,0,0,.25)}
+.banner img.big{width:74px;height:74px;bottom:8px;border-radius:18px;border:3px solid #fff}
 .banner .big{position:absolute;right:12px;bottom:4px;font-size:52px;z-index:2;filter:drop-shadow(0 4px 4px rgba(0,0,0,.2))}
+.b-reise{height:190px;background:linear-gradient(transparent 55%,rgba(10,60,90,.75)),url(bilder/weltreise/titel.webp) center 47%/cover}.b-reise h3{font-size:26px;text-shadow:0 2px 0 #0b4a5c,0 0 12px #0b4a5c}
 .b-garden{background:radial-gradient(circle at 82% 18%,#fff3a8 0 6%,transparent 7%),linear-gradient(#8fd3ff 0 52%,#7ccc5e 52%,#4f9a3c)}
 .b-garden::before{content:"🌷🌼🌸🌻🌷🌼🌸🌻🌷🌼";position:absolute;left:0;bottom:30px;font-size:18px;letter-spacing:5px;white-space:nowrap;opacity:.9}
 .b-panda{background:radial-gradient(circle at 20% 20%,#ffd1e6,transparent 50%),linear-gradient(135deg,#c79ae6,#ff8fbf)}
@@ -285,34 +287,41 @@ footer{text-align:center;font-size:12px;color:var(--hero);text-shadow:0 1px 4px 
 
   <section id="spiele" style="margin-top:16px">
     <div class="card">
-      <h2><i class="ico" aria-hidden="true">🎄</i> Neu: Das Winterabenteuer</h2>
+      <h2><i class="ico" aria-hidden="true">✈️</i> Neu: Panda-Weltreise</h2>
+      <div class="games" style="margin-bottom:22px">
+        <a class="game" href="panda-weltreise.html">
+          <div class="banner b-reise"><h3>Panda-Weltreise</h3><img class="big" src="bilder/symbole/weltreise.png" alt=""></div>
+          <div class="txt"><p>Einmal um die Welt mit Martin, Ava und Elmo: Koffer packen, Flugzeuge ausparken, Pandas suchen und selbst fliegen. Tickets gibt es für Reisepunkte.</p><div class="prog" id="pReise"></div><span class="los">▶ Spielen</span></div>
+        </a>
+      </div>
+      <h2><i class="ico" aria-hidden="true">🎄</i> Das Winterabenteuer</h2>
       <p style="margin:0 0 12px;line-height:1.45">Der Wütende Wolfgang ist zurück! Drei Spiele, eine Geschichte, 90 Level. Fang am besten mit der Panda-Karawane an.</p>
       <div class="games" style="margin-bottom:22px">
         <a class="game" href="panda-karawane.html">
-          <div class="banner b-winter w1"><h3>Panda-Karawane</h3><span class="big">🐼</span></div>
+          <div class="banner b-winter w1"><h3>Panda-Karawane</h3><img class="big" src="bilder/symbole/karawane.png" alt=""></div>
           <div class="txt"><p>Erster Akt: Pandas tragen Eiswürfel weg und befreien Maike, Larissa und die ganze Weihnachtspromenade.</p><div class="prog" id="pKarawane"></div><span class="los">▶ Spielen</span></div>
         </a>
         <a class="game" href="schrauben-schloss.html">
-          <div class="banner b-winter w2"><h3>Schrauben-Schloss</h3><span class="big">🔩</span></div>
+          <div class="banner b-winter w2"><h3>Schrauben-Schloss</h3><img class="big" src="bilder/symbole/schloss.png" alt=""></div>
           <div class="txt"><p>Zweiter Akt: Ritter Martin steckt in seiner Rüstung fest, und Königsmutter Stefania ist verzaubert.</p><div class="prog" id="pSchloss"></div><span class="los">▶ Spielen</span></div>
         </a>
         <a class="game" href="schlitten-raus.html">
-          <div class="banner b-winter w3"><h3>Schlitten raus!</h3><span class="big">🛷</span></div>
+          <div class="banner b-winter w3"><h3>Schlitten raus!</h3><img class="big" src="bilder/symbole/schlitten.png" alt=""></div>
           <div class="txt"><p>Dritter Akt: Schlittenstau an Heiligabend. Bring alle nach Hause und lüfte Elmos Geheimnis.</p><div class="prog" id="pSchlitten"></div><span class="los">▶ Spielen</span></div>
         </a>
       </div>
       <h2><i class="ico" aria-hidden="true">🎮</i> Deine Spiele</h2>
       <div class="games">
         <a class="game g" href="olivias-garden.html">
-          <div class="banner b-garden"><h3>Olivia's Garden</h3><span class="big">🌷</span></div>
+          <div class="banner b-garden"><h3>Olivia's Garden</h3><img class="big" src="bilder/symbole/garten.png" alt=""></div>
           <div class="txt"><p>Knifflige Garten-Level lösen und aus dem verwilderten Garten ein Paradies machen.</p><div class="prog" id="pGarden"></div><span class="los">▶ Spielen</span></div>
         </a>
         <a class="game" href="panda-zauber.html">
-          <div class="banner b-panda"><h3>Panda-Zauber</h3><span class="big">🐼</span></div>
+          <div class="banner b-panda"><h3>Panda-Zauber</h3><img class="big" src="bilder/symbole/zauber.png" alt=""></div>
           <div class="txt"><p>Bonbons tauschen und Ritter Martin, Königsmutter Stefania und Ava vom Wütenden Wolfgang befreien.</p><div class="prog" id="pPanda"></div><span class="los">▶ Spielen</span></div>
         </a>
         <a class="game h" href="unser-haus.html">
-          <div class="banner b-haus"><h3>Unser Haus</h3><span class="big">🏡</span></div>
+          <div class="banner b-haus"><h3>Unser Haus</h3><img class="big" src="bilder/symbole/haus.png" alt=""></div>
           <div class="txt"><p>Zwei Jahre Familienleben: renovieren, Pool, neue Etagen – und Elmo verjagt Herrn Klee.</p><div class="prog" id="pHaus"></div><span class="los">▶ Spielen</span></div>
         </a>
       </div>
@@ -366,7 +375,7 @@ footer{text-align:center;font-size:12px;color:var(--hero);text-shadow:0 1px 4px 
 <div id="musik"><div class="kopf"><span>🎵 You're Still the One</span><button id="mPause" title="Pause">⏸</button><button id="mZu" title="Aus">✕</button></div><div id="ytWrap"><div id="yt"></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="familie.js?v=20"></script>
+<script src="familie.js?v=21"></script>
 <script src="fotos.js" onerror="void 0"></script>
 <script src="privat.js" onerror="void 0"></script>
 <script src="fotos.enc.js?v=24" onerror="void 0"></script>
@@ -697,6 +706,7 @@ function progress() {
   if (g && g.level) { const n = Object.keys(g.done || {}).length; prog('pGarden', n / 36 * 100, g.finale ? '🏆 Durchgespielt' : `Level ${g.level} · ${n} von 36`); } else prog('pGarden', 0, 'Noch nicht gespielt');
   if (p && p.unlocked) { const n = Math.min(21, p.unlocked); prog('pPanda', (n - 1) / 21 * 100, n > 21 || (p.done2 && n >= 21) ? '💝 Alles geschafft' : `Level ${n} von 21`); } else prog('pPanda', 0, 'Noch nicht gespielt');
   for (const [k, id] of [['pandakarawane_v1', 'pKarawane'], ['schraubenschloss_v1', 'pSchloss'], ['schlittenraus_v1', 'pSchlitten']]) { const w = get(k); if (w && (w.frei > 1 || w.gesehen?.start)) prog(id, (w.frei - 1) / 30 * 100, w.ende ? '🎄 Alles geschafft' : `Level ${Math.min(30, w.frei)} von 30`); else prog(id, 0, 'Noch nicht gespielt'); }
+  { const w = get('pandaweltreise_v1'), n = w ? Object.values(w.sterne || {}).reduce((a, s) => a + s.length, 0) : 0; prog('pReise', n / 23 * 100, !w || !w.gesehen?.start ? 'Noch nicht gespielt' : w.ende ? '✈️ Weltreise geschafft' : `${n} von 23 Leveln`); }
   if (h && h.week) prog('pHaus', Math.min(104, h.week - 1) / 104 * 100, h.week > 104 ? '🏡 Zwei Jahre geschafft' : `Woche ${h.week} von 104`); else prog('pHaus', 0, 'Noch nicht gespielt');
 }
 
