@@ -95,7 +95,7 @@
 
     var SZENEN = [
       { hg: 'hg-titel', dauer: 4200, klang: 523, bau: function (z) {
-          z.querySelector('.inhalt').innerHTML = '<h2>Für Olivia</h2><p>Sechs kleine Spiele 💚</p>';
+          z.querySelector('.inhalt').innerHTML = '<h2>Für Olivia</h2><p>Sieben kleine Spiele 💚</p>';
           for (var i = 0; i < 16; i++) {
             var f = document.createElement('span');
             f.className = 'fun'; f.textContent = '✨';
