@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap">
 <link rel="stylesheet" href="3d.css">
 <link rel="stylesheet" href="schoener.css">
-<link rel="stylesheet" href="edel.css?v=1">
+<link rel="stylesheet" href="edel.css?v=2">
 <style>
 *{box-sizing:border-box}
 :root{--ink:#3a1f4a;--soft:#7a5a88;--accent:#e0457b;--accent2:#6b3fa0;--card:rgba(255,255,255,.9);--line:rgba(107,63,160,.14);--hero:#fff;--heroShadow:0 3px 0 #e0457b,0 8px 18px rgba(120,0,70,.3)}
@@ -447,15 +447,72 @@ function terminHtml(t) {
     <div><div class="ti">${ICON[t.art] || '📌'} ${esc(t.titel)}</div>
     <div class="zt">${esc(w.z)}</div>
     <div class="chips">${ab ? '<span class="chip aus">fällt aus</span>' : (w.rel ? `<span class="chip in">${w.rel}</span>` : '') + (t.packliste || []).map((p) => `<span class="chip">🎒 ${esc(p)}</span>`).join('')}</div>
-    ${t.notiz ? `<div class="muted" style="margin-top:3px">${esc(t.notiz)}</div>` : ''}</div></li>`;
+    ${t.notiz ? `<div class="muted" style="margin-top:3px">${esc(t.notiz)}</div>` : ''}${t.notiz_olivia ? `<div class="muted" style="margin-top:3px">Olivia: ${esc(t.notiz_olivia)}</div>` : ''}${knoepfe(t, ab)}</div></li>`;
 }
+/* Direkt ändern: gleiche Datenbank und gleiche Regeln wie auf der Ava-Seite */
+const LIVE = { status: '', busy: '', offen: '' };
+let ICH = 'olivia'; try { ICH = localStorage.getItem('start_ich') === 'saggi' ? 'saggi' : 'olivia'; } catch (e) {}
+async function avaRuf(daten) {
+  const u = new URL(P().link_ava_seite), k = u.searchParams.get('k');
+  const r = await fetch(u.origin + u.pathname, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k, ...daten }) });
+  const j = await r.json(); if (!j.ok || !j.termine) throw new Error(j.fehler || 'Keine Antwort'); return j;
+}
+function uebernehmen(liste) {
+  const p = P(), da = new Map(p.termine.map((t) => [t.id, t]));
+  for (const n of liste) {
+    const t = da.get(n.id);
+    if (t) Object.assign(t, n, { live: true });
+    else if (n.id.startsWith('o-')) p.termine.push({ wichtig: false, ...n, live: true });
+  }
+  p.termine.sort((a, b) => (a.datum + (uhr(a.start) || '18:00')).localeCompare(b.datum + (uhr(b.start) || '18:00')));
+}
+async function ladeLive() {
+  LIVE.status = 'laedt';
+  try { uebernehmen((await avaRuf({})).termine); LIVE.status = 'ok'; } catch (e) { LIVE.status = 'fehler'; }
+  termine();
+}
+async function aendern(id, a, text) {
+  if (LIVE.busy) return;
+  LIVE.busy = id; termine();
+  try { uebernehmen((await avaRuf({ wer: ICH, a: { id, ...a } })).termine); LIVE.offen = ''; toast(text); }
+  catch (e) { toast(e.message === 'Failed to fetch' ? 'Keine Verbindung – bitte gleich noch mal' : e.message); }
+  LIVE.busy = ''; termine();
+}
+function knoepfe(t, ab) {
+  if (!t.live) return '';
+  const id = esc(t.id), b = (art, txt, kl = '') => `<button class="tk ${kl}" data-tk="${art}" data-id="${id}" ${LIVE.busy ? 'disabled' : ''}>${txt}</button>`;
+  if (LIVE.busy === t.id) return '<div class="tks"><span class="muted">⏳ Wird gespeichert …</span></div>';
+  if (ICH === 'olivia' && !t.aenderbar) return `<div class="tks">${b('fragen', ab ? '💬 Martin fragen' : '💬 Absage anfragen')}</div><div class="muted fest">🔒 Diese Woche ist seit Montag, 20 Uhr fest.</div>`;
+  const feld = (n, art, l, v) => `<label>${l}<input type="${art}" data-f="${n}" value="${esc(v || '')}"></label>`;
+  return `<div class="tks">${ab ? b('zusagen', '↩️ Findet doch statt', 'gut') : b('absagen', '✖ Absagen', 'rot') + b('zeit', '🕒 Zeit ändern')}</div>` +
+    (!ab && LIVE.offen === t.id ? `<div class="tzeit" data-form="${id}">${feld('datum', 'date', 'Tag', t.datum)}${feld('start', 'time', 'von', t.start)}${feld('ende', 'time', 'bis', t.ende)}${t.ende_datum ? feld('ende_datum', 'date', 'Ende am', t.ende_datum) : ''}<div class="tks">${b('speichern', '✔ Speichern', 'gut')}${b('zeit', 'Zurück')}</div></div>` : '');
+}
+document.addEventListener('click', (e) => {
+  const i = e.target.closest('[data-ich]');
+  if (i) { ICH = i.dataset.ich; LIVE.offen = ''; try { localStorage.setItem('start_ich', ICH); } catch (x) {} termine(); return; }
+  const k = e.target.closest('[data-tk]'); if (!k) return;
+  const id = k.dataset.id, t = P().termine.find((x) => x.id === id), art = k.dataset.tk;
+  if (!t) return;
+  const am = `${WTL[tag(t.datum).getDay()]}, ${tag(t.datum).getDate()}.${tag(t.datum).getMonth() + 1}.`;
+  if (art === 'absagen') aendern(id, { aktion: 'absagen' }, `Abgesagt: ${t.titel}`);
+  else if (art === 'zusagen') aendern(id, { aktion: 'zusagen' }, `Findet statt: ${t.titel}`);
+  else if (art === 'zeit') { LIVE.offen = LIVE.offen === id ? '' : id; termine(); }
+  else if (art === 'fragen') senden('wa', t.status === 'abgesagt' ? `Hallo Martin, kann „${t.titel}“ am ${am} doch stattfinden?` : `Hallo Martin, können wir „${t.titel}“ am ${am} absagen?`, 'Termin mit Ava');
+  else if (art === 'speichern') {
+    const a = { aktion: 'zeit' }; document.querySelectorAll('.tzeit [data-f]').forEach((x) => { a[x.dataset.f] = x.value; });
+    if (!a.datum || !a.start || !a.ende) return toast('Bitte Tag, von und bis ausfüllen');
+    if (t.ende_datum && a.datum !== t.datum && a.ende_datum === t.ende_datum) { const d = tag(a.datum); d.setDate(d.getDate() + Math.round((tag(t.ende_datum) - tag(t.datum)) / 864e5)); a.ende_datum = isoTag(d); }
+    aendern(id, a, 'Neue Zeit gespeichert');
+  }
+});
 let alleTermine = false;
 function termine() {
   const p = P();
   if (!p) { $('#termineInhalt').innerHTML = lockHtml('Termine mit Ava, Weihnachten & mehr'); $('#stand').textContent = ''; return; }
+  if (!LIVE.status && p.link_ava_seite) ladeLive();
   const k = kommende(true), liste = alleTermine ? k : k.slice(0, 4);
   $('#stand').textContent = 'aktualisiert ' + p.stand.slice(8, 10) + '.' + p.stand.slice(5, 7) + '. ' + p.stand.slice(11, 16);
-  $('#termineInhalt').innerHTML = (k.length ? `<ul class="tl">${liste.map(terminHtml).join('')}</ul>` : '<p class="muted">Gerade keine Termine eingetragen.</p>') +
+  $('#termineInhalt').innerHTML = `<div class="ich">Ich bin <button data-ich="olivia" class="${ICH === 'olivia' ? 'on' : ''}">Olivia</button><button data-ich="saggi" class="${ICH === 'saggi' ? 'on' : ''}">Martin</button><span class="muted">${LIVE.status === 'laedt' ? '⏳ Knöpfe werden geladen …' : LIVE.status === 'fehler' ? 'Ändern geht gerade nicht. Bitte Seite neu laden.' : ''}</span></div>` + (k.length ? `<ul class="tl">${liste.map(terminHtml).join('')}</ul>` : '<p class="muted">Gerade keine Termine eingetragen.</p>') +
     (k.length > 4 ? `<button class="mehr" id="mehrT">${alleTermine ? '▲ Weniger anzeigen' : `▼ Alle ${k.length} Termine der nächsten Wochen`}</button>` : '') +
     `<div class="row" style="margin-top:12px"><button class="btn b2" data-dlg="termin">＋ Termin eintragen</button><button class="btn" data-dlg="vorschlag">💬 Vorschlag</button></div>`;
   const m = $('#mehrT'); if (m) m.onclick = () => { alleTermine = !alleTermine; termine(); };
