@@ -4,7 +4,7 @@
   const { ORTE, PUNKTE } = REISE, TX = REISETEXT, SP = REISESPIELE, B = SP.B, KEY = 'pandaweltreise_v1';
   const $ = (q, w) => (w || document).querySelector(q), ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const FARBEN = ['#ff5f4f', '#ffc933', '#119fb4', '#35a566', '#8b57d1', '#f27fb4'];
-  const NADEL = { heim: [49, 18], insel: [60, 59], asien: [81, 24], afrika: [49, 39], wolken: [35, 72] };
+  const NADEL = { heim: [30, 28], insel: [57, 55], asien: [81, 24], afrika: [49, 39], wolken: [35, 72], europa: [53, 13], nordamerika: [18, 13], suedamerika: [16, 46], australien: [83, 66], antarktis: [52, 88] };
   let save, spiel = null, lauf = 0, versuche = 0, hilfen = 0, jetzt = null;
 
   /* ---- Spielstand: vor jedem Zurücksetzen wird gesichert ---- */
@@ -20,7 +20,7 @@
   const T = { tipp: () => ton(620, .08), nein: () => { ton(190, .12, 0, 'triangle'); ton(150, .15, .08, 'triangle'); }, plopp: (n = 1) => ton(560 + n * 110, .09, 0, 'sine', .06), wumm: () => { ton(180, .25, 0, 'triangle', .13, 70); ton(900, .15, .02, 'sine', .05, 1500); }, aua: () => ton(320, .3, 0, 'triangle', .1, 120), flieg: () => ton(220, .45, 0, 'triangle', .07, 640), gut: () => [784, 988, 1319].forEach((f, i) => ton(f, .22, i * .07)), sieg: () => [523, 659, 784, 1047, 1319].forEach((f, i) => ton(f, .4, i * .11, 'triangle')), verloren: () => [440, 370, 294].forEach((f, i) => ton(f, .3, i * .16, 'triangle')), stempel: () => ton(130, .2, 0, 'square', .08, 60) };
 
   /* ---- Bausteine ---- */
-  const GANZ = ['krabbe', 'fuchs', 'hyaene'];
+  const GANZ = ['krabbe', 'fuchs', 'hyaene', 'gockel', 'waschbaer', 'lama', 'kaenguru', 'pinguin'];
   const kopfbild = (w) => GANZ.includes(w) ? `<img class="ganz" src="${B(w)}" alt="">` : `<img src="bilder/figuren/${w}.webp" alt="">`;
   const zeig = (id) => document.querySelectorAll('.seite').forEach((s) => s.classList.toggle('an', s.id === id));
   const grund = (n, matt) => { $('#bg').style.backgroundImage = `url(${B(n)})`; $('#bg').classList.toggle('matt', !!matt); $('#bg').classList.remove('meer'); };
@@ -69,7 +69,7 @@
   /* ---- Titel ---- */
   function titel() {
     aufraeumen(); grund('titel'); zeig('titel'); const neu = !save.gesehen.start, sich = lies(KEY + '_sicherung');
-    $('#titel').innerHTML = `<h1 class="logo">Panda-<span>Weltreise</span></h1><div class="unten"><p>${neu ? 'Einmal um die Welt mit Martin, Ava und Elmo. Und überall: Pandas!' : save.ende ? 'Alle drei Stempel sind da. Schön war’s! Du kannst jedes Level noch einmal spielen.' : `Willkommen zurück! ${save.punkte} Reisepunkte warten auf dich.`}</p><button class="knopf" id="los">${neu ? 'Reise beginnen' : 'Weiterspielen'}</button><div class="reihe"><button class="leise" id="kino">Film ansehen</button><button class="leise" id="ton"></button><a class="leise" href="index.html#spiele">Alle Spiele</a></div>${neu ? (sich ? '<button class="leise" id="hol" style="font-size:14px">Gesicherten Stand holen</button>' : '') : '<button class="leise" id="neu" style="font-size:14px;box-shadow:none;text-decoration:underline">Von vorn beginnen</button>'}</div>`;
+    $('#titel').innerHTML = `<h1 class="logo">Panda-<span>Weltreise</span></h1><div class="unten"><p>${neu ? 'Einmal um die Welt mit Martin, Ava und Elmo. Und überall: Pandas!' : save.ende ? (fertig('antarktis') ? 'Neun Stempel, fünf Mutsterne, eine Weltreisende: du! Du kannst jedes Level noch einmal spielen.' : 'Wolfgang will noch mehr fliegen: Fünf neue Reiseziele warten auf dich!') : `Willkommen zurück! ${save.punkte} Reisepunkte warten auf dich.`}</p><button class="knopf" id="los">${neu ? 'Reise beginnen' : 'Weiterspielen'}</button><div class="reihe"><button class="leise" id="kino">Film ansehen</button><button class="leise" id="ton"></button><a class="leise" href="index.html#spiele">Alle Spiele</a></div>${neu ? (sich ? '<button class="leise" id="hol" style="font-size:14px">Gesicherten Stand holen</button>' : '') : '<button class="leise" id="neu" style="font-size:14px;box-shadow:none;text-decoration:underline">Von vorn beginnen</button>'}</div>`;
     const tk = $('#ton'), t = () => { tk.textContent = stumm() ? 'Ton ist aus' : 'Ton ist an'; }; t(); tk.onclick = () => { try { localStorage.setItem('olivia_klang_aus', stumm() ? '0' : '1'); } catch (e) {} t(); T.tipp(); };
     $('#kino').onclick = () => film();
     $('#los').onclick = () => { T.gut(); if (neu) film(() => { karte(); rede(TX.start, () => { save.gesehen.start = 1; sichern(); }); }); else karte(); };
@@ -81,7 +81,7 @@
   /* ---- Weltkarte ---- */
   function karte() {
     aufraeumen(); grund('karte'); $('#bg').style.backgroundImage = 'none'; $('#bg').classList.add('meer'); zeig('karte'); const naechster = ORTE.find((o) => !save.offen.includes(o.id)), hier = ORTE.filter((o) => save.offen.includes(o.id)).pop(), dran = fertig(hier.id) && naechster ? naechster : hier;
-    const linie = ORTE.map((o, i) => (i ? 'L' : 'M') + NADEL[o.id].join(' ')).join('');
+    const linie = ORTE.slice(0, ORTE.indexOf(dran) + 1).map((o, i) => (i ? 'L' : 'M') + NADEL[o.id].join(' ')).join('');
     $('#karte').innerHTML = `<div class="kopf"><button class="leise" id="zur">Zurück</button><h2>Weltkarte</h2>${konto()}</div><div class="welt"><img class="land" src="${B('karte')}" alt=""><svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${linie}" fill="none" stroke="#fff" stroke-width="3.500" stroke-dasharray="8 7" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg>${ORTE.map((o) => { const auf = save.offen.includes(o.id), [x, y] = NADEL[o.id], s = st(o.id).reduce((a, b) => a + b, 0); return `<button class="nadel ${auf ? '' : 'zu'} ${fertig(o.id) ? 'fertig' : ''} ${o === dran ? 'jetzt' : ''}" data-o="${o.id}" style="left:${x}%;top:${y}%"><i><img src="${B({ heim: 'flughafen' }[o.id] || o.id)}" alt=""></i><b>${TX.orte[o.id].n}<small>${auf ? `${s} von ${o.level.length * 3} Sternen` : `Ticket: ${o.preis} Punkte`}</small></b></button>`; }).join('')}${TX.bald.map(([n, x, y]) => `<div class="bald" style="left:${x}%;top:${y}%">Coming Soon<small>${n}</small></div>`).join('')}<img class="mini" src="${B('flugzeug')}" alt="" style="left:${NADEL[hier.id][0] + (NADEL[hier.id][0] > 60 ? -15 : 15)}%;top:${NADEL[hier.id][1] - 5}%"></div><button class="leise" id="pass" style="position:fixed;right:12px;bottom:max(14px,env(safe-area-inset-bottom));z-index:6">Reisepass</button>`;
     $('#zur').onclick = titel; $('#pass').onclick = pass;
     document.querySelectorAll('.nadel').forEach((b) => { b.onclick = () => { T.tipp(); const id = b.dataset.o; save.offen.includes(id) ? ziel(id) : ticket(id); }; });
@@ -126,7 +126,7 @@
   function sieg(n) {
     const { id, i } = jetzt, o = ort(id), t = TX.orte[id], s = save.sterne[id] = st(id).slice(), erst = s[i] === undefined, alt = s[i] || 0, plus = erst ? PUNKTE.sieg + (n - 1) * PUNKTE.stern : PUNKTE.nochmal + Math.max(0, n - alt) * PUNKTE.stern;
     s[i] = Math.max(alt, n); save.punkte += plus; versuche = 0; const durch = erst && s.length === o.level.length; if (durch) { save.elmo++; save.ava++; } if (durch && id === 'wolken') save.ende = true; sichern(); T.sieg(); konfetti();
-    const weiter = () => { if (durch) return rede(t.ende, () => id === 'wolken' ? finale() : t.post ? postkarte(id) : karte()); if (i + 1 < o.level.length) level(id, i + 1); else ziel(id); };
+    const weiter = () => { if (durch) return rede(t.ende, () => id === 'wolken' ? finale() : id === 'antarktis' ? finale2() : t.post ? postkarte(id) : karte()); if (i + 1 < o.level.length) level(id, i + 1); else ziel(id); };
     fenster(`<h2>${['Geschafft!', 'Prima geflogen!', 'Pandastark!'][n - 1]}</h2>${sterne(n)}<p><b>+${plus} Reisepunkte</b><br>${TX.spass[(i + n) % TX.spass.length]}</p><button class="knopf" data-a="0">Weiter</button><div class="reihe"><button class="leise" data-a="1">Zum Reiseziel</button></div>`, [weiter, durch ? weiter : () => ziel(id)]);
   }
   function verloren(x, rettbar) {
@@ -134,8 +134,10 @@
     fenster(`<img class="figur" src="${B('wolf')}" alt="Wolfgang"><h2>„Muahaha!“</h2><p>${x}</p><button class="knopf" data-a="0">Noch einmal</button><div class="reihe">${e ? `<button class="leise" data-a="1">Elmo rettet dich (${save.elmo})</button>` : ''}<button class="leise" data-a="2">Zum Reiseziel</button></div>`, [() => level(id, i), () => { if (spiel && spiel.retten()) { save.elmo--; hilfen++; sichern(); $('#hElmo em').textContent = save.elmo; $('#hElmo').disabled = !save.elmo; T.gut(); } else level(id, i); }, () => ziel(id)]);
   }
   function postkarte(id) { const t = TX.orte[id]; konfetti(); setTimeout(T.stempel, 700); fenster(`<h2>Stempel erobert!</h2><div class="post"><img src="${B(t.post)}" alt="Postkarte"><span>${t.postText}</span><div class="stempel">${t.stempel}</div></div><p>Elmo und Ava helfen dir je einmal mehr.</p><button class="knopf" data-a="0">Weiterreisen</button>`, [karte]); }
-  function finale() { konfetti(); setTimeout(konfetti, 1500); T.sieg(); const t = TX.orte.wolken; grund('wolken'); fenster(`<h2>Gewonnen!</h2><div class="post"><img src="${B('sieg')}" alt="Alle zusammen im Flugzeug"><span>${t.postText}</span></div><p>Drei Stempel, vier Postkarten und ein Wolf mit Fensterplatz. Liebe Pandolivia, du hast alle sicher um die Welt gebracht!</p><p>Fünf weitere Reiseziele sind schon in Planung: <b>Coming Soon</b>.</p><button class="knopf" data-a="0">Zur Weltkarte</button>`, [karte]); }
+  function finale() { konfetti(); setTimeout(konfetti, 1500); T.sieg(); const t = TX.orte.wolken; grund('wolken'); fenster(`<h2>Gewonnen!</h2><div class="post"><img src="${B('sieg')}" alt="Alle zusammen im Flugzeug"><span>${t.postText}</span></div><p>Drei Stempel, vier Postkarten und ein Wolf mit Fensterplatz. Liebe Pandolivia, du hast alle sicher um die Welt gebracht!</p><p>Und jetzt will Wolfgang noch mehr fliegen: <b>Fünf neue Reiseziele</b> warten auf der Karte!</p><button class="knopf" data-a="0">Zur Weltkarte</button>`, [karte]); }
+
+  function finale2() { konfetti(); setTimeout(konfetti, 1200); setTimeout(konfetti, 2600); T.sieg(); const t = TX.orte.antarktis; grund('antarktis'); fenster(`<h2>Überraschung!</h2><div class="post"><img src="${B('post_antarktis')}" alt="Schneefest mit allen unter dem Polarlicht"><span>${t.postText}</span><div class="stempel">${t.stempel}</div></div><p>Zehn Orte, fünf Mutsterne und eine Eisblumenkrone. Liebe Pandolivia, du bist jetzt offiziell <b>Weltreisende</b>!</p><button class="knopf" data-a="0">Zur Weltkarte</button>`, [karte]); }
 
   save = Object.assign(leer(), lies(KEY) || {}); titel();
-  window.WELT = { stand: () => save, level: (id, i) => { versuche = 0; level(id, i); }, karte, ziel, titel, film, pass, finale, postkarte, get spiel() { return spiel; } };
+  window.WELT = { stand: () => save, level: (id, i) => { versuche = 0; level(id, i); }, karte, ziel, titel, film, pass, finale, finale2, postkarte, get spiel() { return spiel; } };
 })();

@@ -35,6 +35,42 @@
     { id: 'wolken', preis: 600, level: [
       { art: 'stau', saat: 53, B: 9, H: 10, ziel: 25, farb: 7, plaetze: 4 },
       { art: 'flug', boss: 'wolfgang', saat: 51, v: 27, hp: 16, dichte: .5 }] },
+    // Zweite Reise: Wolfgang fliegt mit und sammelt Mutsterne
+    { id: 'europa', preis: 250, level: [
+      { art: 'flug', saat: 61, strecke: 1000, v: 27, brauch: 95, dichte: .8, moewen: 1 },
+      { art: 'match', farben: 6, steine: [6, 1, 2, 3, 0, 5], zuege: 26, ziele: { 0: 26, 5: 26 } },
+      { art: 'suche', bild: 'such_europa' },
+      { art: 'stau', saat: 63, B: 8, H: 9, ziel: 21, farb: 6, plaetze: 4 },
+      { art: 'match', farben: 6, zuege: 36, ziele: { 2: 20, kiste: 1 }, kisten: ['.......', '.......', '.......', '.......', '.k...k.', 'k.k.k.k', '.k.K.k.', 'K.k.k.K'] },
+      { art: 'match', boss: 'gockel', farben: 6, zuege: 27, hp: 225, wurf: 3, menge: 2, ziele: {} }] },
+    { id: 'nordamerika', preis: 550, level: [
+      { art: 'flug', saat: 71, strecke: 1050, v: 28, brauch: 100, dichte: .85, moewen: 1 },
+      { art: 'match', farben: 6, zuege: 30, ziele: { 1: 24, kiste: 1 }, kisten: ['.......', '.......', '.......', '.......', '.......', 'kk...kk', 'k.....k', 'K.....K'] },
+      { art: 'suche', bild: 'such_nordamerika' },
+      { art: 'stau', saat: 73, B: 9, H: 9, ziel: 23, farb: 6, plaetze: 4 },
+      { art: 'match', farben: 6, zuege: 23, ziele: { 0: 22, 2: 22, 4: 22 } },
+      { art: 'match', boss: 'waschbaer', farben: 6, zuege: 28, hp: 230, wurf: 3, menge: 3, ziele: {} }] },
+    { id: 'suedamerika', preis: 550, level: [
+      { art: 'flug', saat: 81, strecke: 1100, v: 28, brauch: 105, dichte: .9, moewen: 1 },
+      { art: 'match', farben: 6, steine: [6, 1, 2, 3, 0, 5], zuege: 28, ziele: { 1: 28, 3: 28 } },
+      { art: 'suche', bild: 'such_suedamerika' },
+      { art: 'stau', saat: 83, B: 9, H: 9, ziel: 24, farb: 7, plaetze: 4 },
+      { art: 'match', farben: 6, zuege: 26, ziele: { 4: 18, kiste: 1 }, kisten: ['.......', '.......', '.......', '..kkk..', '.k...k.', 'k.K.K.k', '.k...k.', '..kkk..'] },
+      { art: 'match', boss: 'lama', farben: 6, zuege: 28, hp: 235, wurf: 2, menge: 2, ziele: {} }] },
+    { id: 'australien', preis: 550, level: [
+      { art: 'flug', saat: 91, strecke: 1150, v: 29, brauch: 110, dichte: .9, moewen: 1 },
+      { art: 'match', farben: 6, zuege: 32, ziele: { 0: 20, 5: 20, kiste: 1 }, kisten: ['.......', '.......', '.......', '.......', '.......', 'k..k..k', 'K.k.k.K', 'k..k..k'] },
+      { art: 'suche', bild: 'such_australien' },
+      { art: 'stau', saat: 93, B: 9, H: 10, ziel: 25, farb: 7, plaetze: 4 },
+      { art: 'match', farben: 6, zuege: 36, ziele: { kiste: 1 }, kisten: ['.......', '.......', '.......', '.......', 'k.....k', 'kK...Kk', 'k.k.k.k', 'K.k.k.K'] },
+      { art: 'match', boss: 'kaenguru', farben: 6, zuege: 29, hp: 240, wurf: 2, menge: 2, ziele: {} }] },
+    { id: 'antarktis', preis: 550, level: [
+      { art: 'flug', saat: 101, strecke: 1200, v: 30, brauch: 115, dichte: .95, moewen: 1 },
+      { art: 'match', farben: 6, zuege: 26, ziele: { 1: 24, 2: 24, 5: 24 } },
+      { art: 'suche', bild: 'such_antarktis' },
+      { art: 'stau', saat: 103, B: 9, H: 10, ziel: 26, farb: 7, plaetze: 4 },
+      { art: 'match', farben: 6, zuege: 38, ziele: { 3: 18, kiste: 1 }, kisten: ['.......', '.......', '.......', 'K.....K', 'kk.k.kk', 'k.K.K.k', '.k.k.k.', 'K..K..K'] },
+      { art: 'match', boss: 'pinguin', farben: 6, zuege: 30, hp: 250, wurf: 2, menge: 2, ziele: {} }] },
   ];
 
   // Kistenziel = so viele Kisten, wie der Plan enthält

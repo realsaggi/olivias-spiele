@@ -1,0 +1,22 @@
+/* Panda-Nacht: realistischer Look passend zu Saggis Desktop. Nur Aussehen der Startseite, keine Logik. */
+.ico3{width:42px;height:42px;border-radius:12px;flex:none;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 5px 12px rgba(30,10,60,.35)}
+.edel #bg{background:#0b0a24 url(bilder/start/panda_hoch.webp) center bottom/cover no-repeat!important}
+@media(min-aspect-ratio:1/1){.edel #bg{background-image:url(bilder/start/panda_quer.webp)!important;background-position:right bottom!important}}
+.edel #bg::before,.edel #bg::after{display:none}
+.edel{--card:rgba(255,250,253,.93);--line:rgba(180,130,60,.28);background:#0b0a24}
+.edel header{min-height:calc(100svh - 96px);display:flex;flex-direction:column;align-items:center}
+.edel h1{color:#ffe9c4;background:linear-gradient(#fff6df,#f3c874 60%,#d99a3e);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 3px 10px rgba(0,0,0,.65));padding:0 .12em}
+.edel .gruss{text-shadow:0 2px 10px #000}
+.edel .top{background:rgba(16,11,42,.72);box-shadow:0 1px 0 rgba(243,200,116,.35),0 8px 24px rgba(0,0,0,.35)}
+.edel .top nav a{background:rgba(255,255,255,.12);color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.14) inset}
+.edel .top nav a.spiele,.edel .zuspiel{background:linear-gradient(160deg,#f0508c,#a81e5c 60%,#7a1450);box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 0 0 1px rgba(243,200,116,.6),0 10px 24px rgba(0,0,0,.5)}
+.edel .ic:not(.on){background:linear-gradient(#fff,#f1dff0)}
+.edel .card{border:1px solid rgba(243,200,116,.65)}
+.edel .floaty{opacity:.35;font-size:15px}
+.edel footer{color:#f6dfb6}
+@media(min-aspect-ratio:1/1){.edel header{min-height:0;padding-bottom:20px}}
+.edel .gruss{color:#3a1f4a;text-shadow:none}
+.edel #polas,.edel #polas small,.edel #polas p,.edel header small{color:#f6dfb6!important;text-shadow:0 1px 6px #000}
+.edel .card h2,.edel .card h3{text-shadow:none}
+@media(max-aspect-ratio:1/1){.edel .faces{margin-bottom:0}.edel #polas{margin-top:max(230px,calc(100svh - 385px))}}
+.edel header .hint{color:#f6dfb6!important;opacity:1;text-shadow:0 1px 6px #000}

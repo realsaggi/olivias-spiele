@@ -38,8 +38,8 @@
     { dauer: 55, takt: 4.2, wer: ['jan', 'wolfgang', 'ava'], helfer: 1 },
     { dauer: 60, takt: 3.9, wer: ['jan', 'stefania', 'wolfgang'], helfer: 1 },
     { dauer: 65, takt: 3.6, wer: ['jan', 'stefania', 'wolfgang', 'ava'], helfer: 2 },
-    { dauer: 70, takt: 3.3, wer: ['jan', 'stefania', 'wolfgang', 'ava'], helfer: 2 },
-    { dauer: 80, takt: 3, wer: ['jan', 'stefania', 'wolfgang', 'ava'], helfer: 2 },
+    { dauer: 70, takt: 3.4, wer: ['jan', 'stefania', 'wolfgang', 'ava'], helfer: 3 },
+    { dauer: 75, takt: 3.3, wer: ['jan', 'stefania', 'wolfgang', 'ava'], helfer: 3 },
   ];
   const Haus = {
     DINGE, WER, ORT, TEMPO: 48, HAND: 2,

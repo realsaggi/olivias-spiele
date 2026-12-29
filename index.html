@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#e0457b">
+<meta name="theme-color" content="#120d2e">
 <title>Für Olivia</title>
-<link rel="icon" href="bilder/symbole/start.png"><link rel="apple-touch-icon" href="bilder/symbole/start.png">
+<link rel="icon" href="bilder/start/icon.png"><link rel="apple-touch-icon" href="bilder/start/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap">
 <link rel="stylesheet" href="3d.css">
 <link rel="stylesheet" href="schoener.css">
+<link rel="stylesheet" href="edel.css?v=1">
 <style>
 *{box-sizing:border-box}
 :root{--ink:#3a1f4a;--soft:#7a5a88;--accent:#e0457b;--accent2:#6b3fa0;--card:rgba(255,255,255,.9);--line:rgba(107,63,160,.14);--hero:#fff;--heroShadow:0 3px 0 #e0457b,0 8px 18px rgba(120,0,70,.3)}
@@ -244,39 +245,39 @@ footer{text-align:center;font-size:12px;color:var(--hero);text-shadow:0 1px 4px 
   <div class="layout">
     <div class="col">
       <section class="card" id="termine">
-        <h2><i class="ico" aria-hidden="true">📅</i> Nächste Termine mit Ava <small id="stand"></small></h2>
+        <h2><img class="ico3" src="bilder/start/termine.webp" alt=""> Nächste Termine mit Ava <small id="stand"></small></h2>
         <div id="termineInhalt"></div>
       </section>
 
       <section class="card" id="wetter">
-        <h2><i class="ico" aria-hidden="true">🌦️</i> Wetter & was Ava anzieht <small>antippen für andere Tage</small></h2>
+        <h2><img class="ico3" src="bilder/start/wetter.webp" alt=""> Wetter & was Ava anzieht <small>antippen für andere Tage</small></h2>
         <div id="wetterInhalt"></div>
       </section>
 
       <section class="card" id="fotos">
-        <h2><i class="ico" aria-hidden="true">📷</i> Unser Fotoalbum <small id="fotoZahl"></small></h2>
+        <h2><img class="ico3" src="bilder/start/foto.webp" alt=""> Unser Fotoalbum <small id="fotoZahl"></small></h2>
         <div id="fotosInhalt"></div>
       </section>
 
       <section class="card" id="vereinbarung">
-        <h2><i class="ico" aria-hidden="true">🤝</i> Elternvereinbarung</h2>
+        <h2><img class="ico3" src="bilder/start/vereinbarung.webp" alt=""> Elternvereinbarung</h2>
         <div id="vereinbarungInhalt"></div>
       </section>
     </div>
 
     <aside class="col side">
       <section class="card" id="zaehler">
-        <h2><i class="ico" aria-hidden="true">⏳</i> Unsere Tage</h2>
+        <h2><img class="ico3" src="bilder/start/tage.webp" alt=""> Unsere Tage</h2>
         <div class="zaehler" id="zaehlerInhalt"></div>
       </section>
 
       <section class="card" id="jahr">
-        <h2><i class="ico" aria-hidden="true">💞</i> <span id="jahrTitel">2026 zusammen</span></h2>
+        <h2><img class="ico3" src="bilder/start/herz.webp" alt=""> <span id="jahrTitel">2026 zusammen</span></h2>
         <div id="jahrInhalt"></div>
       </section>
 
       <section class="card" id="rad">
-        <h2><i class="ico" aria-hidden="true">🎡</i> Was machen wir als Nächstes?</h2>
+        <h2><img class="ico3" src="bilder/start/rad.webp" alt=""> Was machen wir als Nächstes?</h2>
         <div class="radbox">
           <div class="modi" id="modi"></div>
           <div class="rad"><span class="zeiger">🔻</span><svg id="radSvg" viewBox="-100 -100 200 200"></svg><button class="mitte" id="drehen">Drehen</button></div>
@@ -286,7 +287,7 @@ footer{text-align:center;font-size:12px;color:var(--hero);text-shadow:0 1px 4px 
       </section>
 
       <section class="card" id="wuensche">
-        <h2><i class="ico" aria-hidden="true">💬</i> Wünsche & Vorschläge</h2>
+        <h2><img class="ico3" src="bilder/start/wunsch.webp" alt=""> Wünsche & Vorschläge</h2>
         <p class="muted" style="margin:0 0 10px">Du möchtest etwas anders haben – mit Ava, beim Umgang, bei den Zeiten oder sonst etwas? Schreib es einfach hier rein, ich bekomme es sofort.</p>
         <div class="row"><button class="btn" data-dlg="vorschlag">💬 Vorschlag schreiben</button><button class="btn b2" data-dlg="termin">＋ Termin eintragen</button></div>
       </section>
@@ -295,7 +296,7 @@ footer{text-align:center;font-size:12px;color:var(--hero);text-shadow:0 1px 4px 
 
   <section id="spiele" style="margin-top:16px">
     <div class="card">
-      <h2><i class="ico" aria-hidden="true">🎮</i> Deine Spiele</h2>
+      <h2><img class="ico3" src="bilder/start/spiele.webp" alt=""> Deine Spiele</h2>
       <a class="weiter" id="weiter" hidden></a>
       <h3 class="gruppe">Neu in den Ferien</h3>
       <div class="kacheln">
@@ -307,7 +308,7 @@ footer{text-align:center;font-size:12px;color:var(--hero);text-shadow:0 1px 4px 
       <div class="kacheln">
         <a class="kachel" href="panda-zauber.html"><span class="bild"><img src="bilder/symbole/zauber.png" alt="" loading="lazy"><em>3 neue Level</em></span><b>Panda-Zauber</b><small>Bonbons tauschen, alle befreien</small><span class="prog" id="pPanda"></span></a>
         <a class="kachel" href="olivias-garden.html"><span class="bild"><img src="bilder/symbole/garten.png" alt="" loading="lazy"></span><b>Olivia’s Garden</b><small>Aus Wildnis wird ein Paradies</small><span class="prog" id="pGarden"></span></a>
-        <a class="kachel" href="panda-weltreise.html"><span class="bild"><img src="bilder/symbole/weltreise.png" alt="" loading="lazy"></span><b>Panda-Weltreise</b><small>Koffer, Flugzeuge, versteckte Pandas</small><span class="prog" id="pReise"></span></a>
+        <a class="kachel" href="panda-weltreise.html"><span class="bild"><img src="bilder/symbole/weltreise.png" alt="" loading="lazy"><em>5 neue Länder</em></span><b>Panda-Weltreise</b><small>Jetzt um die ganze Welt, mit Wolfgang</small><span class="prog" id="pReise"></span></a>
       </div>
       <h3 class="gruppe">Knobeln und bauen</h3>
       <div class="kacheln">
@@ -383,8 +384,9 @@ const tageBis = (d) => Math.round((tag(isoTag(d)) - heute0()) / 864e5);
 const uhr = (s) => /^\d\d:\d\d$/.test(s || '') ? s : null;
 const P = () => FAM.privat();
 
-/* ---------- Hintergründe: jedes Mal ein anderer ---------- */
+/* ---------- Hintergründe: Start mit der Panda-Nacht, weitere über 🎨 ---------- */
 const THEMES = [
+  { n: 'Panda-Nacht', edel: true, bg: '', fl: ['✨', '💫'], dark: true },
   { n: 'Rosé', bg: 'radial-gradient(circle at 15% 0,#ffe3f1 0,transparent 45%),radial-gradient(circle at 100% 30%,#e3f4ff 0,transparent 40%),linear-gradient(#ffd3e6,#d9f0dc)', fl: ['🐼', '🌷', '🍬', '🌸', '⭐'] },
   { n: 'Bambus', bg: 'repeating-linear-gradient(90deg,transparent 0 60px,rgba(80,160,80,.18) 60px 68px,transparent 68px 130px),linear-gradient(160deg,#e6f7d9,#bfe6b0 60%,#8ccf8a)', fl: ['🐼', '🎋', '🍃', '🐾'] },
   { n: 'Winterzauber', bg: 'radial-gradient(circle at 80% 10%,rgba(255,255,255,.35),transparent 40%),linear-gradient(#1d3b72,#4a6fb3 55%,#b9d3f2)', fl: ['❄️', '⛄', '✨', '🎄', '⭐'], dark: true },
@@ -400,18 +402,13 @@ function setTheme(i) {
   const al = FAM.album();
   if (THEMES[i].foto && !al.length) i = (i + 1) % THEMES.length;
   themeIdx = i; const t = THEMES[i];
-  $('#bg').style.background = t.bg;
+  $('#bg').style.background = t.bg; document.body.classList.toggle('edel', !!t.edel);
   const bp = $('#bgPhoto');
   if (t.foto) { bp.style.backgroundImage = `url(${al[Math.floor(Math.random() * al.length)].src})`; bp.style.opacity = .85; } else bp.style.opacity = 0;
   document.documentElement.style.setProperty('--heroShadow', t.dark || t.foto ? '0 2px 10px rgba(0,0,0,.45)' : '0 3px 0 #e0457b,0 8px 18px rgba(120,0,70,.3)');
   document.querySelectorAll('.floaty').forEach((e) => e.remove());
-  for (let k = 0; k < 11; k++) { const s = document.createElement('span'); s.className = 'floaty'; s.textContent = t.fl[k % t.fl.length]; s.style.left = Math.random() * 100 + 'vw'; s.style.animationDuration = 16 + Math.random() * 14 + 's'; s.style.animationDelay = -Math.random() * 30 + 's'; document.body.appendChild(s); }
+  for (let k = 0; k < (t.edel ? 5 : 11); k++) { const s = document.createElement('span'); s.className = 'floaty'; s.textContent = t.fl[k % t.fl.length]; s.style.left = Math.random() * 100 + 'vw'; s.style.animationDuration = 16 + Math.random() * 14 + 's'; s.style.animationDelay = -Math.random() * 30 + 's'; document.body.appendChild(s); }
   try { localStorage.setItem('start_theme', i); } catch (e) {}
-}
-function zufallsTheme() {
-  let alt = -1; try { alt = +localStorage.getItem('start_theme'); } catch (e) {}
-  let i; do { i = Math.floor(Math.random() * THEMES.length); } while (i === alt);
-  setTheme(i);
 }
 $('#btnBg').onclick = () => { setTheme((themeIdx + 1) % THEMES.length); toast('🎨 ' + THEMES[themeIdx].n); };
 
@@ -711,7 +708,7 @@ function progress() {
   if (g && g.level) { const n = Object.keys(g.done || {}).length; prog('pGarden', n / 36 * 100, g.finale ? '🏆 Durchgespielt' : `Level ${g.level} · ${n} von 36`); } else prog('pGarden', 0, 'Noch nicht gespielt');
   if (p && p.unlocked) { const n = Math.min(25, p.unlocked); prog('pPanda', (n - 1) / 24 * 100, n > 24 ? '🎆 Alles geschafft' : `Level ${n} von 24`); } else prog('pPanda', 0, 'Noch nicht gespielt');
   for (const [k, id] of [['pandakarawane_v1', 'pKarawane'], ['schraubenschloss_v1', 'pSchloss'], ['schlittenraus_v1', 'pSchlitten']]) { const w = get(k); if (w && (w.frei > 1 || w.gesehen?.start)) prog(id, (w.frei - 1) / 30 * 100, w.ende ? '🎄 Alles geschafft' : `Level ${Math.min(30, w.frei)} von 30`); else prog(id, 0, 'Noch nicht gespielt'); }
-  { const w = get('pandaweltreise_v1'), n = w ? Object.values(w.sterne || {}).reduce((a, s) => a + s.length, 0) : 0; prog('pReise', n / 23 * 100, !w || !w.gesehen?.start ? 'Noch nicht gespielt' : w.ende ? '✈️ Weltreise geschafft' : `${n} von 23 Leveln`); }
+  { const w = get('pandaweltreise_v1'), n = w ? Object.values(w.sterne || {}).reduce((a, s) => a + s.length, 0) : 0; prog('pReise', n / 53 * 100, !w || !w.gesehen?.start ? 'Noch nicht gespielt' : n >= 53 ? '✈️ Weltreise geschafft' : `${n} von 53 Leveln`); }
   for (const [k, id, n] of [['phoenixsee_v1', 'pSee', 12], ['weihnachtsquest_v1', 'pQuest', 8], ['avasquest_v1', 'pAva', 11]]) { const w = get(k), m = w ? (w.sterne || []).length : 0; prog(id, m / n * 100, w && w.ende ? '⭐ Alles geschafft' : m ? `${m} von ${n} Leveln` : 'Noch nicht gespielt'); }
   weiterspielen();
   if (h && h.week) prog('pHaus', Math.min(104, h.week - 1) / 104 * 100, h.week > 104 ? '🏡 Zwei Jahre geschafft' : `Woche ${h.week} von 104`); else prog('pHaus', 0, 'Noch nicht gespielt');
@@ -719,7 +716,7 @@ function progress() {
 
 /* ---------- Start ---------- */
 function alles() { kopf(); termine(); wetter(); fotos(); vereinbarung(); zaehler(); jahr(); }
-zufallsTheme(); radZeichnen(); progress(); alles();
+setTheme(0); radZeichnen(); progress(); alles();
 function privatFrischLaden() {
   return new Promise((fertig) => {
     if (window.PRIVAT) return fertig();               // lokal: privat.js liegt unverschlüsselt vor
@@ -743,7 +740,7 @@ if ('IntersectionObserver' in window) {
 </script>
 <script src="album.js"></script>
 <script src="musik.js"></script>
-<script src="film.js?v=4"></script>
+<script src="film.js?v=5"></script>
 <script src="schoener.js"></script>
 <script src="klang.js?v=2"></script>
 <script>try { OLIVIA.album.aufbauen(); } catch (e) {}</script>
