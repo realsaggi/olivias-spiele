@@ -3,7 +3,9 @@ window.REISESPIELE = (() => {
   'use strict';
   const { Match, Stau, Flug, zufall } = REISE;
   const FARBEN = ['#e5394b', '#2f7be0', '#f6b81f', '#2ea56a', '#8b57d1', '#f27fb4', '#f08327'];
-  const B = (n) => `bilder/weltreise/${n}.webp`;
+  const B = window.REISEBILD || ((n) => `bilder/weltreise/${n}.webp`);
+  // Sprüche; andere Spiele (feier.js) setzen eigene über window.REISEWORTE
+  const WORTE = Object.assign({ kette: ['Pandastark!', 'Was für eine Kette!', 'Wolfgang staunt!'], wurf: 'schickt Wölkchen!', mischt: 'Kein Zug mehr möglich. Meister Bambus mischt neu.', leer: 'Keine Züge mehr. Der Koffer geht noch nicht zu.', kreuz: 'Tippe auf ein Feld. Elmo buddelt dort alles frei.', reihe: 'Tippe auf eine Reihe. Ava räumt sie mit HAIJA ab.' }, window.REISEWORTE);
   const warte = (ms) => new Promise((r) => setTimeout(r, ms));
   const STEIN = ['t0', 't1', 't2', 't3', 't4', 't5', 't6'], NAMEN = { h: 's_flieger', v: 's_flieger', bombe: 's_paket', globus: 's_globus' };
 
@@ -48,15 +50,15 @@ window.REISESPIELE = (() => {
         if (s.wirkung.length) api.T.wumm(); else api.T.plopp(n); if (gegner) { gegner.classList.remove('autsch'); gegner.offsetWidth; gegner.classList.add('autsch'); }
         await warte(200); if (!api.lebt()) return; zeige(s.vorher, false); await warte(30); zeige(s.nachher, true); await warte(260);
       }
-      if (n > 3) api.tipp(['Pandastark!', 'Was für eine Kette!', 'Wolfgang staunt!'][n % 3], 1200);
+      if (n > 3) api.tipp(WORTE.kette[n % 3], 1200);
     }
     async function nach(schritte, zug) {
       zu = true; clearTimeout(hinweisT); br.querySelectorAll('.hinweis').forEach((e) => e.classList.remove('hinweis'));
       await spiele(schritte); if (!api.lebt()) return; kopf();
       if (Match.gewonnen(S)) { aus = true; return api.sieg(S.zuege > 4 ? 3 : S.zuege > 1 ? 2 : 1); }
-      if (zug && S.bosszug) { api.T.nein(); api.tipp(`${api.name(L.boss)} schickt Wölkchen!`, 1300); zeige(S.bosszug.nachher, false); await warte(320); if (!api.lebt()) return; }
-      if (zug && S.gemischt) { api.tipp('Kein Zug mehr möglich. Meister Bambus mischt neu.'); zeige(S.gemischtBild, false); await warte(350); if (!api.lebt()) return; }
-      if (S.zuege <= 0) { aus = true; return api.verloren(L.boss ? `${api.name(L.boss)} hat noch ${S.hp} Laune übrig, aber du keine Züge mehr.` : 'Keine Züge mehr. Der Koffer geht noch nicht zu.'); }
+      if (zug && S.bosszug) { api.T.nein(); api.tipp(`${api.name(L.boss)} ${WORTE.wurf}`, 1300); zeige(S.bosszug.nachher, false); await warte(320); if (!api.lebt()) return; }
+      if (zug && S.gemischt) { api.tipp(WORTE.mischt); zeige(S.gemischtBild, false); await warte(350); if (!api.lebt()) return; }
+      if (S.zuege <= 0) { aus = true; return api.verloren(L.boss ? `${api.name(L.boss)} hat noch ${S.hp} Laune übrig, aber du keine Züge mehr.` : WORTE.leer); }
       zu = false; hinweis();
     }
     function hinweis() { clearTimeout(hinweisT); hinweisT = setTimeout(() => { if (zu || aus || !api.lebt()) return; const z = Match.zuegeListe(S)[0]; if (z) z.forEach((k) => els.get(S.g[k].id).classList.add('hinweis')); }, 9000); }
@@ -77,7 +79,7 @@ window.REISESPIELE = (() => {
     br.onpointermove = (e) => { if (!ab || modus) return; const dx = e.clientX - ab.x, dy = e.clientY - ab.y; if (Math.max(Math.abs(dx), Math.abs(dy)) < C * .38) return; const k = ab.k, x = k % X, y = Math.floor(k / X); ab = null; const u = Math.abs(dx) > Math.abs(dy) ? x + Math.sign(dx) : x, v = u !== x || Math.abs(dx) > Math.abs(dy) ? y : y + Math.sign(dy); if (u >= 0 && v >= 0 && u < X && v < Y) versuch(k, v * X + u); };
     br.onpointerup = () => { if (ab) { const k = ab.k; ab = null; tippe(k); } }; br.onpointercancel = () => { ab = null; };
     zeige(S.g, false); kopf(); hinweis();
-    const waehle = (a) => { if (zu || aus) return false; modus = modus === a ? null : a; api.scharf(modus); if (modus) api.tipp(a === 'elmo' ? 'Tippe auf ein Feld. Elmo buddelt dort alles frei.' : 'Tippe auf eine Reihe. Ava räumt sie mit HAIJA ab.'); return false; };
+    const waehle = (a) => { if (zu || aus) return false; modus = modus === a ? null : a; api.scharf(modus); if (modus) api.tipp(a === 'elmo' ? WORTE.kreuz : WORTE.reihe); return false; };
     return { S, versuch, tippe, frei: () => !zu && !aus, elmo: () => waehle('elmo'), ava: () => waehle('ava'), retten() { S.zuege += 5; aus = zu = false; kopf(); hinweis(); return true; }, ende() { clearTimeout(hinweisT); } };
   }
 

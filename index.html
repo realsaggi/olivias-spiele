@@ -151,6 +151,14 @@ details li{font-size:14px;margin:4px 0}
 .idee{min-height:48px;text-align:center;font-weight:900;font-size:17px}
 
 /* Spiele */
+.gruppe{margin:18px 2px 9px;font-size:18px;color:var(--pflaume,#5b2a86)}
+.kacheln{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media(min-width:700px){.kacheln{grid-template-columns:repeat(4,1fr)}}
+.kachel{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:#fff;border-radius:22px;padding:9px 9px 11px;box-shadow:0 4px 0 rgba(91,42,134,.14),0 14px 24px -14px rgba(91,42,134,.5);transition:transform .15s}.kachel:active{transform:translateY(3px)}.kachel:focus-visible,.weiter:focus-visible,.stift:focus-visible{outline:3px solid #f5b83d;outline-offset:2px}
+.kachel .bild{position:relative;display:block}.kachel img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:17px}.kachel em{position:absolute;left:7px;top:7px;background:#e0457b;color:#fff;font:700 13px Fredoka,Nunito,sans-serif;padding:4px 10px;border-radius:99px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.kachel>b{font:600 17px/1.15 Fredoka,Nunito,sans-serif;color:var(--pflaume,#5b2a86);margin:9px 3px 3px}.kachel>small{font-size:13px;line-height:1.3;margin:0 3px;flex:1}.kachel .prog{margin:8px 3px 0;flex-wrap:wrap;gap:4px}
+.weiter{display:flex;align-items:center;gap:13px;text-decoration:none;color:#fff;background:linear-gradient(100deg,#8a4fc0,#e0457b);border-radius:22px;padding:10px 16px 10px 10px;box-shadow:0 4px 0 rgba(91,42,134,.35)}.weiter[hidden]{display:none}.weiter img{width:62px;height:62px;border-radius:16px;border:3px solid #fff}.weiter span{flex:1}.weiter small{display:block;font-size:13px}.weiter b{font:600 20px/1.15 Fredoka,Nunito,sans-serif}.weiter i{font-style:normal;font-size:22px}
+.regel.mit{position:relative;padding-right:60px}.stift{position:absolute;right:8px;top:50%;margin-top:-22px;width:44px;height:44px;border:0;border-radius:14px;background:#f3e8fb;font-size:19px;cursor:pointer;display:grid;place-items:center;text-decoration:none}
+.vor{margin:12px 2px 8px;font-size:16px}.schnell{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.schnell>*{border:0;font:600 13.5px/1.2 Fredoka,Nunito,sans-serif;color:var(--pflaume,#5b2a86);background:#f3e8fb;border-radius:16px;padding:10px 4px;text-align:center;text-decoration:none;cursor:pointer}.schnell i{display:block;font-style:normal;font-size:24px;margin-bottom:3px}
 .games{display:grid;grid-template-columns:1fr;gap:12px}
 @media(min-width:700px){.games{grid-template-columns:1fr 1fr 1fr}}
 a.game{display:block;text-decoration:none;color:inherit;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 8px 20px rgba(60,0,60,.14);transition:transform .15s}
@@ -287,43 +295,26 @@ footer{text-align:center;font-size:12px;color:var(--hero);text-shadow:0 1px 4px 
 
   <section id="spiele" style="margin-top:16px">
     <div class="card">
-      <h2><i class="ico" aria-hidden="true">✈️</i> Neu: Panda-Weltreise</h2>
-      <div class="games" style="margin-bottom:22px">
-        <a class="game" href="panda-weltreise.html">
-          <div class="banner b-reise"><h3>Panda-Weltreise</h3><img class="big" src="bilder/symbole/weltreise.png" alt=""></div>
-          <div class="txt"><p>Einmal um die Welt mit Martin, Ava und Elmo: Koffer packen, Flugzeuge ausparken, Pandas suchen und selbst fliegen. Tickets gibt es für Reisepunkte.</p><div class="prog" id="pReise"></div><span class="los">▶ Spielen</span></div>
-        </a>
-      </div>
-      <h2><i class="ico" aria-hidden="true">🎄</i> Das Winterabenteuer</h2>
-      <p style="margin:0 0 12px;line-height:1.45">Der Wütende Wolfgang ist zurück! Drei Spiele, eine Geschichte, 90 Level. Fang am besten mit der Panda-Karawane an.</p>
-      <div class="games" style="margin-bottom:22px">
-        <a class="game" href="panda-karawane.html">
-          <div class="banner b-winter w1"><h3>Panda-Karawane</h3><img class="big" src="bilder/symbole/karawane.png" alt=""></div>
-          <div class="txt"><p>Erster Akt: Pandas tragen Eiswürfel weg und befreien Maike, Larissa und die ganze Weihnachtspromenade.</p><div class="prog" id="pKarawane"></div><span class="los">▶ Spielen</span></div>
-        </a>
-        <a class="game" href="schrauben-schloss.html">
-          <div class="banner b-winter w2"><h3>Schrauben-Schloss</h3><img class="big" src="bilder/symbole/schloss.png" alt=""></div>
-          <div class="txt"><p>Zweiter Akt: Ritter Martin steckt in seiner Rüstung fest, und Königsmutter Stefania ist verzaubert.</p><div class="prog" id="pSchloss"></div><span class="los">▶ Spielen</span></div>
-        </a>
-        <a class="game" href="schlitten-raus.html">
-          <div class="banner b-winter w3"><h3>Schlitten raus!</h3><img class="big" src="bilder/symbole/schlitten.png" alt=""></div>
-          <div class="txt"><p>Dritter Akt: Schlittenstau an Heiligabend. Bring alle nach Hause und lüfte Elmos Geheimnis.</p><div class="prog" id="pSchlitten"></div><span class="los">▶ Spielen</span></div>
-        </a>
-      </div>
       <h2><i class="ico" aria-hidden="true">🎮</i> Deine Spiele</h2>
-      <div class="games">
-        <a class="game g" href="olivias-garden.html">
-          <div class="banner b-garden"><h3>Olivia's Garden</h3><img class="big" src="bilder/symbole/garten.png" alt=""></div>
-          <div class="txt"><p>Knifflige Garten-Level lösen und aus dem verwilderten Garten ein Paradies machen.</p><div class="prog" id="pGarden"></div><span class="los">▶ Spielen</span></div>
-        </a>
-        <a class="game" href="panda-zauber.html">
-          <div class="banner b-panda"><h3>Panda-Zauber</h3><img class="big" src="bilder/symbole/zauber.png" alt=""></div>
-          <div class="txt"><p>Bonbons tauschen und Ritter Martin, Königsmutter Stefania und Ava vom Wütenden Wolfgang befreien.</p><div class="prog" id="pPanda"></div><span class="los">▶ Spielen</span></div>
-        </a>
-        <a class="game h" href="unser-haus.html">
-          <div class="banner b-haus"><h3>Unser Haus</h3><img class="big" src="bilder/symbole/haus.png" alt=""></div>
-          <div class="txt"><p>Zwei Jahre Familienleben: renovieren, Pool, neue Etagen – und Elmo verjagt Herrn Klee.</p><div class="prog" id="pHaus"></div><span class="los">▶ Spielen</span></div>
-        </a>
+      <a class="weiter" id="weiter" hidden></a>
+      <h3 class="gruppe">Neu in den Ferien</h3>
+      <div class="kacheln">
+        <a class="kachel" href="phoenixsee.html"><span class="bild"><img src="bilder/symbole/phoenixsee.png" alt="" loading="lazy"><em>Neu</em></span><b>Pandolivia am Phoenixsee</b><small>Tauschen und Punkte sammeln, nur zu zweit</small><span class="prog" id="pSee"></span></a>
+        <a class="kachel" href="weihnachtsquest.html"><span class="bild"><img src="bilder/symbole/weihnachtsquest.png" alt="" loading="lazy"><em>Neu</em></span><b>Olivias Weihnachtsquest</b><small>Alle nerven. Halte durch!</small><span class="prog" id="pQuest"></span></a>
+        <a class="kachel" href="avas-quest.html"><span class="bild"><img src="bilder/symbole/avas-quest.png" alt="" loading="lazy"><em>Neu</em></span><b>Avas Weihnachtsquest</b><small>Fünf Aufgaben bei Oma, dann heim</small><span class="prog" id="pAva"></span></a>
+      </div>
+      <h3 class="gruppe">Tauschen und entdecken</h3>
+      <div class="kacheln">
+        <a class="kachel" href="panda-zauber.html"><span class="bild"><img src="bilder/symbole/zauber.png" alt="" loading="lazy"><em>3 neue Level</em></span><b>Panda-Zauber</b><small>Bonbons tauschen, alle befreien</small><span class="prog" id="pPanda"></span></a>
+        <a class="kachel" href="olivias-garden.html"><span class="bild"><img src="bilder/symbole/garten.png" alt="" loading="lazy"></span><b>Olivia’s Garden</b><small>Aus Wildnis wird ein Paradies</small><span class="prog" id="pGarden"></span></a>
+        <a class="kachel" href="panda-weltreise.html"><span class="bild"><img src="bilder/symbole/weltreise.png" alt="" loading="lazy"></span><b>Panda-Weltreise</b><small>Koffer, Flugzeuge, versteckte Pandas</small><span class="prog" id="pReise"></span></a>
+      </div>
+      <h3 class="gruppe">Knobeln und bauen</h3>
+      <div class="kacheln">
+        <a class="kachel" href="panda-karawane.html"><span class="bild"><img src="bilder/symbole/karawane.png" alt="" loading="lazy"></span><b>Panda-Karawane</b><small>Erster Akt: Eiswürfel tragen</small><span class="prog" id="pKarawane"></span></a>
+        <a class="kachel" href="schrauben-schloss.html"><span class="bild"><img src="bilder/symbole/schloss.png" alt="" loading="lazy"></span><b>Schrauben-Schloss</b><small>Zweiter Akt: Martin steckt fest</small><span class="prog" id="pSchloss"></span></a>
+        <a class="kachel" href="schlitten-raus.html"><span class="bild"><img src="bilder/symbole/schlitten.png" alt="" loading="lazy"></span><b>Schlitten raus!</b><small>Dritter Akt: Stau an Heiligabend</small><span class="prog" id="pSchlitten"></span></a>
+        <a class="kachel" href="unser-haus.html"><span class="bild"><img src="bilder/symbole/haus.png" alt="" loading="lazy"></span><b>Unser Haus</b><small>Zwei Jahre Familienleben</small><span class="prog" id="pHaus"></span></a>
       </div>
       <main style="text-align:center"></main>
       <a href="alt/" style="display:block;text-align:center;margin:14px auto 0;font-size:14px;font-weight:bold;color:#6b3fa0;text-decoration:none">🕰️ Lieber die alte Version spielen? Dein Spielstand bleibt erhalten.</a>
@@ -375,10 +366,10 @@ footer{text-align:center;font-size:12px;color:var(--hero);text-shadow:0 1px 4px 
 <div id="musik"><div class="kopf"><span>🎵 You're Still the One</span><button id="mPause" title="Pause">⏸</button><button id="mZu" title="Aus">✕</button></div><div id="ytWrap"><div id="yt"></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="familie.js?v=21"></script>
+<script src="familie.js?v=22"></script>
 <script src="fotos.js" onerror="void 0"></script>
 <script src="privat.js" onerror="void 0"></script>
-<script src="fotos.enc.js?v=24" onerror="void 0"></script>
+<script src="fotos.enc.js?v=25" onerror="void 0"></script>
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -554,16 +545,23 @@ document.addEventListener('keydown', (e) => { if (!$('#lb').classList.contains('
 function vereinbarung() {
   const p = P();
   if (!p) { $('#vereinbarungInhalt').innerHTML = lockHtml('Unsere Elternvereinbarung für Ava'); return; }
-  const v = p.vereinbarung || {}, x = p.weihnachten;
+  const v = p.vereinbarung || {}, x = p.weihnachten, av = p.link_ava_seite || '';
   const st = v.stand ? v.stand.split('-').reverse().join('.') : '';
   $('#vereinbarungInhalt').innerHTML = `
     ${x && kommende().some((t) => t.art === 'weihnachten') ? `<div class="xmas"><b>🎄 ${esc(x.titel)}</b><p>${esc(x.text)}</p></div>` : ''}
-    <div class="regeln">${(v.regeln || []).map((r) => `<div class="regel"><b>${r.titel.startsWith('Mittwoch') ? '🧸' : '🥋'} ${esc(r.titel)}</b><span>${esc(r.text)}</span></div>`).join('')}</div>
+    <div class="regeln">${(v.regeln || []).map((r) => `<div class="regel mit"><b>${r.titel.startsWith('Mittwoch') ? '🧸' : '🥋'} ${esc(r.titel)}</b><span>${esc(r.text)}</span><button class="stift" data-regel="${esc(r.titel)}" aria-label="${esc(r.titel)} ändern">✏️</button></div>`).join('')}</div>
+    ${(p.vorgemerkt || []).length ? `<h3 class="vor">Vorgemerkt</h3><div class="regeln">${p.vorgemerkt.map((r) => `<div class="regel mit"><b>${r.emoji} ${esc(r.titel)}</b><span>${esc(r.text)}</span>${av ? `<a class="stift" href="${esc(av + r.ziel)}" target="_blank" rel="noopener" aria-label="${esc(r.titel)}: ${esc(r.knopf)}">${r.symbol}</a>` : ''}</div>`).join('')}</div>` : ''}
+    ${av ? `<div class="schnell"><button data-dlg="vorschlag"><i>✏️</i>Etwas ändern</button><a href="${esc(av)}&amp;r=reisen&amp;auf=rneu" target="_blank" rel="noopener"><i>🧳</i>Urlaub eintragen</a><button data-dlg="termin"><i>📅</i>Termin eintragen</button></div>` : ''}
     <p class="muted" style="margin:0 0 8px">${esc(v.praeambel || '')}</p>
     <details><summary>So läuft es ab</summary><ul>${(v.ablauf || []).map((a) => `<li>${esc(a)}</li>`).join('')}${(v.absprachen || []).map((a) => `<li>${esc(a)}</li>`).join('')}</ul></details>
     <p class="muted" style="margin:0 0 10px">${esc(v.eltern || '')}${st ? ' · Stand ' + st : ''}</p>
-    <div class="row">${p.link_ava_seite ? `<a class="btn b2" href="${esc(p.link_ava_seite)}" target="_blank" rel="noopener">📖 Ganze Vereinbarung & Ava-Seite</a>` : ''}<button class="btn" data-dlg="vorschlag">✏️ Änderung vorschlagen</button></div>`;
+    <div class="row">${p.link_ava_seite ? `<a class="btn b2" href="${esc(p.link_ava_seite)}" target="_blank" rel="noopener">📖 Ganze Vereinbarung & Ava-Seite</a>` : ''}</div>`;
 }
+/* Stift an einer Regel: Vorschlag mit dem bisherigen Text vorbereiten */
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-regel]'); if (!b) return; const r = (P().vereinbarung.regeln || []).find((q) => q.titel === b.dataset.regel); if (!r) return;
+  thema = THEMEN[0]; dialog('vorschlag'); const t = $('#vText'); t.value = `${r.titel}\nBisher: ${r.text}\nNeu: `; t.focus(); t.setSelectionRange(t.value.length, t.value.length);
+});
 
 /* ---------- Zähler & Jahr ---------- */
 function zaehler() {
@@ -652,7 +650,7 @@ function dialog(name) {
   if (name === 'vorschlag') {
     $('#themen').innerHTML = THEMEN.map((t) => `<button class="${t === thema ? 'on' : ''}" data-thema="${t}">${t}</button>`).join('');
     document.querySelectorAll('[data-thema]').forEach((b) => b.onclick = () => { thema = b.dataset.thema; dialog('vorschlag'); });
-    $('#vFormal').innerHTML = p.link_ava_seite ? `Eine feste Änderung der Elternvereinbarung kannst du auch direkt auf <a href="${esc(p.link_ava_seite)}" target="_blank" rel="noopener">unserer Ava-Seite</a> (Reiter „Vereinbarung“) vorschlagen.` : '';
+    $('#vFormal').innerHTML = p.link_ava_seite ? `Eine feste Änderung der Elternvereinbarung kannst du auch direkt auf <a href="${esc(p.link_ava_seite)}&amp;r=vereinbarung&amp;auf=vform" target="_blank" rel="noopener">unserer Ava-Seite</a> (Reiter „Vereinbarung“) vorschlagen.` : '';
   }
   if (name === 'termin') {
     if (!$('#tTag').value) $('#tTag').value = isoTag(new Date(Date.now() + 864e5));
@@ -701,12 +699,21 @@ $('#mPause').onclick = () => { if (!yt || !yt.getPlayerState) return; if (yt.get
 /* ---------- Spielfortschritt ---------- */
 const get = (k) => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch (e) { return null; } };
 const prog = (id, pct, label) => { document.getElementById(id).innerHTML = `<span>${label}</span><span class="bar"><i style="width:${Math.max(3, Math.min(100, pct))}%"></i></span>`; };
+/* Zuletzt geöffnetes Spiel ganz oben anbieten */
+document.addEventListener('click', (e) => { const k = e.target.closest('.kachel'); if (k) try { localStorage.setItem('olivia_zuletzt', k.getAttribute('href')); } catch (x) {} });
+function weiterspielen() {
+  let h; try { h = localStorage.getItem('olivia_zuletzt'); } catch (x) {}
+  const k = h && [...document.querySelectorAll('.kachel')].find((x) => x.getAttribute('href') === h), w = $('#weiter'); if (!k) return;
+  w.href = h; w.hidden = false; w.innerHTML = `<img src="${k.querySelector('img').getAttribute('src')}" alt=""><span><small>Weiterspielen</small><b>${k.querySelector('b').textContent}</b></span><i>▶</i>`;
+}
 function progress() {
   const g = get('oliviasgarden_v1'), p = get('pandazauber_v1'), h = get('unserhaus_v1');
   if (g && g.level) { const n = Object.keys(g.done || {}).length; prog('pGarden', n / 36 * 100, g.finale ? '🏆 Durchgespielt' : `Level ${g.level} · ${n} von 36`); } else prog('pGarden', 0, 'Noch nicht gespielt');
-  if (p && p.unlocked) { const n = Math.min(21, p.unlocked); prog('pPanda', (n - 1) / 21 * 100, n > 21 || (p.done2 && n >= 21) ? '💝 Alles geschafft' : `Level ${n} von 21`); } else prog('pPanda', 0, 'Noch nicht gespielt');
+  if (p && p.unlocked) { const n = Math.min(25, p.unlocked); prog('pPanda', (n - 1) / 24 * 100, n > 24 ? '🎆 Alles geschafft' : `Level ${n} von 24`); } else prog('pPanda', 0, 'Noch nicht gespielt');
   for (const [k, id] of [['pandakarawane_v1', 'pKarawane'], ['schraubenschloss_v1', 'pSchloss'], ['schlittenraus_v1', 'pSchlitten']]) { const w = get(k); if (w && (w.frei > 1 || w.gesehen?.start)) prog(id, (w.frei - 1) / 30 * 100, w.ende ? '🎄 Alles geschafft' : `Level ${Math.min(30, w.frei)} von 30`); else prog(id, 0, 'Noch nicht gespielt'); }
   { const w = get('pandaweltreise_v1'), n = w ? Object.values(w.sterne || {}).reduce((a, s) => a + s.length, 0) : 0; prog('pReise', n / 23 * 100, !w || !w.gesehen?.start ? 'Noch nicht gespielt' : w.ende ? '✈️ Weltreise geschafft' : `${n} von 23 Leveln`); }
+  for (const [k, id, n] of [['phoenixsee_v1', 'pSee', 12], ['weihnachtsquest_v1', 'pQuest', 8], ['avasquest_v1', 'pAva', 11]]) { const w = get(k), m = w ? (w.sterne || []).length : 0; prog(id, m / n * 100, w && w.ende ? '⭐ Alles geschafft' : m ? `${m} von ${n} Leveln` : 'Noch nicht gespielt'); }
+  weiterspielen();
   if (h && h.week) prog('pHaus', Math.min(104, h.week - 1) / 104 * 100, h.week > 104 ? '🏡 Zwei Jahre geschafft' : `Woche ${h.week} von 104`); else prog('pHaus', 0, 'Noch nicht gespielt');
 }
 
@@ -736,7 +743,7 @@ if ('IntersectionObserver' in window) {
 </script>
 <script src="album.js"></script>
 <script src="musik.js"></script>
-<script src="film.js?v=3"></script>
+<script src="film.js?v=4"></script>
 <script src="schoener.js"></script>
 <script src="klang.js?v=2"></script>
 <script>try { OLIVIA.album.aufbauen(); } catch (e) {}</script>

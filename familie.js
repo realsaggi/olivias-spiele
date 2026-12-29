@@ -110,6 +110,7 @@ window.FAM = (() => {
     has: () => Object.keys(fotos).length > 0,
     album: () => fotos.album || [],
     winter: () => fotos.winter || [],
+    weihnacht: () => fotos.weihnacht || [],
     privat: () => fotos.privat || window.PRIVAT || null,
   };
 })();

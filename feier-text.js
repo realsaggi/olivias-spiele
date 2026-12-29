@@ -1,0 +1,66 @@
+// Geschichten und Beschriftungen der drei Winterferien-Spiele. Zeile = [Figur, Text].
+window.FEIERTEXT = {
+  figur: { olivia: 'Pandolivia', martin: 'Martin', ava: 'Ava', wolfgang: 'Wolfgang', stefania: 'Oma Stefania', jan: 'Opa Jan', oma: 'Oma', b_schaum: 'Der Schaumberg', b_ofen: 'Ofen-Olaf', b_ente: 'Agathe die Badeente' },
+  spa: {
+    key: 'phoenixsee_v1', logo: ['Pandolivia', 'am Phoenixsee'], farbe: '#0f8fa3', titelbild: 'spa/terrasse', titelfiguren: ['spa/mum_spa', 'spa/dad_spa'], willkommen: 'Ein ganzer Abend nur für zwei. Theoretisch.', zurueck: 'Der Whirlpool ist noch warm. Martin hat aufgepasst.', fertig: 'Alles entspannt! Jedes Level darfst du noch einmal spielen.',
+    start: [['olivia', 'Endlich! Kein Telefon, kein Haushalt, nur Whirlpool, Sauna und der See.'], ['martin', 'Ich habe zwei Bademäntel, zwölf Handtücher und eine Gurke dabei.'], ['olivia', 'Wofür die Gurke?'], ['martin', 'Für die Augen. Oder als Snack. Ich bin da offen.']],
+    orte: [
+      { n: 'Whirlpool', bg: 'spa/pool', level: ['Enten zählen', 'Eis im Kühler', 'Herzklopfen', 'Der Schaumberg'], intro: [['martin', 'Ich habe nur EINEN Tropfen Schaumbad reingetan.'], ['olivia', 'Martin. Da schwimmt ein Berg auf uns zu.']], boss: [['b_schaum', 'Blubb. Ich bin sehr groß und sehr fluffig. Hier badet niemand außer mir.'], ['martin', 'Das war wirklich nur ein Tropfen. Pro Düse.']], ende: [['b_schaum', 'Pffffff … (Er schrumpft zu einer kleinen Schaumkrone.)'], ['olivia', 'Die steht dir, König Martin. Auf in die Sauna!']] },
+      { n: 'Sauna', bg: 'spa/sauna', level: ['Kerzenschein', 'Eiswürfel-Alarm', 'Aufguss für zwei', 'Ofen-Olaf'], intro: [['martin', 'Wer zuerst rausgeht, holt die Getränke.'], ['olivia', 'Du bist schon rot.'], ['martin', 'Das ist Vorfreude.']], boss: [['b_ofen', 'HEISS! Ich mache einen Aufguss! Mit Bohneneintopf-Aroma!'], ['olivia', 'Auf keinen Fall. Wir nehmen Orange-Zimt.']], ende: [['b_ofen', 'Orange-Zimt ist … ganz nett. Verratet es keinem Ofen.'], ['martin', 'Ich gehe freiwillig zuerst raus. Aus Höflichkeit. Und wegen der Luft.']] },
+      { n: 'Seeterrasse', bg: 'spa/terrasse', level: ['Drinks auf Eis', 'Ente sucht Herz', 'Eis auf der Terrasse', 'Agathe die Badeente'], intro: [['olivia', 'Schau, der ganze See glitzert.'], ['martin', 'Ich schaue schon die ganze Zeit. Der See ist auch schön.']], boss: [['b_ente', 'QUAK! Dieser See gehört mir. Und eure Liege auch.'], ['martin', 'Verhandeln wir. Ich biete eine Gurke.'], ['b_ente', 'Zu wenig. QUAK-ATTACKE!']], ende: [['b_ente', 'Gut. Ihr dürft bleiben. Aber die Gurke nehme ich mit.'], ['olivia', 'Jetzt sind wir wirklich allein.'], ['martin', 'Dann wäre jetzt der Moment für meine Bademantel-Modenschau.']] },
+    ],
+    hilfe: { match: 'Wische zwei Nachbarn, damit drei gleiche zusammenkommen. Vier in einer Reihe räumen eine Bahn, fünf räumen alle gleichen weg. Martin und das Handtuch helfen dir oben rechts.' },
+    film: [
+      { b: 'spa/szene_pool', t: 'Und dann war es ganz still. Nur die Blubberblasen kicherten.', d: 5200, e: ['🫧', '🫧', '💗'] },
+      { b: 'spa/szene_sauna', t: 'Martin sagte: „Mir ist gar nicht warm.“ Das war gelogen.', d: 5000, e: ['💨', '♨️', '💦'] },
+      { b: 'spa/terrasse', t: 'Es folgte: die Bademantel-Modenschau.', d: 5600, f: [['spa/dad_spa', 'steg']], e: ['✨', '📸', '⭐'] },
+      { b: 'spa/terrasse', t: 'Pandolivia gab zehn von zehn Punkten. Und einen Gurkenstern.', d: 5000, f: [['spa/mum_spa', 'links'], ['spa/dad_spa', 'rechts']], e: ['💗', '🥒', '✨'] },
+      { b: 'spa/szene_terrasse', t: 'Der See glitzerte, die Ente schaute diskret weg …', d: 5200, e: ['💗', '✨', '💞'] },
+      { b: 'spa/szene_terrasse', t: '… und der Rest bleibt unter uns zwei. 💋', d: 5000, e: ['💋', '💗', '💞'], nah: 1 },
+    ],
+    ende: ['Schöner Abend!', 'Zwölf Level, drei Gegner und ein Mann im Bademantel. Liebe Pandolivia, das nächste Mal machen wir das in echt.'],
+    spass: ['Die Gurke bleibt cool.', 'Martin hat den Bademantel falsch herum an.', 'Die Ente applaudiert mit den Flügeln.', 'Irgendwo summt ein sehr zufriedener Whirlpool.'],
+    verloren: 'spa/dad_spa', verlorenTitel: 'Abgetaucht!', rette: 'Martin holt fünf Züge',
+    worte: { kette: ['Sprudelstark!', 'Was für eine Welle!', 'Martin staunt!'], wurf: 'macht Dampf!', mischt: 'Kein Zug mehr möglich. Martin rührt einmal kräftig um.', leer: 'Keine Züge mehr. Das Wasser ist inzwischen lauwarm.', kreuz: 'Tippe auf ein Feld. Martin macht mit einer Arschbombe Platz.', reihe: 'Tippe auf eine Reihe. Das Handtuch wischt sie weg.' },
+  },
+  haus: {
+    key: 'weihnachtsquest_v1', logo: ['Olivias', 'Weihnachtsquest'], farbe: '#a8324a', titelbild: 'haus/haus', titelfiguren: ['figuren/jan', 'haus/mum_stress', 'figuren/wolfgang'], willkommen: 'Alle wollen etwas. Alle wollen es sofort. Halte durch, bis die Zeit um ist!', zurueck: 'Sie rufen schon wieder nach dir.', fertig: 'Du hast Weihnachten überlebt. Offiziell. Mit Urkunde.',
+    start: [['stefania', 'Olivia! Wo ist mein Kakao? Und eine Decke? Und sitzt du etwa?'], ['jan', 'Ich will ja nichts sagen, aber die Kekse stehen drei Meter weg. Drei!'], ['wolfgang', 'MUAHAHA! Ich nerve heute nur ein bisschen. Den ganzen Tag.'], ['ava', 'WÄÄÄH!'], ['martin', 'Schatz, atme durch. Wenn es eng wird, ruf mich. Ich bin schon im Türrahmen.']],
+    orte: [
+      { n: 'Der Vormittag', bg: 'haus/haus', level: ['Opa Jan hat eine Idee', 'Stefania hat zwei', 'Ava ist müde', 'Wolfgang und die Socken'], ende: [['jan', 'Also ich fand den Service früher besser.'], ['olivia', 'Früher war ich nicht da, Jan.'], ['martin', 'Kekspause. Ich halte sie kurz auf.']] },
+      { n: 'Der lange Abend', bg: 'haus/haus', level: ['Drei auf einmal', 'Volles Haus', 'Kurz vor der Bescherung', 'Die letzte Stunde'], intro: [['stefania', 'Wir bleiben noch. Es ist gerade so gemütlich!'], ['olivia', '(leise) Hilfe.']], ende: [['wolfgang', 'Ich mach nur ganz kurz die Augen zu. MUAHA … chrrr.'], ['jan', 'Der Kakao war übrigens gut. Aber sag es keinem … chrrr.'], ['ava', 'Mama, du bist die Beste. Papa ist auch okay.']] },
+    ],
+    hinweis: ['Tippe auf die Kekse oder den Kakao, dann auf Opa Jan. Zwei Sachen passen in deine Hände. Vorsicht: Er überlegt es sich gern anders.', 'Stefania will immer zwei Sachen auf einmal. Hol beide, bevor du zu ihr gehst.', 'Wenn Ava schreit, sinken deine Nerven die ganze Zeit. Lauf schnell zu ihr und tröste sie. Oder ruf Martin.', 'Solange Wolfgang wartet, wirft er Socken auf deine Sachen. Eine Socke musst du erst wegräumen.'],
+    spruch: { jan: ['Du, sag mal …', 'Ich will ja nichts sagen!', 'Olivia? OLIVIA!'], stefania: ['Kindchen, zwei Dinge!', 'Nur ganz kurz!', 'Du siehst müde aus!'], wolfgang: ['MUAHAHA!', 'Bedienung!', 'Mir ist langweilig!'], ava: ['WÄÄÄH!', 'MAMAAA!'], froh: ['Danke!', 'Na bitte!', 'Geht doch!', '💗'], martin: ['Martin: „Ich mach das, Schatz!“', 'Martin: „Setz dich. Ich regel das.“', 'Martin: „Schon erledigt. Kuss!“'] },
+    film: [
+      { b: 'haus/szene_chaos', t: 'Um 21:59 Uhr wollten alle noch schnell etwas.', d: 5000, e: ['🧦', '🍪', '❗'] },
+      { b: 'haus/haus', t: 'Da kam Martin mit Keksen und sagte: „So. Alle aufs Sofa. Decke drüber.“', d: 5600, f: [['haus/dad', 'steg']], e: ['✨', '🍪'] },
+      { b: 'haus/haus', t: 'Jan nörgelte leiser. Stefania gähnte. Wolfgang lief zweimal, er hatte seine Socke vergessen.', d: 5800, f: [['figuren/jan', 'raus1'], ['figuren/stefania', 'raus2'], ['figuren/wolfgang', 'raus3']], e: ['💤', '🧦'] },
+      { b: 'haus/szene_ruhe', t: 'Zehn Minuten später schnarchten sie alle. So klingt also Weihnachten.', d: 5400, e: ['💤', '✨', '❄️'] },
+      { b: 'haus/szene_ruhe', t: '„Kakao?“, fragte Martin. „Und du läufst heute keinen Meter mehr.“', d: 5400, e: ['💗', '☕', '✨'], nah: 1 },
+    ],
+    ende: ['Überlebt!', 'Liebe Olivia, du hältst hier alles zusammen. Danke dafür. Der Rest vom Abend gehört dem Sofa.'],
+    spass: ['Jan findet, es war trotzdem zu warm.', 'Stefania hat dir Suppe eingepackt.', 'Wolfgang sucht seine zweite Socke.', 'Martin hat heimlich mitgezählt: Du warst großartig.'],
+    verloren: 'haus/mum_stress', verlorenTitel: 'Nerven alle!', rette: 'Martin nimmt dich in den Arm',
+  },
+  ava: {
+    key: 'avasquest_v1', logo: ['Avas', 'Weihnachtsquest'], farbe: '#2f8f5b', titelbild: 'oma/stube', titelfiguren: ['oma/oma', 'oma/ava'], willkommen: 'Ava ist bei Oma. Fünf Aufgaben warten jeden Tag, danach geht es heim zu Mama.', zurueck: 'Oma hat schon wieder Nudeln aufgesetzt.', fertig: 'Ava ist wieder zu Hause. Du kannst jede Aufgabe noch einmal spielen.',
+    start: [['ava', 'Ich bin bei Oma! Ich hab GANZ viele Aufgaben!'], ['oma', 'Erst das Puzzle, dann die Feuerwehr, dann essen wir. In dieser Reihenfolge.'], ['ava', 'Und Pfützen!'], ['martin', 'Und Pfützen. Und dann fahren wir zurück zu Mama.']],
+    orte: [
+      { n: 'Der erste Tag bei Oma', bg: 'oma/stube', level: ['Puzzle auf dem Teppich', 'Feuerwehr im Einsatz', 'Pfützen-Alarm', 'Nudeln mit Oma', 'Der Baum braucht Schmuck'], ende: [['oma', 'So ein fleißiges Mädchen. Ab ins Bett!'], ['ava', 'Ich bin gar nicht mü … (schnarch)']] },
+      { n: 'Der zweite Tag bei Oma', bg: 'oma/stube', level: ['Das große Puzzle', 'Die schnelle Feuerwehr', 'Riesenpfützen', 'Omas Festessen', 'Die rote Schleife'], intro: [['ava', 'Aufstehen! Es ist schon SECHS UHR!'], ['martin', 'Da ist es ja noch dunkel.']], ende: [['oma', 'Alle Aufgaben geschafft! Hier, Nudeln für die Fahrt.'], ['ava', 'Tschüss Oma! Ich hab dich lieb bis zum Mond und zurück und zu den Nudeln!']] },
+      { n: 'Heim zu Mama', bg: 'oma/strasse', level: ['Die Heimfahrt'], ende: [['ava', 'MAMAAA! Ich hab dir eine Pfütze mitgebracht! In den Stiefeln!']] },
+    ],
+    hilfe: { puzzle: 'Tippe zwei Teile an, dann tauschen sie den Platz.', fahrt: 'Tippe links oder rechts, um die Spur zu wechseln. Sammle Sterne und weiche den Hindernissen aus.', sprung: 'Tippe, damit Ava springt. Sie soll IN den Pfützen landen und ÜBER die Maulwürfe hüpfen.', kochen: 'Oma zeigt die Zutaten nacheinander. Gib sie dann in derselben Reihenfolge in den Topf.', baum: 'Dreh immer zwei Karten um und finde die Paare für den Baum.' },
+    zutat: ['Nudeln', 'Tomate', 'Topf', 'Käse', 'Löffel', 'Rotkohl'],
+    film: [
+      { b: 'oma/szene_oma', t: 'Zwei Tage, zehn Aufgaben, sehr viele Nudeln.', d: 5000, e: ['🍝', '✨', '🎄'] },
+      { b: 'oma/wiese', t: 'Jede Pfütze im Umkreis von drei Kilometern ist jetzt leer.', d: 5000, f: [['oma/ava_sprung', 'huepf']], e: ['💦', '💧'] },
+      { b: 'oma/strasse', t: 'Dann ging es heim. Ava sang. Die ganze Strecke. Dasselbe Lied.', d: 5200, f: [['oma/auto_oben', 'fahr']], e: ['🎵', '🎶', '❄️'] },
+      { b: 'oma/szene_heim', t: 'Und an der Tür wartete die beste Mama der Welt.', d: 5600, e: ['💗', '✨', '💞'], nah: 1 },
+    ],
+    ende: ['Wieder zu Hause!', 'Alle Aufgaben geschafft und heil angekommen. Ava sagt: Morgen noch mal!'],
+    spass: ['Ava ruft: HAIJA!', 'Oma fragt, ob jemand Nudeln möchte.', 'Die Feuerwehr parkt jetzt unterm Baum.', 'Die Gummistiefel sind innen nasser als außen.'],
+    verloren: 'oma/ava', verlorenTitel: 'Hoppla!', rette: 'Oma hilft mit',
+  },
+};

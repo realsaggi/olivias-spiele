@@ -221,6 +221,7 @@ const CHAPTERS = [
   { name: 'Wolfgangs Geheimnis', who: 'wolfgang', desc: 'Warum ist Wolfgang eigentlich so wütend?', icon: '📖' },
   { name: 'Das große Panda-Fest', who: 'bambus', desc: 'Eine Überraschung für einen Wolf', icon: '🎂' },
   { name: 'Ein Tanz für Olivia', who: 'martin', desc: 'Martin plant heimlich etwas – nur für dich', icon: '💝' },
+  { name: 'Silvester im Panda-Reich', who: 'wolfgang', desc: 'Wer schreibt die Wünsche in den Himmel?', icon: '🎆' },
 ];
 const LEVELS = [
   { ch: 0, name: 'Der Bonbon-Wald', moves: 22, types: 5, goals: [{ k: 'score', n: 2500 }], stars: [2500, 4500, 6500] },
@@ -244,6 +245,9 @@ const LEVELS = [
   { ch: 6, name: 'Heimliche Vorbereitungen', moves: 26, types: 6, stones: 9, goals: [{ k: 'stone' }, { k: 'col', t: 1, n: 22 }], stars: [8000, 11000, 14000] },
   { ch: 6, name: 'Der Bambus-Ballsaal', moves: 28, types: 6, frost: 'ecken', goals: [{ k: 'frost' }, { k: 'col', t: 4, n: 18 }], stars: [9000, 12000, 15000] },
   { ch: 6, name: 'Der letzte Tanz', moves: 32, types: 6, frost: 'herz', stones: 7, goals: [{ k: 'frost' }, { k: 'stone' }, { k: 'score', n: 10000 }], stars: [10000, 14000, 18000] },
+  { ch: 7, name: 'Konfetti-Kanone', moves: 27, types: 6, stones: 10, goals: [{ k: 'stone' }, { k: 'col', t: 5, n: 24 }], stars: [9000, 12000, 15000] },
+  { ch: 7, name: 'Bleigießen mit Bonbons', moves: 28, types: 6, frost: 'diamant', stones: 6, goals: [{ k: 'frost' }, { k: 'stone' }], stars: [10000, 13000, 16000] },
+  { ch: 7, name: 'Zehn, neun, acht …', moves: 34, types: 6, frost: 'torte', stones: 8, goals: [{ k: 'frost' }, { k: 'stone' }, { k: 'score', n: 12000 }], stars: [12000, 16000, 20000] },
 ];
 
 function frostPattern(p) {
@@ -314,7 +318,7 @@ function buildBg() {
   $('#bgdeco').innerHTML = h;
   document.querySelectorAll('.bamboo svg').forEach((v) => { v.style.height = '100%'; });
 }
-const CHAP_PHOTO = [0, 4, 2, 7, 9, 12];
+const CHAP_PHOTO = [0, 4, 2, 7, 9, 12, 11, 14];
 function setBgPhoto(i) {
   const al = FAM.album(), el = $('#bgphoto');
   if (!al.length || i == null || !al[i]) { el.classList.remove('on'); return; }
@@ -355,7 +359,7 @@ function renderMap() {
     `<div class="who"><div class="${ok ? '' : 'cursed'}">${F(w, 54)}</div>${ok ? FAM.CH[w].n.split(' ').pop() : '🔒 verzaubert'}</div>`).join('') +
     `<div class="who"><div>${F('wolfgang', 54)}</div>${save.done2 ? '🎂 Freund' : save.done ? '💤 schläft' : '😠 wütend'}</div>`;
   $('#chapters').innerHTML = CHAPTERS.map((ch, ci) => {
-    if (ci >= 6 && !save.done2) return ''; if (ci >= 4 && !save.done) return '';
+    if (ci >= 7 && !freed(6)) return ''; if (ci >= 6 && !save.done2) return ''; if (ci >= 4 && !save.done) return '';
     const btns = [0, 1, 2].map((k) => {
       const i = ci * 3 + k, L = LEVELS[i], st = save.stars[i] || 0;
       return `<button class="lv ${L.boss ? 'boss' : ''}" data-lv="${i}" ${i + 1 > save.unlocked ? 'disabled' : ''}>${L.boss ? '🐺' : i + 1}<small>${'★'.repeat(st)}${'☆'.repeat(3 - st)}</small></button>`;
@@ -462,6 +466,19 @@ const STORY = {
     ['ava', 'Mit Zuckerguss! Und Pandas obendrauf!'],
     ['bambus', 'Schmilz den Zuckerguss und räum die letzten Grummel-Steine weg – dann ist die Riesen-Torte fertig.'],
   ],
+  silvester: [
+    ['scene', '🎆🐺🎇'],
+    ['wolfgang', 'Hilfe! Um Mitternacht soll es knallen, und ich habe überall Konfetti-Grummel-Steine verloren!'],
+    ['ava', 'Und jeder darf sich was wünschen! Ich wünsch mir einen Panda. Einen echten!'],
+    ['bambus', 'Räum die Steine weg, dann steht das Feuerwerk rechtzeitig.'],
+  ],
+  neujahr: [
+    ['scene', '🎆🐼🎆'],
+    ['stefania', 'Drei, zwei, eins … Frohes neues Jahr, Kinder! Wer möchte Suppe?'],
+    ['wolfgang', 'Ich habe mir gewünscht, dass ihr nächstes Jahr wieder da seid. Das war NICHT süß gemeint!'],
+    ['martin', 'Ich habe mir nichts gewünscht, Olivia. Steht ja schon neben mir.'],
+    ['olivia', 'Auf ein neues Jahr voller Bonbons, Pandas und schöner Abende.'],
+  ],
   tanz: [
     ['scene', '🎶💝🐼'],
     ['martin', 'Psst, Wolfgang hat mir geholfen. Schau mal, was wir im Bambuswald aufgebaut haben.'],
@@ -551,6 +568,7 @@ function startLevel(i, isEndless = false) {
     if (i === 12) intro.push(...STORY.ch5);
     if (i === 15) intro.push(...STORY.ch6);
     if (i === 17) intro.push(...STORY.cake);
+    if (i === 21) intro.push(...STORY.silvester);
   }
   setup();
   setBgPhoto(isEndless ? 16 : CHAP_PHOTO[L.ch]);
@@ -1010,7 +1028,7 @@ async function win() {
     else if (LI === 8 && first) talk(STORY.freeAva, after);
     else if (LI === 11) talk(STORY.final, payout);
     else if (LI === 14 && first) talk(STORY.secret, after);
-    else if (LI === 17) talk(STORY.party, grandFinale); else if (LI === 20) talk(STORY.tanz, after);
+    else if (LI === 17) talk(STORY.party, grandFinale); else if (LI === 20) talk(STORY.tanz, after); else if (LI === 23) talk(STORY.neujahr, after);
     else if (LI + 1 < save.unlocked) { show('map'); renderMap(); }
     else after();
   };
