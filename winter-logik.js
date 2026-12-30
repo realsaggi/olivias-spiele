@@ -8,8 +8,8 @@
 
   /* ---------- 1. Panda-Karawane: Pandas tragen freiliegende Eiswürfel ihrer Farbe weg ---------- */
   const Karawane = {
-    saat: [0, 0, 0, 13, 5, 6, 0, 0, 10, 4, 0, 36, 18, 2, 23, 4, 0, 36, 38, 13, 4, 24, 14, 27, 36, 12, 28, 13, 34, 0], // je Level die Variante mit dem passenden Schwierigkeitsgrad, vorab per Bot ausgesucht
-    groesse: (i) => Math.min(16, 10 + Math.floor(i / 4)),
+    saat: [0, 0, 0, 13, 5, 6, 0, 0, 10, 4, 0, 36, 18, 2, 23, 4, 0, 36, 38, 13, 4, 24, 14, 27, 36, 12, 28, 13, 34, 0, 92, 0, 128, 0, 12, 71, 147, 37, 0, 126], // je Level die Variante mit dem passenden Schwierigkeitsgrad, vorab per Bot ausgesucht
+    groesse: (i) => i > 34 ? 18 : i > 29 ? 17 : Math.min(16, 10 + Math.floor(i / 4)),
     farben: (i) => Math.min(7, 3 + Math.floor(i / 4)),
     frei(g, N, c) { // unterster freiliegender Würfel der Farbe c
       for (let y = N - 1; y >= 0; y--) for (let x = 0; x < N; x++) {
@@ -19,7 +19,7 @@
       return -1;
     },
     bau(i, g, N, saat) {
-      const r = rng(9176 + i * 7919 + 101 * (saat ?? this.saat[i] ?? 0)), h = g.slice(), folge = [], spalten = i < 3 ? 3 : i < 14 ? 4 : 5;
+      const r = rng(9176 + i * 7919 + 101 * (saat ?? this.saat[i] ?? 0)), h = g.slice(), folge = [], spalten = i < 3 ? 3 : i < 14 ? 4 : i < 30 ? 5 : i < 35 ? 4 : 3; // Profi-Level: weniger Spalten, also weniger Auswahl
       while (h.some((c) => c >= 0)) {
         const da = [...new Set(h.filter((c) => c >= 0))].filter((c) => this.frei(h, N, c) >= 0);
         let c = da[Math.floor(r() * da.length)];
@@ -31,9 +31,9 @@
       const plaetze = i < 4 ? 4 : i < 12 ? 3 : 2;
       // Gruppen gleicher Farbe zusammenlegen: Sie müssen dann im Schnee warten, bis innen wieder etwas frei wird.
       let kette = folge;
-      for (let z = 0; z < 10 + i * 6; z++) {
+      for (let z = 0; z < (i > 29 ? 500 : 10 + i * 6); z++) {
         const a = Math.floor(r() * kette.length), b = kette.findIndex((f, k) => k > a && f.c === kette[a].c);
-        if (b < 0 || kette[a].n + kette[b].n > 14 + i) continue;
+        if (b < 0 || kette[a].n + kette[b].n > (i > 29 ? 60 : 14 + i)) continue;
         const neu = kette.map((f) => ({ ...f })); neu[a].n += neu[b].n; neu.splice(b, 1);
         if (this.geht(neu, g, N, plaetze)) kette = neu;
       }
@@ -62,9 +62,10 @@
   const Schrauben = {
     B: 330, H: 350, loecher: 5, offen: 2,
     verdeckt(L, s) { return L.platten.some((p, k) => k > s.p && !p.weg && drin(p, s.x, s.y, 7)); },
-    bau(i) {
-      for (let v = 0; ; v++) {
-        const r = rng(4211 + i * 6007 + v * 131), n = Math.min(17, 4 + Math.floor(i * .45) + (boss(i) ? 1 : 0)), farb = Math.min(7, 3 + Math.floor(i / 4));
+    saat: [15, 18, 12, 10, 6, 9, 3, 9, 4, 15], // ab Level 31: Variante mit passendem Schwierigkeitsgrad, vorab per Bot ausgesucht
+    bau(i, saat) {
+      for (let v = 1000 * (saat ?? this.saat[i - 30] ?? 0); ; v++) {
+        const r = rng(4211 + i * 6007 + v * 131), n = i > 29 ? 18 + Math.floor((i - 30) / 3) : Math.min(17, 4 + Math.floor(i * .45) + (boss(i) ? 1 : 0)), farb = Math.min(7, 3 + Math.floor(i / 4));
         const platten = [], schrauben = [];
         for (let k = 0; k < n; k++) {
           let p, ps, ok = false;
@@ -83,7 +84,7 @@
           const e = schrauben.map((s, j) => s.p === z ? j : -1).filter((j) => j >= 0); if (e.length > 1) schrauben.splice(e[e.length - 1], 1);
         }
         if (schrauben.length % 3) continue;
-        const L = { platten, schrauben, loecher: this.loecher, offen: this.offen };
+        const L = { platten, schrauben, loecher: i > 29 ? 4 : this.loecher, offen: this.offen };
         const weg = new Set(), folge = [];
         while (folge.length < schrauben.length) {
           const da = schrauben.map((s, j) => j).filter((j) => !weg.has(j) && !this.verdeckt(L, schrauben[j]));
@@ -122,10 +123,11 @@
     zellen(s) { const [dx, dy] = R[s.d]; return Array.from({ length: s.l }, (_, k) => [s.x - dx * k, s.y - dy * k]); }, // x,y = Spitze
     weg(L, s) { const [dx, dy] = R[s.d], w = []; for (let x = s.x + dx, y = s.y + dy; x >= 0 && y >= 0 && x < L.B && y < L.H; x += dx, y += dy) w.push([x, y]); return w; },
     blocker(L, s, da) { for (const [x, y] of this.weg(L, s)) { const b = da.find((o) => o !== s && this.zellen(o).some(([a, c]) => a === x && c === y)); if (b) return b; } return null; },
-    bau(i) {
-      for (let v = 0; ; v++) {
-        const r = rng(7703 + i * 5501 + v * 97), B = Math.min(9, 6 + Math.floor(i / 7)), H = Math.min(10, 6 + Math.floor(i / 5)), ziel = Math.min(26, 6 + Math.floor(i * .75) + (boss(i) ? 2 : 0)), farb = Math.min(7, 3 + Math.floor(i / 4));
-        const L = { B, H, plaetze: i < 5 ? 5 : 4 }, da = [], voll = new Set();
+    saat: [13, 2, 10, 0, 9, 15, 4, 18, 10, 9],
+    bau(i, saat) {
+      for (let v = 1000 * (saat ?? this.saat[i - 30] ?? 0); ; v++) {
+        const r = rng(7703 + i * 5501 + v * 97), B = Math.min(9, 6 + Math.floor(i / 7)), H = Math.min(10, 6 + Math.floor(i / 5)), ziel = i > 29 ? 26 + Math.floor((i - 30) / 3) : Math.min(26, 6 + Math.floor(i * .75) + (boss(i) ? 2 : 0)), farb = Math.min(7, 3 + Math.floor(i / 4));
+        const L = { B, H, plaetze: i < 5 ? 5 : i < 30 ? 4 : 3 }, da = [], voll = new Set();
         for (let z = 0; z < 2500 && da.length < ziel; z++) {
           const s = { x: Math.floor(r() * B), y: Math.floor(r() * H), d: Math.floor(r() * 4), l: r() < .62 ? 2 : 3, c: Math.floor(r() * farb) }, ze = this.zellen(s);
           if (ze.some(([x, y]) => x < 0 || y < 0 || x >= B || y >= H || voll.has(x + ',' + y)) || this.blocker(L, s, da)) continue;
@@ -156,5 +158,5 @@
       return !S.q.length && !S.da.length;
     },
   };
-  W.LOGIK = { rng, boss, Karawane, Schrauben, Schlitten, ANZAHL: 30 };
+  W.LOGIK = { rng, boss, Karawane, Schrauben, Schlitten, ANZAHL: 40 };
 })(typeof window === 'undefined' ? globalThis : window);

@@ -71,10 +71,27 @@
       { art: 'stau', saat: 103, B: 9, H: 10, ziel: 26, farb: 7, plaetze: 4 },
       { art: 'match', farben: 6, zuege: 38, ziele: { 3: 18, kiste: 1 }, kisten: ['.......', '.......', '.......', 'K.....K', 'kk.k.kk', 'k.K.K.k', '.k.k.k.', 'K..K..K'] },
       { art: 'match', boss: 'pinguin', farben: 6, zuege: 30, hp: 250, wurf: 2, menge: 2, ziele: {} }] },
+    // Dritte Reise: tief hinunter und hoch hinaus. Neu sind festgefrorene Steine (e) und Strömung im Flug
+    { id: 'ozean', preis: 550, level: [
+      { art: 'flug', saat: 111, strecke: 1200, v: 29, brauch: 115, dichte: .9, moewen: 1, wind: 16 },
+      { art: 'match', farben: 6, zuege: 33, ziele: { 1: 22, eis: 1 }, kisten: ['.......', '.......', '.......', '.e...e.', 'e.e.e.e', '.e...e.', 'e.e.e.e', '.......'] },
+      { art: 'suche', bild: 'such_ozean' },
+      { art: 'stau', saat: 113, B: 9, H: 10, ziel: 27, farb: 7, plaetze: 4 },
+      { art: 'match', farben: 6, zuege: 39, ziele: { eis: 1, kiste: 1 }, kisten: ['.......', '.......', 'e.....e', '.......', 'k.e.e.k', 'kk.e.kk', 'k.K.K.k', 'e.k.k.e'] },
+      { art: 'match', farben: 6, zuege: 25, ziele: { 0: 24, 3: 24, 4: 24 } },
+      { art: 'match', boss: 'oktopus', farben: 6, zuege: 31, hp: 245, wurf: 2, menge: 3, frost: 1, ziele: {} }] },
+    { id: 'mond', preis: 600, level: [
+      { art: 'flug', saat: 121, strecke: 1350, v: 33, brauch: 130, dichte: 1.1, moewen: 1, wind: 26 },
+      { art: 'match', farben: 6, zuege: 30, ziele: { eis: 1 }, kisten: ['.......', '.......', 'e.e.e.e', '.e.e.e.', 'e.e.e.e', '.e.e.e.', 'e.e.e.e', '.......'] },
+      { art: 'suche', bild: 'such_mond' },
+      { art: 'stau', saat: 123, B: 9, H: 10, ziel: 28, farb: 7, plaetze: 4 },
+      { art: 'match', farben: 6, zuege: 38, ziele: { 5: 20, eis: 1, kiste: 1 }, kisten: ['.......', '.......', 'e..e..e', '.......', 'K.e.e.K', 'k.k.k.k', '.K.e.K.', 'k.k.k.k'] },
+      { art: 'stau', saat: 127, B: 9, H: 10, ziel: 29, farb: 7, plaetze: 4 },
+      { art: 'match', boss: 'alien', farben: 6, zuege: 33, hp: 265, wurf: 2, menge: 3, frost: 1, ziele: {} }] },
   ];
 
   // Kistenziel = so viele Kisten, wie der Plan enthält
-  ORTE.forEach((o) => o.level.forEach((l) => { if (l.kisten && l.ziele.kiste) l.ziele.kiste = l.kisten.join('').replace(/\./g, '').length; }));
+  ORTE.forEach((o) => o.level.forEach((l) => { if (l.kisten && l.ziele.kiste) l.ziele.kiste = l.kisten.join('').replace(/[^kK]/g, '').length; if (l.kisten && 'eis' in l.ziele) l.ziele.eis = l.kisten.join('').replace(/[^e]/g, '').length; }));
 
   /* ---------- Match-3 ---------- */
   const Match = {
@@ -85,7 +102,7 @@
         S.g = Array.from({ length: B * H }, (_, k) => { const z = L.kisten && L.kisten[Math.floor(k / B)][k % B]; return z === 'k' || z === 'K' ? { id: S.id++, t: -1, k: z === 'K' ? 2 : 1, art: 'kiste' } : null; });
         for (let k = 0; k < B * H; k++) if (!S.g[k]) {
           let t; do t = Math.floor(S.r() * L.farben); while ((k % B > 1 && [1, 2].every((d) => S.g[k - d].t === t)) || (k >= 2 * B && [B, 2 * B].every((d) => S.g[k - d].t === t)));
-          S.g[k] = { id: S.id++, t };
+          S.g[k] = { id: S.id++, t }; if (L.kisten && L.kisten[Math.floor(k / B)][k % B] === 'e') S.g[k].e = 1; // festgefroren: passt in Reihen, lässt sich aber nicht schieben
         }
       } while (!this.zuegeListe(S).length);
       return S;
@@ -102,7 +119,7 @@
     },
     zuegeListe(S) {
       const { B, H } = this, l = [];
-      const probe = (a, b) => { const p = S.g[a], q = S.g[b]; if (p.k || q.k) return; if ((p.s && q.s) || p.s === 'globus' || q.s === 'globus') return l.push([a, b]); S.g[a] = q; S.g[b] = p; if (this.passt(S, a) || this.passt(S, b)) l.push([a, b]); S.g[a] = p; S.g[b] = q; };
+      const probe = (a, b) => { const p = S.g[a], q = S.g[b]; if (p.k || q.k || p.e || q.e) return; if ((p.s && q.s) || p.s === 'globus' || q.s === 'globus') return l.push([a, b]); S.g[a] = q; S.g[b] = p; if (this.passt(S, a) || this.passt(S, b)) l.push([a, b]); S.g[a] = p; S.g[b] = q; };
       for (let k = 0; k < B * H; k++) { if (k % B < B - 1) probe(k, k + 1); if (k + B < B * H) probe(k, k + B); }
       return l;
     },
@@ -118,13 +135,13 @@
     raeume(S, felder, treffer, geburt = []) {
       const { B, H } = this, weg = new Map(), wirkung = [], q = [...felder];
       while (q.length) {
-        const k = q.shift(), p = S.g[k]; if (!p || weg.has(k)) continue; weg.set(k, p); if (p.k) continue;
+        const k = q.shift(), p = S.g[k]; if (!p || weg.has(k)) continue; weg.set(k, p); if (p.k || p.e) continue;
         if (p.s === 'h' || p.s === 'v') { q.push(...this.linie(k, p.s)); wirkung.push({ k, s: p.s }); } else if (p.s === 'bombe') { q.push(...this.kreis(k, 2)); wirkung.push({ k, s: 'bombe' }); } else if (p.s === 'globus') { const t = this.haeufig(S); S.g.forEach((o, i) => { if (o.t === t) q.push(i); }); wirkung.push({ k, s: 'globus' }); }
       }
       const schaden = new Set([...weg.keys()].filter((k) => S.g[k].k));
       treffer.forEach((k) => { const x = k % B; [[k - B, k >= B], [k + B, k + B < B * H], [k - 1, x > 0], [k + 1, x < B - 1]].forEach(([n, ok]) => { if (ok && S.g[n] && S.g[n].k) schaden.add(n); }); });
       const fort = [], getroffen = [];
-      weg.forEach((p, k) => { if (p.k) return; fort.push(p.id); S.g[k] = null; if (S.rest[p.t] > 0) S.rest[p.t]--; if (S.hp > 0) S.hp--; });
+      weg.forEach((p, k) => { if (p.k) return; if (p.e) { delete p.e; getroffen.push(p.id); if (S.rest.eis > 0) S.rest.eis--; if (S.hp > 0) S.hp--; return; } fort.push(p.id); S.g[k] = null; if (S.rest[p.t] > 0) S.rest[p.t]--; if (S.hp > 0) S.hp--; });
       schaden.forEach((k) => { const p = S.g[k]; if (--p.k > 0) return getroffen.push(p.id); fort.push(p.id); S.g[k] = null; if (S.rest[p.art] > 0) S.rest[p.art]--; if (S.hp > 0) S.hp--; });
       geburt.forEach(({ k, t, s }) => { S.g[k] = { id: S.id++, t: s === 'globus' ? -2 : t, s }; });
       const vorher = S.g.map((p) => p && { ...p });
@@ -141,13 +158,13 @@
     },
     nachZug(S, schritte) {
       S.zuege--; S.bosszug = null;
-      if (S.wurf && S.hp > 0 && --S.wurf === 0) { S.wurf = S.L.wurf; const frei = S.g.map((p, k) => k).filter((k) => !S.g[k].k && !S.g[k].s); const opfer = []; for (let i = 0; i < S.L.menge && frei.length; i++) opfer.push(frei.splice(Math.floor(S.r() * frei.length), 1)[0]); opfer.forEach((k) => { S.g[k] = { id: S.id++, t: -1, k: 1, art: 'wolke' }; }); S.bosszug = { opfer, nachher: S.g.map((p) => ({ ...p })) }; }
-      S.gemischt = false; for (let v = 0; !this.zuegeListe(S).length && v < 50; v++) { S.gemischt = true; const k = S.g.map((p, i) => i).filter((i) => !S.g[i].k); for (let i = k.length - 1; i > 0; i--) { const j = Math.floor(S.r() * (i + 1)); [S.g[k[i]], S.g[k[j]]] = [S.g[k[j]], S.g[k[i]]]; } if (v > 25) k.forEach((i) => { if (!S.g[i].s) S.g[i].t = Math.floor(S.r() * S.L.farben); }); this.kette(S, []); }
+      if (S.wurf && S.hp > 0 && --S.wurf === 0) { S.wurf = S.L.wurf; const frei = S.g.map((p, k) => k).filter((k) => !S.g[k].k && !S.g[k].s && !S.g[k].e); const opfer = []; for (let i = 0; i < S.L.menge && frei.length; i++) opfer.push(frei.splice(Math.floor(S.r() * frei.length), 1)[0]); opfer.forEach((k, i) => { if (S.L.frost && i % 2 === 0) { S.g[k].e = 1; return; } S.g[k] = { id: S.id++, t: -1, k: 1, art: 'wolke' }; }); S.bosszug = { opfer, nachher: S.g.map((p) => ({ ...p })) }; }
+      S.gemischt = false; for (let v = 0; !this.zuegeListe(S).length && v < 50; v++) { S.gemischt = true; const k = S.g.map((p, i) => i).filter((i) => !S.g[i].k && !S.g[i].e); for (let i = k.length - 1; i > 0; i--) { const j = Math.floor(S.r() * (i + 1)); [S.g[k[i]], S.g[k[j]]] = [S.g[k[j]], S.g[k[i]]]; } if (v > 25) k.forEach((i) => { if (!S.g[i].s) S.g[i].t = Math.floor(S.r() * S.L.farben); }); this.kette(S, []); }
       if (S.gemischt) S.gemischtBild = S.g.map((p) => ({ ...p }));
       return schritte;
     },
     zug(S, a, b) { // liefert Schritte oder null (ungültig)
-      const p = S.g[a], q = S.g[b]; if (!this.neben(a, b) || p.k || q.k) return null;
+      const p = S.g[a], q = S.g[b]; if (!this.neben(a, b) || p.k || q.k || p.e || q.e) return null;
       if ((p.s && q.s) || p.s === 'globus' || q.s === 'globus') return this.nachZug(S, this.kombi(S, a, b));
       S.g[a] = q; S.g[b] = p; if (!this.passt(S, a) && !this.passt(S, b)) { S.g[a] = p; S.g[b] = q; return null; }
       return this.nachZug(S, this.kette(S, [], b, a));
@@ -155,7 +172,7 @@
     kombi(S, a, b) {
       const p = S.g[a], q = S.g[b]; let felder = [a, b];
       if (p.s === 'globus' && q.s === 'globus') felder = S.g.map((_, k) => k);
-      else if (p.s === 'globus' || q.s === 'globus') { const g = p.s === 'globus' ? p : q, o = g === p ? q : p; g.s = null; S.g.forEach((x, k) => { if (x.t === o.t) { felder.push(k); if (o.s && !x.s) x.s = o.s === 'bombe' ? 'bombe' : k % 2 ? 'h' : 'v'; } }); }
+      else if (p.s === 'globus' || q.s === 'globus') { const g = p.s === 'globus' ? p : q, o = g === p ? q : p; g.s = null; S.g.forEach((x, k) => { if (x.t === o.t) { felder.push(k); if (o.s && !x.s && !x.e) x.s = o.s === 'bombe' ? 'bombe' : k % 2 ? 'h' : 'v'; } }); }
       else if (p.s === 'bombe' && q.s === 'bombe') { p.s = q.s = null; felder.push(...this.kreis(b, 4)); }
       else if (p.s === 'bombe' || q.s === 'bombe') { p.s = q.s = null; const { B, H } = this; for (let d = -1; d < 2; d++) { if (b % B + d >= 0 && b % B + d < B) felder.push(...this.linie(b + d, 'v')); const y = Math.floor(b / B) + d; if (y >= 0 && y < H) felder.push(...this.linie(y * B, 'h')); } }
       else { p.s = q.s = null; felder.push(...this.linie(b, 'h'), ...this.linie(b, 'v')); }
@@ -168,7 +185,7 @@
     gewonnen: (S) => S.hp <= 0 && Object.values(S.rest).every((n) => n <= 0),
     // Bot: probiert jeden Zug und nimmt den mit dem größten Fortschritt
     bot(S, r) {
-      const wert = (T) => Object.values(T.rest).reduce((a, n) => a + n, 0) + T.hp + (T.L.ziele.kiste ? T.g.reduce((a, p, k) => a + (p.k || 0) * (5 + (k % 7 === 0 || k % 7 === 6 ? 2 : 0)), 0) : 0); let best = null, bw = -1;
+      const wert = (T) => Object.values(T.rest).reduce((a, n) => a + n, 0) + T.hp + (T.L.ziele.kiste ? T.g.reduce((a, p, k) => a + (p.k || 0) * (5 + (k % 7 === 0 || k % 7 === 6 ? 2 : 0)), 0) : 0) + (T.L.ziele.eis ? T.g.reduce((a, p) => a + (p.e ? 4 : 0), 0) : 0); let best = null, bw = -1;
       const z = this.zuegeListe(S).map((m) => ({ m })); S.g.forEach((p, k) => { if (p.s && p.s !== 'globus') z.push({ k }); });
       z.forEach((o) => { const T = this.kopie(S, Math.floor(r() * 1e9)); if (o.m) this.zug(T, ...o.m); else this.tippe(T, o.k); const w = wert(S) - wert(T) + T.g.filter((p) => p.s).length * 2.5 + r() * .5; if (w > bw) { bw = w; best = o; } });
       return best;
@@ -214,7 +231,7 @@
     radius: { gewitter: 8.5, moewe: 5, socke: 4, bambus: 8, stern: 8, ring: 10.5, kissen: 8, herz: 8 },
     schritt(S, dt) {
       if (S.ende) return; const L = S.L, V = L.v, r = L.r; S.neu = []; S.t += dt; S.x += V * dt; S.schutz = Math.max(0, S.schutz - dt); S.blase = Math.max(0, S.blase - dt);
-      const dy = Math.max(-75 * dt, Math.min(75 * dt, (S.zielY - S.y) * Math.min(1, dt * 9))); S.y = Math.max(6, Math.min(94, S.y + dy)); S.vy = dy / dt;
+      const dy = Math.max(-75 * dt, Math.min(75 * dt, (S.zielY - S.y) * Math.min(1, dt * 9))); S.y = Math.max(6, Math.min(94, S.y + dy + (L.wind || 0) * Math.sin(S.t * .8) * dt)); S.vy = dy / dt; // wind = Strömung, die das Flugzeug hebt und senkt
       if (L.boss) {
         const wut = 1 - S.hp / L.hp; S.wolf.y = 50 + Math.sin(S.t * (.7 + wut * .5)) * 34;
         if ((S.kissenT -= dt) <= 0) { S.kissenT = 2.1; S.dinge.push({ x: S.x + 75, y: 14 + r() * 72, art: r() < .07 ? 'herz' : 'kissen' }); }

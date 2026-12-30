@@ -366,7 +366,7 @@ const F = FAM.face;
 const rnd = (n) => Math.floor(Math.random() * n);
 const clamp = (v) => Math.max(0, Math.min(100, Math.round(v)));
 const eur = (n) => n.toLocaleString('de-DE') + ' €';
-const WEEKS = 104;
+const wochen = () => S.jahr3 ? 156 : 104; // das dritte Jahr ist freiwillig und beginnt nach dem ersten Ende
 const START = new Date(2027, 2, 1); // 1. März 2027
 
 /* ---------------- Projekte ---------------- */
@@ -382,7 +382,19 @@ const PROJ = [
   { id: 'solar', n: 'Solardach', e: '☀️', cost: 14000, steps: 3, req: 'strom', info: 'Jede Woche +70 € Stromersparnis.' },
   { id: 'etage2', n: '2. Etage: Gästezimmer & Büro', e: '🏗️', cost: 24000, steps: 5, req: 'renov', info: 'Oma Stefania und Opa Jan bekommen ein eigenes Zimmer.' },
   { id: 'etage3', n: '3. Etage: Dachstudio mit Kletterwand', e: '🧗', cost: 30000, steps: 5, req: 'etage2', info: 'Klettern zu Hause – und ein Fenster zu den Sternen.' },
+  // Drittes Jahr (j3)
+  { id: 'brunnen', j3: 1, n: 'Panda-Brunnen im Garten', e: '⛲', cost: 2000, steps: 2, info: 'Ein Panda, der Wasser spuckt. Olivias Idee. Natürlich.', fertig: 'Der Panda spuckt drei Meter weit. Geplant waren zwei. Herr Klee war im Weg.' },
+  { id: 'baumhaus', j3: 1, n: 'Baumhaus für Ava', e: '🛖', cost: 3000, steps: 3, summer: true, info: 'Nur April bis September. Zutritt nur mit Geheimwort.', fertig: 'Das Geheimwort lautet „Nudeln“. Pssst. Ava ist oben eingezogen und kommt nur zum Essen runter.' },
+  { id: 'teich', j3: 1, n: 'Naturteich mit Enten', e: '🦆', cost: 3500, steps: 2, summer: true, req: 'garten', info: 'Nur April bis September. Die Enten bringen sich selbst mit.', fertig: 'Nach zwei Tagen wohnten dort vier Enten. Nach drei Tagen hatten alle Namen.' },
+  { id: 'kamin', j3: 1, n: 'Kamin im Wohnzimmer', e: '🔥', cost: 4500, steps: 2, req: 'renov', info: 'Knistern statt Fernsehen. Mehr Gemütlichkeit im Winter.', fertig: 'Martin hat vierzig Minuten gebraucht, um das erste Holz anzuzünden. Er sagt: „Kontrolliert.“' },
+  { id: 'werkstatt', j3: 1, n: 'Werkstatt für Opa Jan', e: '🧰', cost: 5000, steps: 3, info: 'Danach schafft Opa Jan bei jedem Besuch zwei Bauschritte.', fertig: 'Opa Jan hat die Werkstatt um acht betreten. Es ist jetzt neunzehn Uhr. Man hört ihn pfeifen.' },
+  { id: 'sauna', j3: 1, n: 'Gartensauna', e: '🧖', cost: 6000, steps: 3, req: 'strom', info: 'Neue Aktivität: Sauna-Abend. Bringt sehr viel Energie.', fertig: 'Fünfundachtzig Grad, ein Eimer Wasser und kein einziges „Mamaaa“ für ganze zwölf Minuten.' },
+  { id: 'kino', j3: 1, n: 'Heimkino im Keller', e: '🎬', cost: 7000, steps: 3, req: 'strom', info: 'Neue Aktivität: Kinoabend mit eigenem Popcorn.', fertig: 'Erster Film: der mit den Pandas. Zweiter Film: der mit den Pandas noch mal.' },
+  { id: 'carport', j3: 1, n: 'Carport mit Ladesäule', e: '🔌', cost: 8000, steps: 3, req: 'solar', info: 'Das Auto tankt Sonne: jede Woche +60 €.', fertig: 'Das Auto lädt jetzt mit Sonnenstrom. Martin schaut jeden Abend nach, wie viel. JEDEN Abend.' },
+  { id: 'wintergarten', j3: 1, n: 'Wintergarten mit Zitronenbaum', e: '🍋', cost: 9000, steps: 4, req: 'renov', info: 'Sommer das ganze Jahr. Viel mehr Gemütlichkeit.', fertig: 'Draußen Schnee, drinnen Zitronen. Mieze hat den besten Platz sofort besetzt.' },
+  { id: 'turm', j3: 1, n: 'Sternwarte auf dem Dach', e: '🔭', cost: 14000, steps: 5, req: 'etage3', info: 'Das Meisterstück. Neue Aktivität: Sterne gucken.', fertig: 'Ava hat einen neuen Stern entdeckt. Er blinkt und fliegt nach Düsseldorf. Er heißt trotzdem Olivia.' },
 ];
+const PROJE = () => PROJ.filter((p) => !p.j3 || S.jahr3);
 const P = Object.fromEntries(PROJ.map((p) => [p.id, p]));
 
 /* ---------------- Aktivitäten ---------------- */
@@ -406,6 +418,14 @@ const ACTS = [
   { id: 'wellness', cat: 'ruhe', n: 'Wellness-Tag', e: '🧖', cost: 80, fx: { energie: 30, glueck: 6, herz: 4 }, d: 'Sauna und Tee' },
   { id: 'ueber', cat: 'arbeit', n: 'Überstunden in der Versicherung', e: '📑', cost: -600, fx: { energie: -15, glueck: -3, herz: -2 }, d: 'Olivia verdient extra' },
   { id: 'nachhilfe', cat: 'arbeit', n: 'Martin gibt Informatik-Nachhilfe', e: '💻', cost: -350, fx: { energie: -8, herz: -1 }, d: 'Python für Neuntklässler' },
+  { id: 'saunaabend', j3: 1, cat: 'ruhe', n: 'Sauna-Abend', e: '♨️', cost: 0, fx: { energie: 28, herz: 6, glueck: 5 }, d: 'Aufguss: Orange-Zimt', needs: 'sauna' },
+  { id: 'kinoabend', j3: 1, cat: 'fam', n: 'Kinoabend im Keller', e: '🎬', cost: 10, fx: { energie: 5, glueck: 8, herz: 7, ava: 7 }, d: 'Popcorn bis zur Decke', needs: 'kino' },
+  { id: 'baumhausnacht', j3: 1, cat: 'fam', n: 'Übernachten im Baumhaus', e: '🛖', cost: 0, fx: { energie: -8, ava: 18, glueck: 7, elmo: 5 }, d: 'Elmo muss mit. Er will nicht.', needs: 'baumhaus', noWinter: true },
+  { id: 'sterne', j3: 1, cat: 'fam', n: 'Sterne gucken', e: '🌌', cost: 0, fx: { energie: -2, herz: 14, glueck: 8, ava: 4 }, d: 'Zu zweit. Bis Ava aufwacht.', needs: 'turm' },
+  { id: 'eislaufen', j3: 1, cat: 'fam', n: 'Schlittschuhlaufen', e: '⛸️', cost: 40, fx: { energie: -7, ava: 11, glueck: 8, herz: 5 }, d: 'Martin hält sich am Pinguin fest', onlyWinter: true },
+  { id: 'tanzkurs', j3: 1, cat: 'fam', n: 'Tanzkurs bei Maike', e: '💃', cost: 45, fx: { energie: -6, herz: 12, glueck: 9 }, d: 'Rumba. Mit Fußverletzungen.' },
+  { id: 'hundeschule', j3: 1, cat: 'elmo', n: 'Hundeschule', e: '🎓', cost: 45, fx: { elmo: 30, ava: 5, glueck: 4 }, d: 'Elmo ist Klassensprecher' },
+  { id: 'flohmarkt', j3: 1, cat: 'arbeit', n: 'Flohmarkt', e: '🛍️', cost: -300, fx: { energie: -7, glueck: 3, ava: 3 }, d: 'Martin verkauft Kabel. Und kauft neue.' },
 ];
 const A = Object.fromEntries(ACTS.map((a) => [a.id, a]));
 const CATS = [['haus', '🔨 Haus'], ['fam', '👨‍👩‍👧 Familie'], ['elmo', '🐶 Elmo'], ['ruhe', '😴 Erholung'], ['arbeit', '💶 Arbeit']];
@@ -426,7 +446,7 @@ function dateOf(w) { const d = new Date(START); d.setDate(d.getDate() + 7 * (w -
 function season(w = S.week) { const m = dateOf(w).getMonth(); return m >= 2 && m <= 4 ? 'fruehling' : m >= 5 && m <= 7 ? 'sommer' : m >= 8 && m <= 10 ? 'herbst' : 'winter'; }
 const SEASON_ICON = { fruehling: '🌷', sommer: '☀️', herbst: '🍂', winter: '❄️' };
 const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-function weekContains(w, month, day) { const a = dateOf(w), b = dateOf(w + 1); for (let y of [2027, 2028]) { const t = new Date(y, month, day); if (t >= a && t < b) return true; } return false; }
+function weekContains(w, month, day) { const a = dateOf(w), b = dateOf(w + 1); for (let y of [2027, 2028, 2029, 2030]) { const t = new Date(y, month, day); if (t >= a && t < b) return true; } return false; }
 const summerBuild = () => { const m = dateOf(S.week).getMonth(); return m >= 3 && m <= 8; };
 
 /* ---------------- Gemütlichkeit (aus dem Haus berechnet) ---------------- */
@@ -436,6 +456,8 @@ function comfort() {
   if (d.streichen) c += 8; if (d.strom) c += 5; if (d.renov) c += 14; if (d.garten) c += 4; if (d.smarthome) c += 4;
   if (d.etage2) c += 8; if (d.etage3) c += 8; if (d.solar) c += 2; if (d.huette) c += 2;
   if (d.pool && s === 'sommer') c += 6;
+  if (d.kamin) c += s === 'winter' || s === 'herbst' ? 5 : 1; if (d.wintergarten) c += 5; if (d.sauna) c += 2; if (d.kino) c += 2; if (d.brunnen) c += 2; if (d.teich) c += 2; if (d.turm) c += 3;
+  if (S.jahr3) c -= 14; // im dritten Jahr steigen die Ansprüche: Wer ausbaut, holt das wieder auf
   if (s === 'winter' || s === 'herbst') c += d.heizung ? 8 : heatingBad() ? -18 : 0;
   return clamp(c);
 }
@@ -445,8 +467,8 @@ function barColor(v) { return v > 65 ? 'linear-gradient(90deg,#7ad08f,#3f9f5a)' 
 function renderTop() {
   const d = dateOf(S.week);
   $('#famHead').innerHTML = ['olivia', 'martin', 'ava', 'elmo'].map((w) => F(w, 34, 'nobadge')).join('');
-  $('#dateChip').textContent = `${SEASON_ICON[season()]} Woche ${Math.min(S.week, WEEKS)}/${WEEKS} · ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-  $('#moneyChip').textContent = '💶 ' + eur(S.money);
+  $('#dateChip').textContent = `${SEASON_ICON[season()]} Woche ${Math.min(S.week, wochen())}/${wochen()} · ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  $('#moneyChip').textContent = '💶 ' + eur(S.money) + (S.wunsch && S.wunsch.n > 0 ? ` · 💌 ${S.wunsch.n}× ${A[S.wunsch.a].e} bis W${S.wunsch.bis}` : '');
   $('#camBtn').style.display = FAM.hasEnc() && !FAM.has() ? '' : 'none';
   const bars = [['😊 Glück', S.glueck], ['⚡ Energie', S.energie], ['💕 Liebe', S.herz], ['👧 Ava', S.ava], ['🐶 Elmo', S.elmo], ['🛋️ Gemütlich', comfort()]];
   $('#bars').innerHTML = bars.map(([t, v]) => `<div class="bar"><div class="t"><span>${t}</span><span>${v}</span></div><div class="track"><i style="width:${v}%;background:${barColor(v)}"></i></div></div>`).join('');
@@ -478,13 +500,13 @@ function renderScene() {
     : heatingBad() ? `<span class="alarm">${fe('🥶', 'l')}</span>` + fe('🔧', 's')
     : S.kaputt && S.notfix > 0 ? fe('🔥') + fe('🩹', 's') : fe('🔥') + fe('🛢️', 's');
   let h = `<div id="roofwrap"><div class="chimney">${(s === 'winter' || s === 'herbst') && !d.heizung && !heatingBad() ? '<i class="smoke"></i><i class="smoke"></i><i class="smoke"></i>' : ''}</div><div id="roof" class="${d.solar ? 'solar' : ''}"></div>${d.etage3 ? '<div class="dachfenster"></div>' : ''}</div>`;
-  h += d.etage3 ? `<div class="storey">${room('dach', 'Dachstudio', fe('🧗‍♀️', 'l') + fe('🔭') + fe('🪴', 's'))}</div>`
+  h += d.etage3 ? `<div class="storey">${room('dach', 'Dachstudio', fe('🧗‍♀️', 'l') + (d.turm ? fe('🔭', 'l') + fe('🌌', 's') : fe('🔭')) + fe('🪴', 's'))}</div>`
     : `<div class="storey locked"><div class="room" data-r="dach">🚧 Dachboden – noch nicht ausgebaut</div></div>`;
   h += d.etage2 ? `<div class="storey">${room('gast', 'Gästezimmer', fe('🛏️', 'l') + fe('🌸', 's') + fe('🧳', 's'))}${room('buero', 'Büro', fe('🖥️', 'tv') + fe('📚', 's') + fe('🐼', 's') + bild(1, '🎓'))}</div>`
     : `<div class="storey locked"><div class="room" data-r="gast">🚧 2. Etage – Rohbau</div></div>`;
   h += `<div class="storey">${room('schlaf', 'Schlafzimmer', fe('🛏️', 'l') + fe('🧸', 's') + fe('🛏️') + bild(0, '💕'))}${room('bad', 'Bad', fe('🛁', 'l') + fe('🪥', 's') + fe('🦆', 's') + '<i class="bubb" style="left:30%"></i><i class="bubb" style="left:38%;animation-delay:.9s"></i><i class="bubb" style="left:26%;animation-delay:1.8s"></i>')}</div>`;
-  h += `<div class="storey"><div class="door"></div>${room('wohn', 'Wohnzimmer', (d.renov ? fe('🛋️', 'l') + fe('📺', 'tv') + fe('🪴', 's') : fe('🛋️', 'l') + fe('📦') + fe('📦', 's')) + (d.smarthome ? fe('🤖', 's') : '') + (d.renov ? bild(2, '🐼') : ''), d.renov ? '' : 'alt')}${room('kueche', 'Küche', (d.renov ? fe('🍳') + fe('🧁', 's') + fe('☕', 's') + fe('🐱', 's') : fe('🍳') + fe('🪣', 's')) + '<i class="steam" style="left:32%"></i><i class="steam" style="left:36%;animation-delay:1.2s"></i>', d.renov ? '' : 'alt')}</div>`;
-  h += `<div class="storey keller">${room('keller', 'Keller · ' + (d.heizung ? 'Wärmepumpe' : heatingBad() ? 'Heizung kaputt!' : 'alte Heizung'), heat + (d.strom ? fe('⚡', 's') : fe('🔌', 's')))}</div>`;
+  h += `<div class="storey"><div class="door"></div>${room('wohn', 'Wohnzimmer', (d.renov ? fe('🛋️', 'l') + fe('📺', 'tv') + fe('🪴', 's') : fe('🛋️', 'l') + fe('📦') + fe('📦', 's')) + (d.smarthome ? fe('🤖', 's') : '') + (d.kamin ? fe('🔥', 'pulse') : '') + (d.renov ? bild(2, '🐼') : ''), d.renov ? '' : 'alt')}${room('kueche', 'Küche', (d.renov ? fe('🍳') + fe('🧁', 's') + fe('☕', 's') + (d.wintergarten ? fe('🍋', 's') + fe('🪴') : '') + fe('🐱', 's') : fe('🍳') + fe('🪣', 's')) + '<i class="steam" style="left:32%"></i><i class="steam" style="left:36%;animation-delay:1.2s"></i>', d.renov ? '' : 'alt')}</div>`;
+  h += `<div class="storey keller">${room('keller', 'Keller · ' + (d.heizung ? 'Wärmepumpe' : heatingBad() ? 'Heizung kaputt!' : 'alte Heizung'), heat + (d.strom ? fe('⚡', 's') : fe('🔌', 's')) + (d.kino ? fe('🎬') + fe('🍿', 's') : '') + (d.werkstatt ? fe('🧰') : ''))}</div>`;
   $('#house').innerHTML = h;
   document.querySelectorAll('#house .room').forEach((r) => ROOMS[r.dataset.r] = r);
   fitHouse();
@@ -497,6 +519,11 @@ function renderScene() {
   if (d.huette) g += '<div class="huette"><div class="rf"></div><div class="bd"></div><div class="nm">ELMO</div></div>';
   if (d.pool) g += '<div class="pool" id="pool"></div>';
   if (d.garten) g += '<div class="beet">🥕🥬🍓</div><div class="gi" style="right:46%;bottom:0;font-size:20px">🐈</div>';
+  if (d.baumhaus) g += '<div class="gi" style="left:3%;bottom:62%;font-size:30px;z-index:3">🛖</div>';
+  if (d.teich) g += '<div class="gi" style="left:20%;bottom:-3px;width:52px;height:15px;border-radius:50%;background:radial-gradient(#9fe3f7,#3b9cc4);box-shadow:0 0 0 2px #b9b2a5"></div><div class="gi" style="left:26%;bottom:2px;font-size:15px">🦆</div>';
+  if (d.brunnen) g += '<div class="gi" style="left:58%;bottom:34%;font-size:26px">⛲</div>';
+  if (d.sauna) g += '<div class="gi" style="left:34%;bottom:36%;font-size:25px">🧖</div>';
+  if (d.carport) g += '<div class="gi" style="right:2%;bottom:36%;font-size:24px">🚙<span style="font-size:14px">🔌</span></div>';
   $('#garden').innerHTML = g;
   renderPeople();
 }
@@ -670,7 +697,7 @@ function renderPlan() {
   const full = S.plan.length >= 3;
   let html = '';
   if (tab === 'haus') {
-    html = PROJ.map((p) => {
+    html = [...PROJE()].sort((a, b) => S.jahr3 ? !!S.done[a.id] - !!S.done[b.id] : 0).map((p) => {
       const [ok, why] = projAvailable(p);
       const prog = S.proj[p.id] || 0, inPlan = S.plan.filter((x) => x === 'p:' + p.id).length;
       const done = S.done[p.id];
@@ -681,7 +708,7 @@ function renderPlan() {
         <span class="fx">${done ? '' : why || p.info}</span>${done ? '' : `<div class="prog"><i style="width:${(prog + inPlan) / p.steps * 100}%"></i></div>`}</button>`;
     }).join('');
   } else {
-    html = ACTS.filter((a) => a.cat === tab).map((a) => {
+    html = ACTS.filter((a) => a.cat === tab && (!a.j3 || S.jahr3)).map((a) => {
       const [ok, why] = actAvailable(a);
       const can = ok && !full && (a.cost <= 0 || S.money - planCost() >= a.cost);
       return `<button class="act" data-a="${a.id}" ${can ? '' : 'disabled'}><span class="em">${a.e}</span><b>${a.n}</b>${a.cost > 0 ? eur(a.cost) : a.cost < 0 ? '<span class="pos">+' + eur(-a.cost) + '</span>' : 'kostenlos'}<span class="fx">${why || a.d}<br>${fxText(a.fx)}</span></button>`;
@@ -740,22 +767,24 @@ async function runWeek() {
       if (a.id === 'judo') S.judo++;
       if (a.id === 'rad') S.km += 25 + rnd(15);
       if (a.id === 'date') S.dates++;
+      if (S.wunsch && S.wunsch.a === p) S.wunsch.n--;
     }
   }
   if (S.plan.length < 3) apply({ energie: 6 * (3 - S.plan.length) }, log, `☕ ${3 - S.plan.length}× freie Zeit zum Durchatmen`);
   S.plan = [];
   // Woche: Einkommen & Alltag
-  const income = 560 + (S.done.solar ? 70 : 0);
+  const income = 560 + (S.done.solar ? 70 : 0) + (S.done.carport ? 60 : 0);
   S.money += income;
   log.push(`💼 Gehälter (Versicherung & Schule) minus Alltag <span class="pos">+${eur(income)}</span>`);
   const cmf = comfort();
   apply({ energie: 6, glueck: -6 + (cmf - 50) / 7, herz: -4, ava: -6, elmo: S.done.huette ? -10 : -14 }, log);
+  if (S.jahr3) apply({ energie: -4, glueck: -5, herz: -3, ava: -4, elmo: -4 }, log); // drittes Jahr: mehr Trubel, mehr Bedürfnisse
   if (S.energie < 25) { apply({ glueck: -5 }, log, '😫 Alle sind ziemlich erschöpft …'); }
   if (S.elmo < 25) { apply({ glueck: -3 }, log, '🐶 Elmo jault vor Hunger. Bitte füttern!'); }
   if ((season() === 'winter' || season() === 'herbst') && heatingBad()) { apply({ glueck: -7, energie: -5 }, log, '🥶 Die Heizung ist kaputt – alle frieren!'); }
   if (S.notfix > 0) S.notfix--;
   // Fertige Projekte
-  const finished = PROJ.filter((p) => !S.done[p.id] && (S.proj[p.id] || 0) >= p.steps);
+  const finished = PROJE().filter((p) => !S.done[p.id] && (S.proj[p.id] || 0) >= p.steps);
   // Morgen
   await new Promise((r) => setTimeout(r, 300));
   $('#scene').classList.remove('night');
@@ -769,11 +798,11 @@ async function runWeek() {
   renderAll();
   store();
   running = false;
-  if (S.week > WEEKS) return ending();
+  if (S.week > wochen()) return ending();
   wander(false);
 }
 
-const PROJ_ROOM = { heizung: 'keller', strom: 'wohn', renov: 'kueche', etage2: 'gast', etage3: 'dach', pool: 'pool', huette: 'garten', smarthome: 'wohn', solar: 'dach', garten: 'garten', streichen: 'schlaf' };
+const PROJ_ROOM = { heizung: 'keller', strom: 'wohn', renov: 'kueche', etage2: 'gast', etage3: 'dach', pool: 'pool', huette: 'garten', smarthome: 'wohn', solar: 'dach', garten: 'garten', streichen: 'schlaf', brunnen: 'garten', baumhaus: 'garten', teich: 'garten', kamin: 'wohn', werkstatt: 'keller', sauna: 'garten', kino: 'keller', carport: 'garten', wintergarten: 'kueche', turm: 'dach' };
 function buildFx(id) {
   return new Promise((res) => {
     const room = PROJ_ROOM[id] || 'wohn';
@@ -791,7 +820,7 @@ async function finishProject(p) {
   renderScene();
   apply({ glueck: 8 }, []);
   confetti(25);
-  let extra = '';
+  let extra = p.fertig ? `<p>${p.fertig}</p>` : '';
   if (p.id === 'heizung') { const f = Math.round(p.cost * 0.3); S.money += f; S.kaputt = false; extra = `<p class="pos">Förderung erhalten: +${eur(f)}</p><p>Mit Erdwärme aus dem eigenen Garten bleibt es jetzt immer mollig warm. Martin hat sofort eine Excel-Tabelle zum Stromverbrauch angelegt.</p>`; }
   if (p.id === 'strom') extra = '<p>Keine rausfliegenden Sicherungen mehr! Martin hat jede Steckdose beschriftet. Jede.</p>';
   if (p.id === 'renov') extra = '<p>Neue Küche, neuer Boden – und ein flauschiges Panda-Sofa. Olivia liegt sofort drauf.</p>';
@@ -822,9 +851,9 @@ async function weeklyEvents() {
   if (w === 7 && !F_.kleeIntro) { F_.kleeIntro = 1; S.kleeHere = true; renderPeople();
     await modal(ev('klee', 'Der Nachbar', 'Ein Mann mit Zollstock lugt über den Zaun: <b>Herr Klee</b> von nebenan. „Ihre Hecke ist 4 Zentimeter zu hoch. Und ist das ein HUND da?“<br><br>Elmo knurrt leise. Halte Elmo bei Laune, dann traut sich Herr Klee nicht aufs Grundstück!'), [{ t: '😅 Guten Tag, Herr Klee …', main: true }]); }
   // Oma
-  if ([5, 18, 31, 44, 57, 70, 83, 96].includes(w) || (weekContains(w, 11, 24) && !F_['xmas' + dateOf(w).getFullYear()])) await omaVisit();
+  if ([5, 18, 31, 44, 57, 70, 83, 96, 109, 122, 135, 149].includes(w) || (weekContains(w, 11, 24) && !F_['xmas' + dateOf(w).getFullYear()])) await omaVisit();
   // Jan
-  if ([9, 26, 43, 61, 79, 97].includes(w)) await janVisit();
+  if ([9, 26, 43, 61, 79, 97, 107, 117, 128, 139, 151].includes(w)) await janVisit();
   // Heizung
   const d = dateOf(w);
   if (!S.done.heizung && !S.kaputt && d >= new Date(2027, 10, 1)) {
@@ -859,8 +888,9 @@ async function weeklyEvents() {
     F_['sommer' + d.getFullYear()] = 1;
     await modal(ev('ava', '☀️ Der Sommer ist da!', S.done.pool ? 'Ava ist schon im Badeanzug: „POOL-PARTY!“ (Neue Aktivität im Familie-Tab.)' : 'Es ist heiß! „Mama, können wir einen Pool haben?“ – Den kannst du im Haus-Tab bauen (nur April–September).'), [{ t: '😎 Sommer!', main: true }]);
   }
+  if (S.jahr3) await jahr3Events(w, F_);
   // Judo-Gürtel
-  const belts = [[5, 'weiß-gelben'], [12, 'gelben'], [22, 'gelb-orangen'], [34, 'orangen']];
+  const belts = [[5, 'weiß-gelben'], [12, 'gelben'], [22, 'gelb-orangen'], [34, 'orangen'], [46, 'orange-grünen'], [60, 'grünen']];
   for (const [n, b] of belts) if (S.judo >= n && !F_['belt' + n]) {
     F_['belt' + n] = 1; apply({ ava: 15, glueck: 6 }, []);
     confetti(20, ['🥋', '⭐', '🏅']);
@@ -872,6 +902,42 @@ async function weeklyEvents() {
   if (rnd(100) < 38) await randomEvent();
 }
 
+/* ---------------- Drittes Jahr: Wunschzettel und Überraschungen ---------------- */
+const WUENSCHE = [
+  ['ava', 'zoo', 2, 'Ich will die Pandas sehen! ZWEI Mal! Einmal reicht nicht, da schlafen die immer.'], ['olivia', 'wellness', 2, 'Ein Tag ohne „Mama, wo ist …?“. Oder besser zwei.'],
+  ['martin', 'rad', 3, 'Mein E-Bike hat ein neues Licht. Das muss getestet werden. Gründlich.', 'noWinter'], ['elmo', 'gassi', 3, 'WUFF! (Drei große Runden. Es gibt neue Gerüche. WICHTIGE Gerüche.)'],
+  ['ava', 'judo', 3, 'Ich hab Prüfung! Ich muss Papa noch gaaanz oft werfen!'], ['olivia', 'date', 2, 'Weißt du noch, wie wir mal zu zweit Pizza gegessen haben? Warm?'],
+  ['martin', 'tanzkurs', 2, 'Ich habe geübt. Vor dem Spiegel. Der Spiegel war beeindruckt.'], ['elmo', 'hundeschule', 2, 'WUFF! (In der Hundeschule gibt es Käse. Mehr sage ich nicht.)'],
+  ['ava', 'klettern', 2, 'Ich will bis GANZ oben! Und Papa soll unten Angst haben.'], ['olivia', 'katze', 2, 'Zwölf Katzen, ein Milchkaffee, keine Fragen.'],
+  ['ava', 'kochen', 3, 'Ich koch heute! Es gibt Nudeln mit Nudeln.'], ['martin', 'film', 3, 'Dreimal Filmabend. Und einmal darf ICH aussuchen. Bitte.'],
+];
+async function jahr3Events(w, F_) {
+  if (S.wunsch && S.wunsch.n <= 0) {
+    const [wer, a] = WUENSCHE[S.wunsch.i], geld = 700; S.money += geld; S.erfuellt = (S.erfuellt || 0) + 1; S.wunsch = null; apply({ glueck: 8, herz: 5 }, []); confetti(20, ['💌', '💖', '⭐']);
+    await modal(ev(wer, '💌 Wunsch erfüllt!', `${A[a].e} ${A[a].n}: abgehakt. Alle strahlen, und Oma Stefania legt etwas in die Haushaltskasse.<br><span class="pos">+${eur(geld)} 😊+8 💕+5</span><br>Erfüllte Wünsche: <b>${S.erfuellt}</b>`), [{ t: 'Wunderbar!', main: true }]);
+  } else if (S.wunsch && w > S.wunsch.bis) { const wer = WUENSCHE[S.wunsch.i][0]; S.wunsch = null; await modal(ev(wer, '💌 Der Zettel ist verblasst', 'Diesmal hat es nicht geklappt. Macht nichts, der nächste Wunsch kommt bestimmt.'), [{ t: 'Nächstes Mal!', main: true }]); }
+  if (!S.wunsch && w % 4 === 2 && w < 152) {
+    const offen = WUENSCHE.map((x, i) => i).filter((i) => !(S.wuensche || []).includes(i) && !(WUENSCHE[i][4] && ['winter', 'herbst'].includes(season())));
+    if (offen.length) { const i = offen[rnd(offen.length)], [wer, a, n, t] = WUENSCHE[i]; S.wuensche = [...(S.wuensche || []), i]; S.wunsch = { i, a, n, bis: w + 4 };
+      await modal(ev(wer, '💌 Ein Zettel am Kühlschrank', `„${t}“<br><br>Wunsch: <b>${n}× ${A[a].e} ${A[a].n}</b> in den nächsten vier Wochen. Belohnung: 700 € und viel gute Laune.`), [{ t: 'Das kriegen wir hin', main: true }]); }
+  }
+  const EIN = {
+    108: ['martin', '🌪️ Der Sturm', 'Der Wind hat das Trampolin der Nachbarn in euren Garten geweht. Und eure Dachziegel in deren Pool. Man einigt sich.<br><span class="neg">−900 €</span>', { energie: -4 }, -900],
+    112: ['elmo', '🐩 Elmo ist verliebt', 'Sie heißt Luna, hat Locken und wohnt drei Häuser weiter. Elmo hat ihr sein zweitbestes Würstchen gebracht. Das beste hat er unterwegs gegessen.<br><span class="pos">🐶+20 😊+5</span>', { elmo: 20, glueck: 5 }, 0],
+    119: ['klee', '📏 Der Hecken-Wettbewerb', 'Herr Klee hat einen Wettbewerb ausgerufen: die geradeste Hecke der Straße. Einziger Teilnehmer: Herr Klee. Er wurde Zweiter.<br><span class="pos">😊+6</span>', { glueck: 6 }, 0],
+    124: ['martin', '🚿 Wasserrohrbruch!', '„Ich dreh nur kurz den Haupthahn zu“, sagte Martin. Es war nicht der Haupthahn.<br><span class="neg">−1.400 € ⚡−8</span>', { energie: -8 }, -1400],
+    128: ['ava', '🎒 Ava ist Vorschulkind', 'Der Schulranzen kommt erst nächstes Jahr. Ava trägt ihn trotzdem schon. Auch beim Essen. Drin sind: ein Panda, zwei Nudeln und Papas Schlüssel.<br><span class="pos">👧+20 😊+10</span>', { ava: 20, glueck: 10 }, -180],
+    134: ['olivia', '🏆 Olivia wird befördert!', 'Die Versicherung hat gemerkt, wer dort eigentlich alles am Laufen hält. Es gibt eine Sonderzahlung und eine Topfpflanze.<br><span class="pos">+3.000 €</span>', { glueck: 8 }, 3000],
+    142: ['oma', '🍲 Der große Suppenstreit', 'Oma Stefania und Uschi kochen um die Wette. Nach neun Tellern ruft die Jury (Martin) ein Unentschieden aus und legt sich hin.<br><span class="pos">😊+8 ⚡+6</span>', { glueck: 8, energie: 6 }, 0],
+    150: ['klee', '🏅 Das schönste Haus der Straße', 'Herr Klee überreicht feierlich einen Pokal. Er hat ihn selbst gedrechselt. Er steht zwei Grad schief. „Absicht“, sagt er leise.<br><span class="pos">😊+12 💕+5</span>', { glueck: 12, herz: 5 }, 0],
+  }[w];
+  if (EIN && !F_['j3_' + w]) { F_['j3_' + w] = 1; S.money = Math.max(0, S.money + EIN[4]); apply(EIN[3], []); await modal(ev(EIN[0], EIN[1], EIN[2]), [{ t: 'Weiter', main: true }]); }
+}
+async function jahr3Start() {
+  S.jahr3 = true; S.wunsch = null; store(); renderAll();
+  await modal(ev('olivia', '🏗️ Das dritte Jahr', '„Fertig“, sagte Martin. „Fast“, sagte Olivia und zog einen Zettel aus der Tasche. Er war lang.<br><img src="bilder/real/haus.webp" alt="Das Traumhaus mit Wintergarten, Baumhaus und Sternwarte" style="display:block;width:100%;border-radius:16px;margin:10px 0"><b>52 neue Wochen, 10 neue Bauprojekte</b> und 8 neue Aktivitäten warten. Es wird kniffliger: Die Ansprüche steigen, und das Geld ist knapp.'), [{ t: 'Zeig her', main: true }]);
+  await modal(ev('ava', '💌 Neu: der Wunschzettel', 'Etwa alle vier Wochen hängt ein Zettel am Kühlschrank. Erfüllst du den Wunsch rechtzeitig, gibt es <b>700 €</b> und gute Laune. Schaffst du ihn nicht, passiert nichts Schlimmes.'), [{ t: '🏡 Auf ins dritte Jahr!', main: true }]);
+}
 async function omaVisit() {
   const d = dateOf(S.week); S.flags['xmas' + d.getFullYear()] = S.flags['xmas' + d.getFullYear()] || weekContains(S.week, 11, 24);
   S.oma++; S.guests.push('oma'); renderPeople();
@@ -881,13 +947,13 @@ async function omaVisit() {
 }
 async function janVisit() {
   S.jan++; S.guests.push('jan'); renderPeople();
-  const open = PROJ.filter((p) => !S.done[p.id] && (S.proj[p.id] || 0) > 0 && (S.proj[p.id] || 0) < p.steps);
+  const open = PROJE().filter((p) => !S.done[p.id] && (S.proj[p.id] || 0) > 0 && (S.proj[p.id] || 0) < p.steps);
   let txt;
-  if (open.length) { const p = open[0]; S.proj[p.id]++; txt = `Opa Jan krempelt sofort die Ärmel hoch und hilft bei <b>${p.n}</b>: ein Bauschritt geschafft – gratis! ${(S.proj[p.id] >= p.steps) ? '' : ''}`; }
+  if (open.length) { const p = open[0]; S.proj[p.id] = Math.min(p.steps, S.proj[p.id] + (S.done.werkstatt ? 2 : 1)); txt = `Opa Jan krempelt sofort die Ärmel hoch und hilft bei <b>${p.n}</b>: ${S.done.werkstatt ? 'Dank Werkstatt gleich zwei Bauschritte' : 'ein Bauschritt'} geschafft – gratis! ${(S.proj[p.id] >= p.steps) ? '' : ''}`; }
   else { apply({ ava: 10 }, []); txt = 'Gerade gibt es keine Baustelle – also spielt Opa Jan den ganzen Nachmittag mit Ava Pferdchen. <span class="pos">👧+10</span>'; }
   apply({ glueck: 5 }, []);
   await modal(ev('jan', '🧰 Opa Jan kommt zu Besuch!', txt + ' <span class="pos">😊+5</span>'), [{ t: '🙌 Danke, Papa!', main: true }]);
-  const done = PROJ.filter((p) => !S.done[p.id] && (S.proj[p.id] || 0) >= p.steps);
+  const done = PROJE().filter((p) => !S.done[p.id] && (S.proj[p.id] || 0) >= p.steps);
   for (const p of done) await finishProject(p);
 }
 async function kleeEvent() {
@@ -942,7 +1008,7 @@ function celebrate() {
     sc.classList.add('night');
     const cols = ['#ff5e8a', '#ffd36b', '#7ee081', '#5ec8ff', '#c48af0'];
     const f = document.createElement('div'); f.className = 'partyfx';
-    f.innerHTML = Array.from({ length: 7 }, (_, i) => `<i class="fwh" style="left:${8 + i * 14}%;top:${8 + (i % 3) * 9}%;--c:${cols[i % 5]};animation-delay:${(i * 0.4).toFixed(1)}s"></i>`).join('') + '<div class="endbanner">Zwei Jahre in unserem Haus 💖</div>';
+    f.innerHTML = Array.from({ length: 7 }, (_, i) => `<i class="fwh" style="left:${8 + i * 14}%;top:${8 + (i % 3) * 9}%;--c:${cols[i % 5]};animation-delay:${(i * 0.4).toFixed(1)}s"></i>`).join('') + '<div class="endbanner">' + (S.jahr3 ? 'Drei' : 'Zwei') + ' Jahre in unserem Haus 💖</div>';
     sc.appendChild(f);
     Object.values(people).forEach((el, i) => { const g = roomPos('garten', 0); moveTo(el, { x: g.x - 20 + i * 15, y: g.y }, 4); });
     confetti(30, ['🎆', '🎇', '✨', '💖']);
@@ -951,31 +1017,32 @@ function celebrate() {
 }
 async function ending() {
   const fx = await celebrate();
-  const avg = Math.round(S.sumG / WEEKS);
-  const nDone = PROJ.filter((p) => S.done[p.id]).length;
-  const score = Math.round(avg * 0.45 + (S.herz + S.ava + S.elmo) / 3 * 0.2 + nDone / PROJ.length * 35);
+  const avg = Math.round(S.sumG / wochen());
+  const nDone = PROJE().filter((p) => S.done[p.id]).length;
+  const score = Math.round(avg * 0.45 + (S.herz + S.ava + S.elmo) / 3 * 0.2 + nDone / PROJE().length * 35);
   const rank = score >= 75 ? ['🏆', 'Traumhaus-Familie!', 'Besser geht es nicht. Alle sind glücklich, das Haus ist ein Schloss und sogar Herr Klee bringt Kuchen.']
-    : score >= 60 ? ['🌟', 'Super-Familie!', 'Zwei richtig gute Jahre voller Abenteuer, Kuscheln und Baustaub.']
+    : score >= 60 ? ['🌟', 'Super-Familie!', 'Richtig gute Jahre voller Abenteuer, Kuscheln und Baustaub.']
     : score >= 45 ? ['😊', 'Glückliche Familie', 'Mit Höhen und Tiefen – aber am Ende sitzen alle zusammen auf dem Sofa.']
     : ['🏡', 'Familie mit Herz', 'Nicht alles lief glatt, aber man hat sich – und Elmo.'];
   confetti(70, ['🎉', '💖', '🐼', '🏡', '🐶', '🥋', '🚲', '⭐']);
   const al = FAM.album();
-  const pic = al.length ? `<div class="polaroid"><img src="${al[0].src}" alt=""><span>Zwei Jahre in unserem Haus 💖</span></div>` : '';
+  const pic = al.length ? `<div class="polaroid"><img src="${al[0].src}" alt=""><span>${S.jahr3 ? 'Drei' : 'Zwei'} Jahre in unserem Haus 💖</span></div>` : '';
   await modal(`<div style="text-align:center"><div style="font-size:50px">${rank[0]}</div><h2>${rank[1]}</h2>
     <div class="faces">${['martin', 'olivia', 'ava'].map((w) => F(w, 56)).join('')}<span style="font-size:40px">🐶</span></div>
     ${pic}
     <p>${rank[2]}</p></div>
     <ul class="log">
       <li>😊 Durchschnittliches Familienglück: <b>${avg}</b></li>
-      <li>🔨 Fertige Projekte: <b>${nDone} / ${PROJ.length}</b></li>
+      <li>🔨 Fertige Projekte: <b>${nDone} / ${PROJE().length}</b></li>
       <li>🥋 Judo-Stunden mit Ava: <b>${S.judo}</b></li>
       <li>🚲 Fahrrad-Kilometer: <b>${S.km}</b></li>
       <li>💑 Date-Abende: <b>${S.dates}</b></li>
       <li>👵 Besuche von Oma Stefania: <b>${S.oma}</b> · 🧰 von Opa Jan: <b>${S.jan}</b></li>
       <li>🐶 Herr Klee verjagt: <b>${S.klee}×</b>${S.kleeFreund ? ' – jetzt ist er ein Freund 🎂' : ''}</li>
+      ${S.jahr3 ? `<li>💌 Erfüllte Wünsche: <b>${S.erfuellt || 0}</b></li>` : ''}
     </ul>
     <p style="text-align:center;font-weight:bold">Und wenn sie nicht ausgezogen sind, dann wohnen sie dort noch heute. 💖</p>`,
-    [{ t: '🔄 Nochmal zwei Jahre spielen', main: true }, { t: 'Haus noch anschauen' }]).then((c) => { fx.remove(); $('#scene').classList.remove('night'); if (c === 0) { S = fresh(); store(); renderAll(); intro(); } else renderPeople(); });
+    [S.jahr3 ? { t: '🏡 Haus noch anschauen', main: true } : { t: '🏗️ NEU: Das dritte Jahr beginnen', main: true }, ...(S.jahr3 ? [] : [{ t: 'Haus noch anschauen' }]), { t: '🔄 Ganz von vorn anfangen' }]).then((c) => { fx.remove(); $('#scene').classList.remove('night'); if (c === 0 && !S.jahr3) return jahr3Start(); if (c === (S.jahr3 ? 1 : 2)) { if (!confirm('Wirklich von vorn? Dein Stand wird gesichert.')) return renderPeople(); S = fresh(); store(); renderAll(); intro(); } else renderPeople(); });
 }
 
 /* ---------------- Start ---------------- */
@@ -1011,12 +1078,12 @@ function vorlage(w) {
   return s;
 }
 const hasSave = load();
-const startGame = (state, neu) => { S = state; store(); $('#titleScreen').remove(); renderAll(); if (neu) intro(); else if (S.week > WEEKS) ending(); };
+const startGame = (state, neu) => { S = state; store(); $('#titleScreen').remove(); renderAll(); if (neu) intro(); else if (S.week > wochen()) ending(); };
 (() => {
   const box = $('#btnNew').parentNode, cont = $('#btnCont'), neu = $('#btnNew');
   if (hasSave && S.week > 1) {
     cont.style.display = '';
-    cont.innerHTML = `⏯ Auf diesem Handy weiterspielen<br><small style="font-weight:normal">Woche ${S.week} von ${WEEKS}</small>`;
+    cont.innerHTML = `⏯ Auf diesem Handy weiterspielen<br><small style="font-weight:normal">${S.week > wochen() && !S.jahr3 ? 'Neu: Das dritte Jahr wartet!' : `Woche ${Math.min(S.week, wochen())} von ${wochen()}`}</small>`;
     box.insertBefore(cont, neu);
     neu.style.background = 'linear-gradient(#cfd6dc,#aab4bd)'; neu.style.boxShadow = '0 3px 0 #7c8790'; neu.style.color = '#33404a';
   } else cont.style.display = 'none';

@@ -80,7 +80,7 @@ window.WINTER = (() => {
   const zeig = (id) => document.querySelectorAll('.seite').forEach((s) => s.classList.toggle('an', s.id === id));
   function titel() {
     aufraeumen(); szene(K.ort, 0); zeig('titel'); const f = fotos()[K.akt - 1], neu = save.frei === 1 && !save.sterne[0];
-    $('#titel').innerHTML = `<div class="bogen">${bogen(K.titel, K.unter)}</div>${pola(f, 'titelbild') || `<div class="reihe">${['olivia', 'ava', 'elmo', 'wolfgang'].map((w) => FAM.face(w, 74)).join('')}</div>`}<p class="vorwort">${K.vorwort}</p>
+    $('#titel').innerHTML = `<div class="bogen">${bogen(K.titel, K.unter)}</div>${pola(f, 'titelbild') || `<div class="reihe">${['olivia', 'ava', 'elmo', 'wolfgang'].map((w) => FAM.face(w, 74)).join('')}</div>`}<p class="vorwort">${save.frei > N ? 'Alle vierzig Level geschafft! Du darfst jedes noch einmal spielen.' : save.ende ? K.neues : K.vorwort}</p>
       <button class="knopf" id="los"><span>${neu ? 'Geschichte beginnen' : 'Weiterspielen'}</span></button><div class="reihe"><button class="leise" id="ton"></button>${FAM.hasEnc() && !FAM.has() ? '<button class="leise" id="fo">Fotos freischalten</button>' : ''}<a class="leise" href="index.html#spiele" style="text-decoration:none">Alle Spiele</a></div>${neu ? '' : '<button class="leise" id="neu" style="opacity:.8;font-size:13px">Von vorn beginnen</button>'}`;
     const tk = $('#ton'), t = () => { tk.textContent = stumm() ? 'Ton ist aus' : 'Ton ist an'; }; t();
     tk.onclick = () => { try { localStorage.setItem('olivia_klang_aus', stumm() ? '0' : '1'); } catch (e) {} t(); T.tipp(); };
@@ -89,11 +89,11 @@ window.WINTER = (() => {
     if ($('#neu')) $('#neu').onclick = () => fenster(`<h2>Wirklich von vorn?</h2><p>Du bist bei Level ${Math.min(N, save.frei)}. Dein jetziger Stand wird vorher gesichert.</p><button class="knopf" data-a="0"><span>Weiterspielen</span></button><div class="reihe"><button class="leise" data-a="1">Von vorn beginnen</button>${lies(K.key + '_sicherung') ? '<button class="leise" data-a="2">Gesicherten Stand holen</button>' : ''}</div>`, [() => {}, () => { localStorage.setItem(K.key + '_sicherung', JSON.stringify(save)); save = leer(); sichern(); titel(); }, () => { const alt = lies(K.key + '_sicherung'); localStorage.setItem(K.key + '_sicherung', JSON.stringify(save)); save = alt; sichern(); titel(); }]);
   }
   function karte() {
-    aufraeumen(); const kj = Math.min(5, Math.floor((save.frei - 1) / 5)); szene(K.ort, kj); zeig('karte');
+    aufraeumen(); const kj = Math.min(K.kapitel.length - 1, Math.floor((save.frei - 1) / 5)); szene(K.ort, kj); zeig('karte');
     $('#karte').innerHTML = `<div class="kopf"><button class="leise" id="zur">Zurück</button><h2>${K.titel}</h2><span class="leise" style="box-shadow:none;white-space:nowrap">⭐ ${Object.values(save.sterne).reduce((a, b) => a + b, 0)}</span></div><div class="ringel" title="Fortschritt"><i style="width:${Math.max(5, (save.frei - 1) / N * 100)}%"></i></div>` +
-      K.kapitel.map((k, j) => { const zu = j > kj, fertig = save.frei > (j + 1) * 5; return `<section class="kap ${zu ? 'zu' : ''}" ${j === kj ? 'id="hier"' : ''}><div class="oben"><div class="${fertig ? '' : 'frost'}">${FAM.face(k.wer, 58)}</div><div><h3>${k.n}</h3><p>${fertig ? k.fertig : k.d}</p></div></div><div class="stufen">${[0, 1, 2, 3, 4].map((q) => { const i = j * 5 + q, st = save.sterne[i] || 0; return `<button class="stufe ${q === 4 ? 'boss' : ''} ${i + 1 === save.frei ? 'jetzt' : ''}" data-l="${i}" ${i + 1 > save.frei ? 'disabled' : ''} aria-label="Level ${i + 1}">${q === 4 ? '🐺' : i + 1}<small>${st ? '★'.repeat(st) : '&nbsp;'}</small></button>`; }).join('')}</div></section>`; }).join('') +
-      (kapFoto(0) && save.frei > 5 ? `<h2 style="color:#fff;font-family:'Berkshire Swash';font-weight:400;margin:4px">Befreite Erinnerungen</h2><div class="fotoreihe">${K.kapitel.map((_, j) => save.frei > (j + 1) * 5 ? pola(kapFoto(j)) : '').join('')}</div>` : '') + (save.ende ? '<button class="knopf" id="nochmal"><span>Das Ende noch einmal ansehen</span></button>' : '');
-    $('#zur').onclick = titel; if ($('#nochmal')) $('#nochmal').onclick = () => rede(K.finale, finale);
+      K.kapitel.map((k, j) => { const zu = j > kj, fertig = save.frei > (j + 1) * 5; return `<section class="kap ${zu ? 'zu' : ''}" ${j === kj ? 'id="hier"' : ''}><div class="oben"><div class="${fertig ? '' : 'frost'}">${FAM.face(k.wer, 58)}</div><div><h3>${k.n}${j > 5 && !fertig ? ' <em style="font:800 12px Nunito,sans-serif;background:#e5394b;color:#fff;border-radius:10px;padding:2px 8px">Neu</em>' : ''}</h3><p>${fertig ? k.fertig : k.d}</p></div></div><div class="stufen">${[0, 1, 2, 3, 4].map((q) => { const i = j * 5 + q, st = save.sterne[i] || 0; return `<button class="stufe ${q === 4 ? 'boss' : ''} ${i + 1 === save.frei ? 'jetzt' : ''}" data-l="${i}" ${i + 1 > save.frei ? 'disabled' : ''} aria-label="Level ${i + 1}">${q === 4 ? '🐺' : i + 1}<small>${st ? '★'.repeat(st) : '&nbsp;'}</small></button>`; }).join('')}</div></section>`; }).join('') +
+      (kapFoto(0) && save.frei > 5 ? `<h2 style="color:#fff;font-family:'Berkshire Swash';font-weight:400;margin:4px">Befreite Erinnerungen</h2><div class="fotoreihe">${K.kapitel.map((_, j) => save.frei > (j + 1) * 5 ? pola(kapFoto(j)) : '').join('')}</div>` : '') + (save.ende ? '<button class="knopf" id="nochmal"><span>Das Ende noch einmal ansehen</span></button>' : '') + (save.frei > N ? '<button class="knopf" id="nochmal2"><span>Das zweite Ende ansehen</span></button>' : '');
+    $('#zur').onclick = titel; if ($('#nochmal')) $('#nochmal').onclick = () => rede(K.finale, () => finale()); if ($('#nochmal2')) $('#nochmal2').onclick = () => rede(K.finale2, () => finale(1));
     document.querySelectorAll('.stufe').forEach((b) => { b.onclick = () => { T.tipp(); versuche = 0; level(+b.dataset.l); }; });
     $('#hier') && $('#hier').scrollIntoView({ block: 'center' });
   }
@@ -127,14 +127,14 @@ window.WINTER = (() => {
     const hilf = (n, f) => () => { if (save[n] > 0 && spiel && spiel[f]()) { save[n]--; hilfen++; sichern(); knopf(); T.gut(); } };
     $('#hElmo').onclick = hilf('elmo', 'elmo'); $('#hAva').onclick = hilf('ava', 'ava');
     $('#raus').onclick = karte; $('#neu2').onclick = () => { versuche++; level(i); };
-    spiel = K.spiel($('#buehne'), i, api); if (i === 0) tipp(K.hilfe, 6500); else if (i === 1) tipp(`🐶 ${K.elmo}  🥋 ${K.ava}`, 6500);
+    spiel = K.spiel($('#buehne'), i, api); if (i === 0) tipp(K.hilfe, 6500); else if (i >= 30 && K.profi && !save.gesehen['p' + (i > 34)]) { save.gesehen['p' + (i > 34)] = 1; sichern(); tipp(K.profi[i > 34 ? 1 : 0], 6500); } else if (i === 1) tipp(`🐶 ${K.elmo}  🥋 ${K.ava}`, 6500);
     WINTER.spiel = spiel;
   }
   function sieg() {
     const st = Math.max(1, 3 - hilfen - (versuche > 1 ? 1 : 0)), i = lv, k = Math.floor(i / 5), erst = save.frei === i + 1; versuche = 0;
     save.sterne[i] = Math.max(st, save.sterne[i] || 0); const kapEnde = i % 5 === 4 && erst;
     if (erst) save.frei = i + 2; if (kapEnde) { save.elmo++; save.ava++; } sichern(); T.sieg(); konfetti();
-    const weiter = () => { if (i + 1 >= N) { if (erst || !save.ende) { save.ende = true; sichern(); return rede(K.finale, finale); } return karte(); } level(i + 1); };
+    const weiter = () => { if (i === 29 && (erst || !save.ende)) { save.ende = true; sichern(); return rede(K.finale, () => finale()); } if (i + 1 >= N) return erst ? rede(K.finale2, () => finale(1)) : karte(); level(i + 1); };
     const f = kapEnde ? kapFoto(k) : null;
     const zeig2 = () => fenster(`<h2>${kapEnde ? 'Kapitel geschafft!' : ['Geschafft!', 'Wunderbar!', 'Pandastark!', 'Klasse gemacht!'][i % 4]}</h2><div class="sterne">${'★'.repeat(st)}<s>${'★'.repeat(3 - st)}</s></div>${f ? pola(f) : ''}<p>${kapEnde ? 'Elmo und Ava helfen dir je einmal mehr.' : 'Wolfgang grummelt schon.'}</p><button class="knopf" data-a="0"><span>Weiter</span></button><div class="reihe"><button class="leise" data-a="1">Zur Karte</button></div>`, [weiter, karte]);
     if (kapEnde) rede(K.kapitel[k].ende, zeig2); else zeig2();
@@ -143,7 +143,7 @@ window.WINTER = (() => {
     T.verloren(); versuche++; const kann = (n) => save[n] > 0;
     fenster(`<div style="display:flex;justify-content:center">${FAM.face('wolfgang', 84)}</div><h2>„Muahaha!“</h2><p>${t}</p><button class="knopf" data-a="0"><span>Noch einmal</span></button><div class="reihe">${kann('elmo') ? `<button class="leise" data-a="1">🐶 Elmo rettet dich (${save.elmo})</button>` : ''}<button class="leise" data-a="2">Zur Karte</button></div>`, [() => level(lv), () => { if (spiel.elmo(true)) { save.elmo--; hilfen++; sichern(); $('#hElmo em').textContent = save.elmo; T.gut(); } else level(lv); }, karte]);
   }
-  function finale() { konfetti(); fenster(`<h2>${K.endeTitel}</h2>${pola(fotos()[K.akt === 3 ? 2 : K.akt]) || '<div class="sterne">🐼💖🐼</div>'}<p>${K.endeText}</p>${K.weiter ? `<a class="knopf" style="display:inline-block;text-decoration:none" href="${K.weiter[0]}"><span>${K.weiter[1]}</span></a>` : ''}<div class="reihe"><button class="leise" data-a="0">Zur Karte</button></div>`, [karte]); }
+  function finale(zwei) { konfetti(); fenster(`<h2>${zwei ? K.ende2[0] : K.endeTitel}</h2>${zwei && K.akt === 3 && !ruhig ? '<video src="bilder/film3d/schlitten.mp4" autoplay muted playsinline loop style="display:block;width:min(100%,260px);aspect-ratio:3/4;object-fit:cover;margin:8px auto;border-radius:18px;box-shadow:0 8px 20px rgba(0,0,0,.3)"></video>' : pola(fotos()[K.akt === 3 ? 2 : K.akt]) || '<div class="sterne">🐼💖🐼</div>'}<p>${zwei ? K.ende2[1] : K.endeText}</p>${zwei ? '' : '<p>Und danach warten <b>zehn neue Level</b> für Profis auf der Karte!</p>'}${!zwei && K.weiter ? `<a class="knopf" style="display:inline-block;text-decoration:none" href="${K.weiter[0]}"><span>${K.weiter[1]}</span></a>` : ''}<div class="reihe"><button class="leise" data-a="0">Zur Karte</button></div>`, [karte]); }
 
   async function start(k) {
     K = k; save = Object.assign(leer(), lies(K.key) || {}); document.title = K.titel;

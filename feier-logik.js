@@ -18,9 +18,20 @@
     { art: 'match', farben: 6, zuege: 28, ziele: { 0: 22, 5: 22 } },
     { art: 'match', farben: 6, zuege: 36, ziele: { 3: 20, kiste: 0 }, kisten: ['.......', '.......', '.......', '.......', 'k..k..k', '.K.k.K.', 'k.k.k.k', 'K..k..K'] },
     { art: 'match', boss: 'b_ente', farben: 6, zuege: 27, hp: 205, wurf: 3, menge: 2, ziele: {} },
+    // Zweite Nacht: festgefrorene Steine (e)
+    { art: 'match', farben: 6, zuege: 28, ziele: { 4: 20, eis: 0 }, kisten: ['.......', '.......', '.......', '.......', 'e..e..e', '.......', 'e..e..e', '.......'] },
+    { art: 'match', farben: 6, zuege: 27, ziele: { 1: 24, 5: 24 } },
+    { art: 'match', farben: 6, zuege: 33, ziele: { eis: 0 }, kisten: ['.......', '.......', '.......', 'e.e.e.e', '.e.e.e.', 'e.e.e.e', '.e.e.e.', '.......'] },
+    { art: 'match', farben: 6, zuege: 38, ziele: { 2: 18, kiste: 0 }, kisten: ['.......', '.......', '.......', 'k.....k', 'kK...Kk', '.k.k.k.', 'K.k.k.K', '.k.K.k.'] },
+    { art: 'match', boss: 'b_walross', farben: 6, zuege: 28, hp: 230, wurf: 2, menge: 2, ziele: {} },
+    { art: 'match', farben: 6, zuege: 36, ziele: { eis: 0, kiste: 0 }, kisten: ['.......', '.......', '.......', '.e.e.e.', 'k..e..k', 'k.k.k.k', '.K.e.K.', 'k.k.k.k'] },
+    { art: 'match', farben: 6, zuege: 25, ziele: { 0: 23, 2: 23, 3: 23 } },
+    { art: 'match', farben: 6, zuege: 34, ziele: { 5: 26, eis: 0 }, kisten: ['.......', '.......', 'e.....e', '.e...e.', 'e.e.e.e', '.e.e.e.', '..e.e..', '...e...'] },
+    { art: 'match', farben: 6, zuege: 40, ziele: { 1: 16, eis: 0, kiste: 0 }, kisten: ['.......', '.......', '.e...e.', 'e.....e', 'K.k.k.K', 'k.e.e.k', '.K.k.K.', 'k.k.k.k'] },
+    { art: 'match', boss: 'b_koi', farben: 6, zuege: 31, hp: 255, wurf: 2, menge: 3, frost: 1, ziele: {} },
   ];
 
-  SPA.forEach((L) => { if (L.kisten) L.ziele.kiste = L.kisten.join('').replace(/\./g, '').length; }); // Ziel = genau die Kisten auf dem Brett
+  SPA.forEach((L) => { if (L.kisten) L.ziele.kiste = L.kisten.join('').replace(/[^kK]/g, '').length; if (L.kisten && 'eis' in L.ziele) L.ziele.eis = L.kisten.join('').replace(/[^e]/g, '').length; if (L.kisten && !L.ziele.kiste) delete L.ziele.kiste; }); // Ziel = genau die Kisten auf dem Brett
 
   /* ---------- Olivias Weihnachtsquest: durchhalten, bis die Zeit um ist ---------- */
   const DINGE = ['kekse', 'kakao', 'geschenk', 'kugel', 'decke', 'fern'];
@@ -28,6 +39,7 @@
     jan: { x: 13, y: 20, geduld: 10.5 },        // überlegt es sich mittendrin anders
     stefania: { x: 38, y: 20, geduld: 16 },   // will immer zwei Sachen
     wolfgang: { x: 63, y: 20, geduld: 12.5 },   // wirft beim Warten Socken auf die Ablagen
+    klee: { x: 87, y: 20, geduld: 12 },       // drängelt: solange er wartet, läuft allen anderen die Zeit schneller weg
     ava: { x: 87, y: 20, geduld: 1e9 },       // schreit; das kostet Nerven, bis jemand sie tröstet
   };
   const ORT = { kekse: [17, 58], kakao: [50, 58], geschenk: [83, 58], kugel: [17, 87], decke: [50, 87], fern: [83, 87] };
@@ -40,8 +52,20 @@
     { dauer: 65, takt: 3.6, wer: ['jan', 'stefania', 'wolfgang', 'ava'], helfer: 2 },
     { dauer: 70, takt: 3.4, wer: ['jan', 'stefania', 'wolfgang', 'ava'], helfer: 3 },
     { dauer: 75, takt: 3.3, wer: ['jan', 'stefania', 'wolfgang', 'ava'], helfer: 3 },
+    // Silvester und Neujahr: Herr Klee drängelt, Stefania will drei Sachen (viel), alle sind ungeduldiger (eile)
+    { dauer: 60, takt: 4.1, wer: ['jan', 'stefania', 'klee'], helfer: 2 },
+    { dauer: 65, takt: 3.7, wer: ['jan', 'stefania', 'wolfgang', 'klee'], helfer: 2 },
+    { dauer: 65, takt: 3.9, wer: ['jan', 'stefania', 'ava'], helfer: 2, viel: 3 },
+    { dauer: 70, takt: 3.1, wer: ['klee', 'stefania', 'wolfgang', 'ava'], platz: { klee: 13 }, helfer: 3 },
+    { dauer: 80, takt: 3.3, wer: ['jan', 'stefania', 'wolfgang', 'klee'], helfer: 3 },
+    { dauer: 70, takt: 3.6, wer: ['jan', 'stefania', 'klee'], helfer: 2, viel: 3 },
+    { dauer: 75, takt: 3.3, wer: ['jan', 'stefania', 'wolfgang', 'ava'], helfer: 3, eile: .94 },
+    { dauer: 75, takt: 3.3, wer: ['klee', 'stefania', 'wolfgang', 'ava'], platz: { klee: 13 }, helfer: 3, viel: 3 },
+    { dauer: 80, takt: 2.9, wer: ['jan', 'stefania', 'wolfgang', 'klee'], helfer: 4, viel: 3 },
+    { dauer: 90, takt: 3.1, wer: ['jan', 'stefania', 'wolfgang', 'klee'], helfer: 4, viel: 3, eile: .96 },
   ];
   const Haus = {
+    wo: (L, id) => (L.platz && L.platz[id]) || WER[id].x, geduld: (L, id) => WER[id].geduld * (L.eile || 1),
     DINGE, WER, ORT, TEMPO: 48, HAND: 2,
     start: (L, saat) => ({ L, t: 0, nerven: 100, x: 50, y: 44, r: zufall(saat), w: {}, hand: [], plan: [], tun: 0, helfer: L.helfer, bedient: 0, naechst: 1.2, socken: {}, letzter: '', aus: '', ev: [] }),
     tippe(S, art, id) { // art: 'wer' oder 'ding'
@@ -53,7 +77,7 @@
     zufrieden(S, id) { delete S.w[id]; S.bedient++; S.nerven = Math.min(100, S.nerven + 3); S.ev.push(['froh', id]); if (S.bedient % 7 === 0) { S.helfer++; S.ev.push(['helfer']); } },
     martin(S) { // hilft sofort bei dem, was am dringendsten ist
       if (S.aus || S.helfer < 1) return false; const da = Object.keys(S.w); if (!da.length) return false;
-      const id = S.w.ava ? 'ava' : da.sort((a, b) => S.w[a].rest / WER[a].geduld - S.w[b].rest / WER[b].geduld)[0];
+      const id = S.w.ava ? 'ava' : da.sort((a, b) => S.w[a].rest / this.geduld(S.L, a) - S.w[b].rest / this.geduld(S.L, b))[0];
       S.helfer--; S.plan = S.plan.filter((p) => p.id !== id); this.zufrieden(S, id); S.nerven = Math.min(100, S.nerven + 8); S.ev.push(['martin', id]); return true;
     },
     da(S, p) { // Olivia ist angekommen
@@ -63,17 +87,17 @@
       }
       const g = S.w[p.id]; if (!g) return; if (p.id === 'ava') { S.tun = 1.1; return this.zufrieden(S, 'ava'); }
       const vor = g.will.length; g.will = g.will.filter((d) => { const k = S.hand.indexOf(d); if (k < 0) return true; S.hand.splice(k, 1); return false; });
-      if (!g.will.length) return this.zufrieden(S, p.id); if (g.will.length < vor) { g.rest = Math.min(WER[p.id].geduld, g.rest + 5); S.ev.push(['teil', p.id]); } else S.ev.push(['falsch', p.id]);
+      if (!g.will.length) return this.zufrieden(S, p.id); if (g.will.length < vor) { g.rest = Math.min(this.geduld(S.L, p.id), g.rest + 5); S.ev.push(['teil', p.id]); } else S.ev.push(['falsch', p.id]);
     },
     schritt(S, dt) {
       if (S.aus) return; S.t += dt; const L = S.L;
       if (S.tun > 0) S.tun -= dt;
       else if (S.plan.length) {
-        const p = S.plan[0], [zx, zy] = p.art === 'ding' ? ORT[p.id] : [WER[p.id].x, 41], dx = zx - S.x, dy = zy - S.y, w = Math.hypot(dx, dy), s = this.TEMPO * dt;
+        const p = S.plan[0], [zx, zy] = p.art === 'ding' ? ORT[p.id] : [this.wo(L, p.id), 41], dx = zx - S.x, dy = zy - S.y, w = Math.hypot(dx, dy), s = this.TEMPO * dt;
         if (w <= s) { S.x = zx; S.y = zy; S.plan.shift(); this.da(S, p); } else { S.x += dx / w * s; S.y += dy / w * s; }
       }
       for (const id of Object.keys(S.w)) {
-        const g = S.w[id]; g.rest -= dt; g.t += dt;
+        const g = S.w[id]; g.rest -= dt * (S.w.klee && id !== 'klee' ? 1.4 : 1); g.t += dt;
         if (id === 'ava') { S.nerven -= (2.6 + g.t * .3) * dt; continue; }
         if (id === 'jan' && !g.um && g.um !== 0 && g.rest < WER.jan.geduld * .55) { g.um = 0; if (S.r() < .5 && !S.hand.includes(g.will[0])) { g.um = 1; g.will = [this.wunsch(S, g.will[0])]; g.rest += 3; S.ev.push(['anders', 'jan']); } }
         if (id === 'wolfgang' && (g.wurf -= dt) <= 0) { g.wurf = 5; const frei = DINGE.filter((d) => !S.socken[d]); if (frei.length > 4) { const d = frei[Math.floor(S.r() * frei.length)]; S.socken[d] = 1; S.ev.push(['socke', d]); } }
@@ -81,7 +105,7 @@
       }
       if ((S.naechst -= dt) <= 0) {
         const frei = L.wer.filter((w) => !S.w[w] && (w !== S.letzter || L.wer.length === 1));
-        if (frei.length) { const id = frei[Math.floor(S.r() * frei.length)], a = this.wunsch(S); S.letzter = id; S.w[id] = { will: id === 'ava' ? [] : id === 'stefania' ? [a, this.wunsch(S, a)] : [a], rest: WER[id].geduld, t: 0, wurf: 3 }; S.ev.push(['neu', id]); }
+        if (frei.length) { const id = frei[Math.floor(S.r() * frei.length)], a = this.wunsch(S), zwei = [a, this.wunsch(S, a)]; if (id === 'stefania' && L.viel > 2) { const l = DINGE.filter((d) => !zwei.includes(d)); zwei.push(l[Math.floor(S.r() * l.length)]); } S.letzter = id; S.w[id] = { will: id === 'ava' ? [] : id === 'stefania' ? zwei : [a], rest: this.geduld(L, id) + (id === 'stefania' && L.viel > 2 ? 6 : 0), t: 0, wurf: 3 }; S.ev.push(['neu', id]); }
         S.naechst = L.takt * (.8 + S.r() * .4);
       }
       if (S.nerven <= 0) { S.nerven = 0; S.aus = 'verloren'; } else if (S.t >= L.dauer) S.aus = 'sieg';
@@ -91,7 +115,7 @@
       if (S.plan.length || S.tun > 0) return; const g = Object.keys(S.w).filter((w) => w !== 'ava').sort((a, b) => S.w[a].rest - S.w[b].rest);
       if (S.w.ava) { if (S.helfer) return this.martin(S); return this.tippe(S, 'wer', 'ava'); }
       if (S.nerven < 45 && S.helfer && g.length) return this.martin(S);
-      if (!g.length) return; const will = S.w[g[0]].will, fehlt = will.filter((d) => !S.hand.includes(d));
+      if (!g.length) return; const will = S.w[g[0]].will, fehlt = will.filter((d) => !S.hand.includes(d)); if (S.hand.length >= this.HAND && S.hand.every((d) => will.includes(d))) return this.tippe(S, 'wer', g[0]);
       if (!fehlt.length) return this.tippe(S, 'wer', g[0]); const unnuetz = S.hand.findIndex((d) => !will.includes(d)); if (S.hand.length >= this.HAND && unnuetz >= 0) this.weg(S, unnuetz); this.tippe(S, 'ding', fehlt[0]);
     },
   };
@@ -109,6 +133,18 @@
     { art: 'kochen', laengen: [3, 4, 5, 6], fehler: 3 },
     { art: 'baum', paare: 8, versuche: 20 },
     { art: 'fahrt', wagen: 'auto', bg: 'strasse', zeilen: 34, v: 35, herzen: 3 },
+    // Schneetage: größere Puzzles, Rezepte rückwärts, schnellere Abfahrten
+    { art: 'puzzle', B: 5, bild: 'puzzle3' },
+    { art: 'fahrt', wagen: 'schlitten', bg: 'piste', zeilen: 34, v: 38, herzen: 3 },
+    { art: 'sprung', bg: 'schnee', schnee: 1, ziel: 13, v: 31, herzen: 3, maulwurf: .36 },
+    { art: 'kochen', laengen: [3, 4, 5], fehler: 3, rueck: 1 },
+    { art: 'baum', paare: 10, versuche: 25 },
+    { art: 'puzzle', B: 6, bild: 'puzzle4' },
+    { art: 'fahrt', wagen: 'feuerwehr', bg: 'schnee', zeilen: 42, v: 41, herzen: 3 },
+    { art: 'sprung', bg: 'schnee', schnee: 1, ziel: 16, v: 34, herzen: 3, maulwurf: .42 },
+    { art: 'kochen', laengen: [4, 5, 6, 6], fehler: 3, rueck: 1 },
+    { art: 'baum', paare: 12, versuche: 31 },
+    { art: 'fahrt', wagen: 'schlitten', bg: 'piste', zeilen: 54, v: 45, herzen: 3 },
   ];
   const Puzzle = {
     start(L, saat) { const r = zufall(saat), n = L.B * L.B, f = Array.from({ length: n }, (_, i) => i); do { for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [f[i], f[j]] = [f[j], f[i]]; } } while (f.filter((x, i) => x === i).length > 1); return { L, f, zuege: 0 }; },
@@ -143,10 +179,11 @@
     },
     sterne: (S) => Math.max(1, 3 - (S.L.herzen - S.herzen)),
   };
-  const ZUTAT = ['nudeln', 'tomate', 'topf', 'kaese', 'loeffel', 'kohl'], SCHMUCK = ['kugel', 'stern', 'schleife', 'kerze', 'glocke', 'zucker', 'engel', 'panda'];
+  const ZUTAT = ['nudeln', 'tomate', 'topf', 'kaese', 'loeffel', 'kohl'], SCHMUCK = ['kugel', 'stern', 'schleife', 'kerze', 'glocke', 'zucker', 'engel', 'panda', 'schlitten', 'muetze', 'schneemann', 'stiefel'];
   const Kochen = {
     ZUTAT, start: (L, saat) => { const r = zufall(saat); return { L, runde: 0, k: 0, fehler: 0, folgen: L.laengen.map((n) => { const f = []; while (f.length < n) { const z = Math.floor(r() * 6); if (z !== f[f.length - 1]) f.push(z); } return f; }), aus: '' }; },
-    nimm(S, z) { const f = S.folgen[S.runde]; if (f[S.k] !== z) { S.fehler++; S.k = 0; if (S.fehler >= S.L.fehler) S.aus = 'verloren'; return 'falsch'; } if (++S.k < f.length) return 'gut'; S.k = 0; if (++S.runde >= S.folgen.length) S.aus = 'sieg'; return 'runde'; },
+    nimm(S, z) { const f = S.folgen[S.runde]; if (this.soll(S) !== z) { S.fehler++; S.k = 0; if (S.fehler >= S.L.fehler) S.aus = 'verloren'; return 'falsch'; } if (++S.k < f.length) return 'gut'; S.k = 0; if (++S.runde >= S.folgen.length) S.aus = 'sieg'; return 'runde'; },
+    soll: (S) => { const f = S.folgen[S.runde]; return S.L.rueck ? f[f.length - 1 - S.k] : f[S.k]; }, // rueck = Rezept von hinten nach vorn
     sterne: (S) => 3 - S.fehler,
   };
   const Baum = {

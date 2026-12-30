@@ -22,8 +22,8 @@
 <script src="fotos.js" onerror="0"></script>
 <script src="fotos.enc.js?v=24"></script>
 <script src="familie.js?v=21"></script>
-<script src="winter-logik.js?v=1"></script>
-<script src="winter.js?v=1"></script>
+<script src="winter-logik.js?v=2"></script>
+<script src="winter.js?v=2"></script>
 <script>
 'use strict';
 WINTER.start({
@@ -38,6 +38,8 @@ WINTER.start({
     { wer: 'elmo', n: 'Elmos Geheimnis', d: 'Elmo benimmt sich sehr, sehr auffällig.', fertig: 'Elmo hat alles gestanden.', intro: [['olivia', 'Elmo. Was ist das für ein Umschlag?'], ['elmo', 'Wuff … (Erst die Schlitten. Dann vielleicht. Eventuell. Mein Anwalt ist eine Katze.)'], ['mieze', 'Miau. (Ich rate meinem Mandanten zu schweigen.)']], ende: [['bild', '✉️🐾<br>„Lieber Wolfgang, feierst du Weihnachten mit uns? Deine Olivia“'], ['olivia', 'Die Einladung! Ich hab sie vor Wochen geschrieben. Sie ist nie angekommen!'], ['elmo', 'Winsel. (Ich sollte sie austragen. Aber der Kleber hat nach Leberwurst geschmeckt.)'], ['ava', 'Der arme Wolfgang! Der denkt, wir haben ihn vergessen!']] },
     { wer: 'stefania', n: 'Stefanias Suppenexpress', d: 'Stefania kocht jetzt freiwillig für einen Wolf.', fertig: 'Die Suppe ist heiß und unterwegs.', intro: [['stefania', 'Der Junge ist nicht böse. Der ist unterzuckert. Los, wir fahren zu ihm.'], ['jan', 'Stefania, er hat dich verzaubert.'], ['stefania', 'Du hast mich auch verzaubert, Jan, und dich hab ich geheiratet.']], ende: [['stefania', 'Da oben brennt Licht. Das ist seine Höhle.'], ['martin', 'Das ist der steilste Stau, den ich je gesehen habe. Pandolivia, dein Einsatz!']] },
     { wer: 'wolfgang', n: 'Der Weg zu Wolfgang', d: 'Der allerletzte Stau. Dahinter sitzt ein sehr stiller Wolf.', fertig: 'Wolfgang sitzt mit am Tisch.', intro: [['bild', '🏔️🕯️<br>Eine Höhle. Ein Teller. Eine einzelne Socke.'], ['ava', 'Er hat für sich ganz allein gedeckt.'], ['olivia', 'Heute nicht. Alle Schlitten hier lang!']], ende: [['olivia', 'Wolfgang! Mach auf! Wir haben dir einen Brief mitgebracht. Er ist ein bisschen angekaut.'], ['wolfgang', '… Der ist für mich? Mit meinem Namen? Und einem Herz auf dem i?'], ['ava', 'Da ist gar kein i in Wolfgang.'], ['wolfgang', 'Eben! Sie hat extra eins dazugemalt!']] },
+    { wer: 'steffen', n: 'Der Rückreiseverkehr', d: 'Alle wollen gleichzeitig heim. Und es gibt nur noch drei Halteplätze.', fertig: 'Die Gäste sind gut heimgekommen.', intro: [['steffen', 'Ich hab geräumt! Nur leider auf den vierten Halteplatz drauf.'], ['uschi', 'Dann eben drei. Wir sind ja Profis. Also du, Olivia.']], ende: [['manfred', 'Achtundsiebzig Würstchen übrig. Elmo, wir müssen reden.'], ['elmo', 'Wuff. (Mein Anwalt schläft gerade auf der Heizung.)']] },
+    { wer: 'ava', n: 'Avas Schlittenrennen', d: 'Der vollste Startplatz der Welt. Und es wird schon dunkel.', fertig: 'Ava hat gewonnen. Alle anderen auch.', intro: [['ava', 'Ich mach ein Rennen! Alle dürfen mit! Ich hab ALLE eingeladen!'], ['martin', 'Alle?'], ['ava', 'Alle Pandas. Die auf der ganzen Welt.'], ['bambus', 'Sie sind tatsächlich gekommen.']], ende: [['bild', '🏁🛷💨🐼🐼🐼'], ['ava', 'ERSTER! Mama, hast du gesehen? Alle sind Erster!'], ['klee', 'Das ist mathematisch nicht … ach, wissen Sie was? Glückwunsch.']] },
   ],
   boss: [
     [['wolfgang', 'Ihr feiert ja sowieso ohne mich! Also feiert eben im Stau!']],
@@ -46,7 +48,13 @@ WINTER.start({
     [['wolfgang', 'Letzte Warnung! Kehrt um! Ich meine es ernst! Meistens!']],
     [['wolfgang', 'Ist das … Suppe? Die mit den kleinen Nudeln? Das ist unfair!']],
     [['wolfgang', 'Geht weg! Ich weine nicht! Mir ist nur ein ganzer Schneemann ins Auge geflogen!']],
+    [['wolfgang', 'Ich regle jetzt den Verkehr. Mit Trillerpfeife! Links ist da, wo der Daumen … Moment.']],
+    [['wolfgang', 'Ich fahre auch mit! Mein Schlitten heißt „Grummelblitz“. Er ist rosa. Das war ein Versehen.']],
   ],
+  neues: 'Nach dem Fest wollen alle gleichzeitig heim. Zehn neue Staus, nur noch drei Halteplätze!',
+  profi: ['Profi-Level: Es gibt nur noch drei Halteplätze. Schau erst auf die Schlange, dann auf die Schlitten.', 'Der vollste Startplatz der Welt! Denk zwei Schlitten voraus.'],
+  finale2: [['bild', '🌙🛷✨<br>Der Winterwald ist leer. Ganz leer.'], ['wolfgang', 'Kein Stau. Kein Lärm. Schön. … Wann kommen die alle wieder?'], ['olivia', 'Bald, Wolfgang.'], ['martin', 'Vierzig Staus. Du könntest den Berufsverkehr regeln, Pandolivia. Die Autobahn würde dich lieben.']],
+  ende2: ['Freie Fahrt!', 'Alle vierzig Staus sind aufgelöst. Jeder Panda ist zu Hause, und der Grummelblitz parkt vor der Höhle.'],
   finale: [['bild', '🎄🕯️🍲🎁<br>Heiligabend, an einem sehr langen Tisch'], ['stefania', 'Setzen! Alle! Wolfgang, du kriegst den großen Teller.'], ['larissa', 'Und das hier ist für dich.'], ['wolfgang', 'Eine Socke! Jetzt hab ich ZWEI! Ein PAAR! Das ist das schönste Weihnachten meines Lebens!'], ['klee', 'Der Baum steht zwei Grad schief. … Gefällt mir.'], ['maike', 'Und jetzt wird getanzt! Wolfgang, Rumba!'], ['elmo', 'WUFF! (Und wer trägt nächstes Jahr die Einladungen aus?)'], ['bild', '„ICH!“<br>riefen alle gleichzeitig.'], ['martin', 'Liebe Pandolivia, du hast wieder einmal alle nach Hause gebracht. Danke dafür.'], ['ava', 'Frohe Weihnachten, Mama! Du bist die beste Panda-Mama der Welt!']],
   endeTitel: 'Frohe Weihnachten, Pandolivia!', endeText: 'Alle sind zu Hause, alle sind satt, und Wolfgang trägt zwei Socken. Du hast den dritten Akt geschafft.', weiter: null,
 

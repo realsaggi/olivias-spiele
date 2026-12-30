@@ -37,7 +37,7 @@ window.Match = (() => {
   }
   function paint(t) {
     let e = EM[t.t];
-    if (t.t === CRATE) e = t.hp > 1 ? '📦' : '🍂';
+    if (t.t === CRATE) e = t.hp > 2 ? '🪨' : t.hp > 1 ? '📦' : '🍂';
     if (t.t === THISTLE) e = '🌵';
     if (t.t === BONE) e = '🦴';
     if (t.t === RAINBOW) e = '🌈';

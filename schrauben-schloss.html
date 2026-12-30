@@ -28,8 +28,8 @@
 <script src="fotos.js" onerror="0"></script>
 <script src="fotos.enc.js?v=24"></script>
 <script src="familie.js?v=21"></script>
-<script src="winter-logik.js?v=1"></script>
-<script src="winter.js?v=1"></script>
+<script src="winter-logik.js?v=2"></script>
+<script src="winter.js?v=2"></script>
 <script>
 'use strict';
 const EIS = [['#d9a066', '#b57a42'], ['#c8803f', '#9b5a26'], ['#e6bd8a', '#c39059'], ['#9fb8dc', '#7590bd'], ['#b9a2d8', '#8f76b4']];
@@ -45,6 +45,8 @@ WINTER.start({
     { wer: 'larissa', n: 'Die Spiegelgalerie', d: 'Hier hängen Bilder. Auf jedem ist Wolfgang. Allein.', fertig: 'Larissa hat die Bilder umgehängt.', intro: [['larissa', 'Schaut mal: Wolfgang am Strand. Allein. Wolfgang beim Fondue. Allein. Mit sechs Gabeln.'], ['olivia', 'Ach, Wolfgang.']], ende: [['larissa', 'Ich hab unser Partyfoto dazugehängt. Das mit der Torte auf seiner Nase.'], ['wolfgang', '(hinter der Tür) … schnief. Ich hab nur Schnupfen!']] },
     { wer: 'stefania', n: 'Der Thronsaal', d: 'Hier regiert die Schneekönigin. Es riecht nach Suppe.', fertig: 'Stefania ist wieder ganz die Alte.', intro: [['stefania', 'Wer hat hier die Schuhe nicht ausgezogen? AUF MEINEM EIS?', 1], ['jan', 'Stefania, Liebes. Ich bin es, dein Jan.'], ['stefania', 'Ich kenne keinen Jan! Aber zieh dir eine Mütze an, Jan!', 1], ['bambus', 'Ihr Herz erinnert sich schon. Nur der Kopf ist noch zugeschraubt. Findet die Zauberkrone!']], ende: [['bild', '👑💥✨<br>Die Zauberkrone zerspringt.'], ['stefania', 'Olivia? Kind! Warum stehen wir in einem Kühlschrank? Und warum trage ich Glitzer?'], ['olivia', 'Mama! Du bist wieder da!'], ['ava', 'Oma! Du warst eine böse Königin! Aber die Suppe war gut.'], ['stefania', 'Die Suppe ist immer gut. So. Und wer holt jetzt den Mann aus der Dose?']] },
     { wer: 'martin', n: 'Ritter Martins Rüstung', d: 'Die letzten Schrauben. Es sind viele.', fertig: 'Der Ritter ist frei.', intro: [['martin', 'Ihr seid da! Ich würde ja winken, aber der Arm ist festgeschraubt.'], ['ava', 'Papa, du quietschst.'], ['martin', 'Das ist ritterlich, mein Schatz.']], ende: [['bild', '🛡️💨🔩🔩🔩<br>PLING. PLING. KLONK.'], ['martin', 'FREI! Ich kann meine Nase wieder kratzen! Danke, Pandolivia, tapferste aller Pandas!'], ['ava', 'Hoch auf die Schultern, Papa! HÖHER!']] },
+    { wer: 'jan', n: 'Der Keller des Eisschlosses', d: 'Mehr Bretter und nur noch vier Löcher.', fertig: 'Der Keller ist aufgeräumt.', intro: [['jan', 'Ich hab noch eine Tür gefunden. Hinter dem Heizkessel. Der Heizkessel ist auch aus Eis. Frag nicht.'], ['martin', 'Ich komme mit! Aber diesmal ohne Rüstung.'], ['jan', 'Und nur vier Löcher in der Wand. Da muss man vorher denken. Wie früher.']], ende: [['jan', 'Schau an. Ein ganzer Raum voller Werkzeug. Jede Schraube nach Größe sortiert.'], ['wolfgang', 'Das ist mein Hobbykeller! … Ihr dürft ihn mitbenutzen. Dienstags.']] },
+    { wer: 'bambus', n: 'Die Turmuhr', d: 'Sie steht seit hundert Jahren. Und keiner weiß, welche Kiste als Nächstes kommt.', fertig: 'Die Turmuhr schlägt wieder.', intro: [['bambus', 'Diese Uhr hat zuletzt geschlagen, als ich noch schlank war.'], ['ava', 'Das ist aber lange her!'], ['bambus', '… Ja, Ava. Danke. Achtung: Hier siehst du die nächste Kiste nicht mehr.']], ende: [['bild', '🕰️🔔<br>DING. DONG. DING.'], ['stefania', 'Zwölf Uhr? Dann ist ja MITTAG! Alle an den Tisch!']] },
   ],
   boss: [
     [['wolfgang', 'Die Brücke kommt nicht runter! Ich hab sie extra doppelt verschraubt. Dreifach, wo es wackelte.']],
@@ -53,7 +55,13 @@ WINTER.start({
     [['wolfgang', 'Nicht die Bilder anschauen! Das ist privat! Das mit den sechs Gabeln war ein Versehen!']],
     [['wolfgang', 'Nimm mir nicht meine Königin! Sie hat mir einen Schal gestrickt! Mir hat noch nie jemand einen Schal gestrickt!']],
     [['wolfgang', 'Der Ritter bleibt! Er kennt so viele Witze. Schlechte zwar, aber es ist sonst so still hier.'], ['martin', 'Was macht ein Pirat am Computer?'], ['wolfgang', 'Er drückt die Enter-Taste. Hihi. ARGH! Ich meine: MUAHAHA!']],
+    [['wolfgang', 'Nicht das Regal! Das hab ich selbst gebaut! Es hält nur, weil keiner hinguckt!']],
+    [['wolfgang', 'Das große Zahnrad. Da hängt meine zweite Socke drin! Bitte, Pandolivia. Rette die Socke.']],
   ],
+  neues: 'Opa Jan hat hinter dem Heizkessel noch eine Tür entdeckt. Zehn neue Level, mehr Bretter, weniger Löcher!',
+  profi: ['Profi-Level: Jetzt gibt es nur noch vier Löcher in der Wand. Erst schauen, dann schrauben.', 'Die Turmuhr verrät nicht mehr, welche Kiste als Nächstes kommt.'],
+  finale2: [['bild', '🕰️🧦✨<br>Etwas Graues fällt aus dem Uhrwerk.'], ['wolfgang', 'MEINE SOCKE! Sie war hundert Stunden im Getriebe! Sie ist ganz flach!'], ['jan', 'Vierzig Schlösser, keine Schraube übrig. Tochter, du bekommst meinen guten Schraubenzieher.'], ['martin', 'Den hat er MIR nie gegeben.']],
+  ende2: ['Meisterin der Schrauben!', 'Alle vierzig Schlösser sind offen, die Turmuhr schlägt wieder und eine Socke ist gerettet.'],
   finale: [['wolfgang', 'Na schön! Nehmt ihn! Nehmt sie alle! Dann mach ich eben … dann mach ich den größten Stau der Welt!'], ['bild', '🛷🛷🛷💨<br>Er springt in seinen Schlitten.'], ['larissa', 'Oje. Heute Abend wollen doch alle nach Hause. Zum Weihnachtsessen!'], ['stefania', 'Und mein Braten ist im Ofen! Seit drei Tagen!'], ['maike', 'Olivia, wir müssen die Schlitten freibekommen. Und herausfinden, was es mit dieser Post auf sich hat.'], ['elmo', '… wuff. (Post? Welche Post? Ich weiß von gar keiner Post. Schönes Wetter heute.)']],
   endeTitel: 'Ende des zweiten Akts', endeText: 'Stefania ist erlöst und Ritter Martin ist frei. Nur Wolfgang ist im Schneegestöber verschwunden.', weiter: ['schlitten-raus.html', 'Hinterher'],
 
@@ -64,7 +72,7 @@ WINTER.start({
     w.innerHTML = `<div class="kisten"></div><div class="loecher"></div><div class="tafel"><div class="hinter">${foto ? `<img src="${foto.src}" alt="">` : FAM.face(api.wer, 170)}</div><svg viewBox="0 0 ${R.B} ${R.H}">${L.platten.map((p, k) => `<g class="pl" data-p="${k}">${platte(p, k)}${L.schrauben.map((s, j) => s.p === k ? schr(s, j) : '').join('')}</g>`).join('')}</svg></div>`;
     const kis = w.querySelector('.kisten'), loe = w.querySelector('.loecher');
     const malen = () => {
-      kis.innerHTML = S.kisten.map((k) => k ? `<div class="kiste" style="background:${F[k.c]};--f:${F[k.c]}">${[0, 1, 2].map((q) => `<i class="${q < k.n ? 'voll' : ''}"></i>`).join('')}</div>` : '<div class="kiste leer"></div>').join('') + (S.naechste < L.kisten.length ? `<div class="kommt">Danach<br>${L.kisten.slice(S.naechste, S.naechste + 2).map((c) => `<span style="background:${F[c]}"></span>`).join('')}</div>` : '');
+      kis.innerHTML = S.kisten.map((k) => k ? `<div class="kiste" style="background:${F[k.c]};--f:${F[k.c]}">${[0, 1, 2].map((q) => `<i class="${q < k.n ? 'voll' : ''}"></i>`).join('')}</div>` : '<div class="kiste leer"></div>').join('') + (S.naechste < L.kisten.length && i > 34 ? '<div class="kommt">Danach<br><b style="font-size:20px">?</b></div>' : S.naechste < L.kisten.length ? `<div class="kommt">Danach<br>${L.kisten.slice(S.naechste, S.naechste + 2).map((c) => `<span style="background:${F[c]}"></span>`).join('')}</div>` : '');
       loe.innerHTML = Array.from({ length: S.max }, (_, k) => `<div class="loch ${S.puffer[k] == null ? '' : 'voll'}" style="--f:${F[S.puffer[k]] || ''}"></div>`).join(''); api.info(`Noch ${S.rest} Schrauben`);
     };
     function nimm(j) {

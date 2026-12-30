@@ -13,7 +13,7 @@ window.REISESPIELE = (() => {
   function match(w, L, api) {
     const S = Match.start(L, api.saat), steine = L.steine || [0, 1, 2, 3, 4, 5], { B: X, H: Y } = Match, els = new Map();
     let zu = false, wahl = null, modus = null, hinweisT, aus = false, gegner = null;
-    const zielBild = (z) => z === 'kiste' ? 'b_kiste' : STEIN[steine[z]];
+    const zielBild = (z) => z === 'kiste' ? 'b_kiste' : z === 'eis' ? 'b_eis' : STEIN[steine[z]];
     w.innerHTML = `${L.boss ? `<div class="gegner"><img src="${B(L.boss)}" alt="${api.name(L.boss)}"><div class="leben"><i></i><b></b></div></div>` : '<div class="auftrag"></div>'}<div class="brett"></div>`;
     const br = w.querySelector('.brett'), auf = w.querySelector('.auftrag'); gegner = w.querySelector('.gegner img');
     const platz = w.clientHeight - (L.boss ? (innerHeight < 700 ? 96 : 124) : 74) - 34, C = Math.floor(Math.min((w.clientWidth - 22) / X, platz / Y, 62));
@@ -21,9 +21,9 @@ window.REISESPIELE = (() => {
     br.innerHTML = Array.from({ length: X * Y }, (_, k) => `<div class="feld" style="left:${k % X * C + 1}px;top:${Math.floor(k / X) * C + 1}px;width:${C - 2}px;height:${C - 2}px"></div>`).join('');
     const setz = (e, x, y) => { e.style.transform = `translate(${x * C}px,${y * C}px)`; };
     function innen(e, p) {
-      const z = `${p.t}|${p.s || ''}|${p.k || 0}`; if (e.dataset.z === z) return; e.dataset.z = z;
+      const z = `${p.t}|${p.s || ''}|${p.k || 0}|${p.e || 0}`; if (e.dataset.z === z) return; e.dataset.z = z;
       const bild = p.k ? (p.art === 'wolke' ? 'b_wolke' : p.k > 1 ? 'b_kiste2' : 'b_kiste') : p.s ? NAMEN[p.s] : STEIN[steine[p.t]];
-      e.innerHTML = `<div style="background-image:url(${B(bild)})${p.s === 'v' ? ';rotate:-50deg' : p.s === 'h' ? ';rotate:40deg' : ''}"></div>${p.s && p.t >= 0 ? `<div style="background-image:url(${B(STEIN[steine[p.t]])});inset:56% 0 0 56%"></div>` : ''}`;
+      e.innerHTML = `<div style="background-image:url(${B(bild)})${p.s === 'v' ? ';rotate:-50deg' : p.s === 'h' ? ';rotate:40deg' : ''}"></div>${p.s && p.t >= 0 ? `<div style="background-image:url(${B(STEIN[steine[p.t]])});inset:56% 0 0 56%"></div>` : ''}${p.e ? `<div style="background-image:url(${B('b_eis')});inset:0;filter:none"></div>` : ''}`;
     }
     function zeige(g, fall) {
       const da = new Set(), neu = {};
@@ -56,7 +56,7 @@ window.REISESPIELE = (() => {
       zu = true; clearTimeout(hinweisT); br.querySelectorAll('.hinweis').forEach((e) => e.classList.remove('hinweis'));
       await spiele(schritte); if (!api.lebt()) return; kopf();
       if (Match.gewonnen(S)) { aus = true; return api.sieg(S.zuege > 4 ? 3 : S.zuege > 1 ? 2 : 1); }
-      if (zug && S.bosszug) { api.T.nein(); api.tipp(`${api.name(L.boss)} ${WORTE.wurf}`, 1300); zeige(S.bosszug.nachher, false); await warte(320); if (!api.lebt()) return; }
+      if (zug && S.bosszug) { api.T.nein(); api.tipp(`${api.name(L.boss)} ${L.frost ? 'friert Steine ein!' : WORTE.wurf}`, 1300); zeige(S.bosszug.nachher, false); await warte(320); if (!api.lebt()) return; }
       if (zug && S.gemischt) { api.tipp(WORTE.mischt); zeige(S.gemischtBild, false); await warte(350); if (!api.lebt()) return; }
       if (S.zuege <= 0) { aus = true; return api.verloren(L.boss ? `${api.name(L.boss)} hat noch ${S.hp} Laune übrig, aber du keine Züge mehr.` : WORTE.leer); }
       zu = false; hinweis();
@@ -65,13 +65,13 @@ window.REISESPIELE = (() => {
     const markier = (k) => { if (wahl !== null && els.get(S.g[wahl].id)) els.get(S.g[wahl].id).classList.remove('wahl'); wahl = k; if (k !== null) els.get(S.g[k].id).classList.add('wahl'); };
     function versuch(a, b) {
       if (zu || aus) return false; markier(null); const pa = S.g[a], pb = S.g[b], ea = els.get(pa.id), eb = els.get(pb.id), s = Match.zug(S, a, b);
-      if (!s) { if (!pa.k && !pb.k) { setz(ea, b % X, Math.floor(b / X)); setz(eb, a % X, Math.floor(a / X)); setTimeout(() => { setz(ea, a % X, Math.floor(a / X)); setz(eb, b % X, Math.floor(b / X)); }, 230); } api.T.nein(); return false; }
+      if (!s) { if (!pa.k && !pb.k && !pa.e && !pb.e) { setz(ea, b % X, Math.floor(b / X)); setz(eb, a % X, Math.floor(a / X)); setTimeout(() => { setz(ea, a % X, Math.floor(a / X)); setz(eb, b % X, Math.floor(b / X)); }, 230); } api.T.nein(); return false; }
       setz(ea, b % X, Math.floor(b / X)); setz(eb, a % X, Math.floor(a / X)); zu = true; api.T.tipp(); warte(210).then(() => api.lebt() && nach(s, true)); return true;
     }
     function tippe(k) {
       if (zu || aus) return; if (modus) { const a = modus; modus = null; api.scharf(null); api.verbraucht(a); return nach(Match.hilfe(S, k, a), false); }
       if (S.g[k].s) { markier(null); return nach(Match.tippe(S, k), true); }
-      if (S.g[k].k) return; if (wahl !== null && Match.neben(wahl, k)) versuch(wahl, k); else markier(wahl === k ? null : k);
+      if (S.g[k].k) return; if (S.g[k].e) { markier(null); api.T.nein(); return api.tipp('Festgefroren! Bring zwei gleiche daneben, dann taut der Stein auf.', 2200); } if (wahl !== null && Match.neben(wahl, k)) versuch(wahl, k); else markier(wahl === k ? null : k);
     }
     const feld = (e) => { const r = br.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / C), y = Math.floor((e.clientY - r.top) / C); return x < 0 || y < 0 || x >= X || y >= Y ? -1 : y * X + x; };
     let ab = null;

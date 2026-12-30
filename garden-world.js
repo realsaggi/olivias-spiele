@@ -17,7 +17,36 @@
 
   /* ================= Level-Generator ================= */
   function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  // Profi-Level ab dem Frühling (S.profi = Levelnummer, ab der es losgeht): Findlinge brauchen drei Treffer, dazu knifflige Mischungen.
+  function profiLevel(n, p) {
+    const R = mulberry32(n * 6151 + 77), ri = (k) => Math.floor(R() * k), N = 8, boss = n % 10 === 0, w = Math.min(1, p / 30), used = new Set();
+    const def = { n, types: 6, moves: 24, goals: [], grassMap: null, crateCells: [], boneCols: [], thistleCells: [], boss };
+    const mische = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = ri(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const frei = (a, b) => { for (let i = 0; i < 300; i++) { const r = a + ri(b - a + 1), c = ri(N), k = r * N + c; if (!used.has(k)) { used.add(k); return [r, c]; } } return null; };
+    const farben = (k) => mische([0, 1, 2, 3, 4, 5]).slice(0, k), sammle = (k, m) => farben(k).forEach((t) => def.goals.push({ k: 'col', t, n: m + ri(3) }));
+    const kisten = (z, steine) => { for (let i = 0; i < z; i++) { const q = frei(3, 7); if (q) def.crateCells.push([...q, i < steine ? 3 : R() < .6 ? 2 : 1]); } def.goals.push({ k: 'crate' }); };
+    const knochen = (z) => { const c = mische([0, 1, 2, 3, 4, 5, 6, 7]).slice(0, z); def.boneCols = c; c.forEach((x, i) => used.add((i % 2) * N + x)); def.goals.push({ k: 'bone', n: z }); };
+    const disteln = (z, hp) => { for (let i = 0; i < z; i++) { const q = frei(3, 7); if (q) def.thistleCells.push(q); } def.thistleHp = hp; def.goals.unshift({ k: 'thistle' }); };
+    const MUSTER = [(r, c) => r >= 1 && (r + c) % 2, (r, c) => r >= 4, (r, c) => Math.abs(r - 3.5) + Math.abs(c - 3.5) <= 4, (r, c) => r >= 2 && (c < 2 || c > 5 || r === 5), (r, c) => r > 0 && (r % 3 === 1 || c === 3 || c === 4), (r, c) => r >= 2 && Math.abs(c - 3.5) <= r - 1.5, (r, c) => (r === 2 || r === 7 || c === 0 || c === 7) && r > 1];
+    const gras = (dicht) => { const m = MUSTER[ri(MUSTER.length)]; def.grassMap = Array.from({ length: N }, (_, r) => Array.from({ length: N }, (_, c) => m(r, c) ? (R() < dicht ? 2 : 1) : 0)); def.goals.push({ k: 'grass' }); };
+    const last = () => (def.grassMap || []).flat().reduce((a, b) => a + b, 0) * .3 + def.crateCells.reduce((a, c) => a + c[2], 0) * .5;
+    if (boss) { disteln(7 + Math.round(w * 3), 2); knochen(2); def.moves = 27; }
+    else switch (n % 10) {
+      case 1: sammle(4, 17 + Math.round(w * 3)); def.moves = 22; break;
+      case 2: gras(.5 + w * .3); def.moves = Math.round(14 + last()); break;
+      case 3: kisten(10 + Math.round(w * 3), 4 + Math.round(w * 3)); def.moves = Math.round(11 + last()); break;
+      case 4: knochen(3); disteln(5, 2); def.moves = 25; break;
+      case 5: sammle(2, 18); def.moves = 17; break; // Verschnaufpause
+      case 6: gras(.5); kisten(8, 3); def.moves = Math.round(10 + last()); break;
+      case 7: knochen(4); kisten(7, 2 + Math.round(w * 2)); def.moves = Math.round(25 + last()); break;
+      case 8: gras(.4); disteln(6, 1); def.moves = Math.round(13 + last()); break;
+      default: sammle(3, 16); kisten(8, 3); def.moves = Math.round(14 + last());
+    }
+    def.intro = p === 1 ? 'profi' : null;
+    return def;
+  }
   function makeLevel(n) {
+    if (S.profi && n >= S.profi) return profiLevel(n, n - S.profi + 1);
     const R = mulberry32(n * 7919 + 13), ri = (k) => Math.floor(R() * k);
     const N = 8, tier = Math.min(1, Math.max(0, n - 6) / 44), boss = n % 10 === 0;
     const def = { n, types: n <= 5 ? 5 : 6, moves: 22, goals: [], grassMap: null, crateCells: [], boneCols: [], thistleCells: [], boss };
@@ -113,6 +142,12 @@
     stall: (c) => ({ w: 21, h: 21, html: P(`left:0;top:0;width:100%;height:26%;background:repeating-linear-gradient(90deg,${c} 0 12%,#fff 12% 24%);border-radius:${U(0.8)} ${U(0.8)} 0 0`) + P(`left:0;top:25%;width:100%;height:7%;background:radial-gradient(circle at 50% 0,${c} 60%,transparent 62%) 0 0/${U(3)} 100%`)
       + P('left:6%;top:30%;width:6%;height:70%;background:#8a5a35') + P('right:6%;top:30%;width:6%;height:70%;background:#8a5a35') + P('left:0;top:62%;width:100%;height:14%;background:#b07c4c;border-radius:3px;box-shadow:0 3px 0 #7a4e2c')
       + E('☕', 3, 'left:14%;top:45%') + E('🍪', 3, 'left:42%;top:45%') + E('🧣', 3, 'left:68%;top:45%') + [20, 50, 80].map((x) => `<i class="bulb" style="left:${x}%;top:31%;background:#ffe7a0;box-shadow:0 0 ${U(1.6)} ${U(0.6)} #ffe7a0"></i>`).join('') }),
+    beehive: () => ({ w: 15, h: 19, html: P('left:12%;bottom:0;width:8%;height:24%;background:#7a563a') + P('right:12%;bottom:0;width:8%;height:24%;background:#7a563a') + ['#f6c945', '#7ec8e8', '#f48fb1'].map((c, i) => P(`left:4%;bottom:${20 + i * 22}%;width:92%;height:21%;border-radius:${U(.5)};background:${c};box-shadow:inset 0 ${U(-.7)} 0 #0002`) + P(`left:38%;bottom:${23 + i * 22}%;width:24%;height:5%;border-radius:${U(.5)};background:#5e3a22`)).join('') + P('left:0;top:4%;width:100%;height:12%;background:#c0503b;clip-path:polygon(50% 0,100% 100%,0 100%)') + E('🐝', 3, 'left:-24%;top:20%', 'sw') + E('🐝', 2.6, 'left:98%;top:44%;animation-delay:-1s', 'sw') }),
+    greenhouse: (c) => ({ w: 34, h: 27, html: P(`left:0;top:0;width:100%;height:36%;background:linear-gradient(120deg,#e8fbff,#a9dcec 60%,#d8f5fb);clip-path:polygon(50% 0,100% 100%,0 100%)`) + P(`left:4%;top:35%;width:92%;height:65%;background:linear-gradient(120deg,rgba(232,251,255,.92),rgba(160,214,232,.85));border:${U(.8)} solid ${c};box-sizing:border-box`) + [26, 49, 72].map((x) => P(`left:${x}%;top:35%;width:2.4%;height:65%;background:${c}`)).join('') + P(`left:4%;top:62%;width:92%;height:3%;background:${c}`) + E('🍅', 4, 'left:9%;bottom:6%') + E('🌱', 4, 'left:31%;bottom:4%') + E('🥒', 4, 'left:54%;bottom:6%') + E('🌻', 5, 'left:76%;bottom:4%', 'sw') }),
+    fountain: (c) => ({ w: 26, h: 23, html: P(`left:0;bottom:0;width:100%;height:36%;border-radius:50%;background:radial-gradient(ellipse at 50% 35%,#9be7ff 0 52%,${c} 54%);box-shadow:0 ${U(.8)} 0 ${darker(c, .7)}`) + P(`left:46%;bottom:20%;width:8%;height:44%;background:${c}`) + P(`left:26%;bottom:54%;width:48%;height:17%;border-radius:50%;background:radial-gradient(ellipse at 50% 35%,#b5efff 0 55%,${c} 58%)`) + E('💦', 6, 'left:37%;top:4%', 'sw') + E('💧', 2.6, 'left:20%;top:44%', 'sw') + E('💧', 2.6, 'left:70%;top:46%;animation-delay:-1s', 'sw') + '<i class="ripple" style="top:72%;left:38%;height:18%"></i>' }),
+    arch: (f) => ({ w: 23, h: 29, html: P(`left:6%;top:0;width:88%;height:100%;border:${U(1.6)} solid #fff;border-bottom:0;border-radius:50% 50% 0 0/42% 42% 0 0;box-sizing:border-box`) + [[2, 78], [0, 58], [1, 38], [10, 18], [28, 4], [48, 0], [68, 6], [82, 22], [88, 42], [86, 62], [84, 80]].map(([x, y]) => E(f, 3.6, `left:${x - 2}%;top:${y}%`)).join('') + P('left:18%;bottom:0;width:64%;height:7%;border-radius:50%;background:#d9d2c6') }),
+    coop: () => ({ w: 23, h: 18, html: P('left:8%;top:28%;width:58%;height:60%;background:repeating-linear-gradient(90deg,#d98a4a 0 12%,#c97a3c 12% 14%)') + P('left:2%;top:0;width:70%;height:32%;background:#6b7fb5;clip-path:polygon(50% 0,100% 100%,0 100%)') + P(`left:26%;top:46%;width:20%;height:42%;border-radius:50% 50% 0 0;background:#4a2f1c`) + P('left:12%;bottom:0;width:5%;height:14%;background:#7a4e2c') + P('left:56%;bottom:0;width:5%;height:14%;background:#7a4e2c') + E('🐔', 5, 'left:66%;bottom:0', 'sw') + E('🐥', 3, 'left:50%;bottom:-6%') + E('🐥', 3, 'left:90%;bottom:-4%') + E('🐓', 4.4, 'left:-14%;bottom:-2%') }),
+    beachchair: (c) => ({ w: 18, h: 21, html: P(`left:4%;top:0;width:92%;height:74%;border-radius:${U(3)} ${U(3)} 0 0;background:#e8cfa0;box-shadow:inset 0 0 0 ${U(.7)} #b98d54`) + P(`left:14%;top:12%;width:72%;height:44%;border-radius:${U(1.4)};background:repeating-linear-gradient(90deg,${c} 0 14%,#fff 14% 28%)`) + P(`left:8%;top:56%;width:84%;height:20%;border-radius:${U(.8)};background:repeating-linear-gradient(90deg,${c} 0 12%,#fff 12% 24%);box-shadow:0 ${U(.7)} 0 #b98d54`) + P('left:8%;bottom:0;width:84%;height:22%;background:repeating-linear-gradient(0deg,#d8b47a 0 20%,#c39a5c 20% 26%)') + E('🥥', 3, 'left:94%;bottom:2%') }),
     broken: () => ({ w: 16, h: 8, html: P('left:0;bottom:0;width:60%;height:30%;background:#9a9086;transform:rotate(-8deg)') + P('left:50%;bottom:10%;width:46%;height:24%;background:#8a8076;transform:rotate(14deg)') + E('🌿', 4, 'left:30%;bottom:20%') }),
   };
   // Freie Objekte (direkt in der Szene)
@@ -151,6 +186,8 @@
       return h;
     },
     tufts() { return [[30, 30], [62, 18], [72, 40], [40, 12], [86, 28], [55, 44], [24, 8], [80, 8]].map(([x, y]) => E('🌾', 4.5, `left:${x}%;bottom:${y}%;z-index:${100 - y}`)).join(''); },
+    eggs() { return [[12, 12], [30, 30], [46, 10], [63, 32], [77, 12], [90, 26], [22, 46], [55, 20]].map(([x, y], i) => `<div class="fr" style="left:${x}%;bottom:${y}%;width:${U(2.3)};height:${U(3)};border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:repeating-linear-gradient(${i * 30}deg,${['#ff8ab5', '#7ec8e8', '#ffd36b', '#9be07e'][i % 4]} 0 ${U(.7)},#fff ${U(.7)} ${U(1.1)});box-shadow:inset ${U(-.3)} ${U(-.4)} 0 #0002,0 ${U(.3)} ${U(.5)} #0003;z-index:${101 - y}"></div>`).join('') + E('🐇', 4.6, 'left:36%;bottom:14%;z-index:88', 'sw') + E('🧺', 4.4, 'left:69%;bottom:5%;z-index:96'); },
+    balloon() { return `<div class="fr sw" style="left:50%;top:3%;width:${U(27)};height:${U(41)};margin-left:${U(-13.5)};z-index:92">` + P('left:0;top:0;width:100%;height:66%;border-radius:50% 50% 48% 48%/52% 52% 48% 48%;background:repeating-linear-gradient(90deg,#ff6f9c 0 14%,#ffd36b 14% 28%,#fff 28% 36%,#7ec8e8 36% 50%);box-shadow:inset ' + U(-3) + ' ' + U(-3) + ' 0 #0001') + P('left:33%;top:63%;width:1.5%;height:17%;background:#8a5a35') + P('left:65%;top:63%;width:1.5%;height:17%;background:#8a5a35') + P('left:29%;top:79%;width:42%;height:20%;border-radius:0 0 22% 22%;background:repeating-linear-gradient(0deg,#b07c4c 0 16%,#8a5a35 16% 22%)') + `<div style="position:absolute;left:30%;top:69%;display:flex">${F('olivia', 34, 'nobadge')}${F('elmo', 30, 'nobadge')}</div>` + '</div>'; },
     fireworks() { const cols = ['#ff5e8a', '#ffd36b', '#7ee081', '#5ec8ff', '#c48af0']; return [[16, 10], [50, 6], [82, 12], [33, 18], [66, 20]].map(([x, y], i) => `<i class="fw" style="left:${x}%;top:${y}%;--c:${cols[i]};animation-delay:${i * 0.55}s"></i>`).join('') + E('🎈', 5, 'left:6%;bottom:30%;z-index:90') + E('🎈', 4.5, 'left:94%;bottom:36%;z-index:90'); },
     xmas() { return FREE.lights('bunt') + E('🎁', 5, 'left:44%;bottom:5%;z-index:96') + E('🎁', 4, 'left:51%;bottom:3%;z-index:97') + E('🎁', 4.4, 'left:38%;bottom:2%;z-index:97') + '<div class="fr xbanner">Frohe Weihnachten!</div>'; },
   };
@@ -313,6 +350,37 @@
       ],
       done: [],
     },
+    {
+      id: 'lenz', name: 'Frühlingserwachen', icon: '🌷', bg: 'lenz',
+      intro: [
+        ['ava', 'Mama! Der Schneemann ist weg! Da liegt nur noch die Karotte!'],
+        ['elmo', '*schmatz* (Welche Karotte?)'],
+        ['jan', 'Hinter der Hecke ist noch ein ganzes Stück Garten. Das hab ich beim Laubharken gefunden.'],
+        ['olivia', 'Noch mehr Garten? Martin, hol die Handschuhe. Jetzt wird es ernst.'],
+        ['klee', 'Ich weise darauf hin: Hier liegen Findlinge. Die brauchen DREI Treffer. Ich habe nachgezählt.'],
+      ],
+      tasks: [
+        { id: 'kirsche', n: 'Kirschbaum pflanzen', cost: 4, x: 14, y: 34, item: 'tree', s: 1, variants: [['Kirschblüten', '🌸', '🌸'], ['Zitronen', '🍋', '🍋'], ['Herzen', '💗', '💗']],
+          after: [['stefania', 'In drei Jahren gibt es Kirschkuchen!'], ['ava', 'Drei Jahre? Ich hab JETZT Hunger.']] },
+        { id: 'bienen', n: 'Ein Haus für die Bienen', cost: 4, x: 88, y: 36, item: 'beehive', s: 1,
+          before_d: [['uschi', 'Meine Schwester züchtet Bienen. Sie sind sehr höflich. Meistens.']], after: [['wolfgang', 'Honig! Darf ich mal … AUA!'], ['uschi', 'Man fragt vorher, Wolfgang.']] },
+        { id: 'huehner', n: 'Hühnerstall bauen', cost: 5, x: 78, y: 14, item: 'coop', s: 1,
+          before_d: [['markus', 'Der Stall ist fertig. Fehlen nur noch die Hühner.'], ['ava', 'Ich hab schon Namen! Gisela, Gisela und Gisela!']], after: [['elmo', 'WUFF! (Die gucken so. Warum gucken die so?)'], ['martin', 'Das große Huhn hat gerade meinen Zollstock geklaut.']] },
+        { id: 'brunnen', n: 'Springbrunnen', cost: 5, x: 50, y: 24, item: 'fountain', s: 1, variants: [['Weißer Stein', '#e4dfd6', '🤍'], ['Terrakotta', '#d2794a', '🧡'], ['Rosa Marmor', '#f3b6cb', '🩷']],
+          after: [['jan', 'Wasserdruck: perfekt. Vielleicht ein bisschen zu perfekt.'], ['manfred', 'Uschi! Es regnet nur bei uns!']] },
+        { id: 'glashaus', n: 'Gewächshaus', cost: 5, x: 24, y: 10, item: 'greenhouse', s: 1, variants: [['Weiß', '#ffffff', '🤍'], ['Salbeigrün', '#7fa98a', '💚'], ['Holz', '#a8744c', '🤎']],
+          before_d: [['klee', 'Ich hätte da noch 124 Glasscheiben. Alphabetisch sortiert.']], after: [['olivia', 'Tomaten, Gurken, Sonnenblumen! Und es riecht nach Sommer.'], ['klee', 'Scheibe 87 ist etwas schief. Ich sage nichts. Ich wollte es nur gesagt haben.']] },
+        { id: 'bogen', n: 'Rosenbogen', cost: 5, x: 64, y: 40, item: 'arch', s: 1, variants: [['Rote Rosen', '🌹', '🌹'], ['Hibiskus', '🌺', '🌺'], ['Sonnenblumen', '🌻', '🌻']],
+          after: [['martin', 'Darf ich bitten, Gartenkönigin?'], ['olivia', 'Du stehst auf meiner Gießkanne, Martin.']] },
+        { id: 'ostern', n: 'Große Eiersuche', cost: 5, free: 'eggs',
+          before_d: [['katharina', 'Wir haben hundert Eier versteckt. Leider weiß keiner mehr, wo.']], after: [['elisabeth', 'Siebenundneunzig!'], ['anna', 'Achtundneunzig!'], ['elmo', '*rülps* (Hundert.)']] },
+        { id: 'strandkorb', n: 'Strandkorb für zwei', cost: 6, x: 40, y: 3, item: 'beachchair', s: 1.05, variants: [['Blau-Weiß', '#3d7fc4', '💙'], ['Rot-Weiß', '#d64550', '❤️'], ['Rosa-Weiß', '#ee7fa8', '🩷']],
+          after: [['maike', 'So. Hinsetzen, Olivia. Zehn Minuten. Keiner fragt was.'], ['ava', 'Mama? Mama! Mamaaa?'], ['maike', '… fünf Minuten.']] },
+        { id: 'ballon', n: 'Der Ballon steigt auf', cost: 6, free: 'balloon',
+          before_d: [['wolfgang', 'Ich habe etwas gebastelt. Aus Bettlaken. SEHR vielen Bettlaken.'], ['stefania', 'DAS sind also meine Bettlaken!']], after: [['olivia', 'Von hier oben sieht man alles. Jeden Baum, jeden Weg. Das haben wir alles gemacht!'], ['elmo', 'WUFF! (Ich sehe drei Bratwurststände.)'], ['wolfgang', 'Ich halte unten die Schnur. Ganz fest. Ich lasse nie wieder jemanden los.']] },
+      ],
+      done: [['olivia', 'Vier Jahreszeiten, ein Garten. Jetzt ist er wirklich fertig.'], ['jan', 'Hinter dem Schuppen wäre noch …'], ['olivia', 'PAPA.']],
+    },
   ];
   const ALLTASKS = AREAS.flatMap((a, ai) => a.tasks.map((t) => ({ ...t, area: ai })));
   let DREAM = false; // Traumgarten für Titel und Abspann: alles fertig
@@ -338,6 +406,10 @@
       if (d('einladung')) c.push('klee'); if (d('feier')) c.push('wolfgang');
     }
     if (ai === 2 && d('kletterbaum')) c.push('wolfgang');
+    if (ai === 6) {
+      if (d('kirsche')) c.push('stefania', 'jan'); if (d('bienen')) c.push('uschi', 'manfred'); if (d('huehner')) c.push('markus'); if (d('glashaus')) c.push('klee');
+      if (d('ostern')) c.push('katharina', 'elisabeth', 'anna'); if (d('strandkorb')) c.push('maike'); if (d('ballon')) c.push('wolfgang');
+    }
     if (ai === 5) {
       if (d('vogelhaus')) c.push('uschi', 'manfred'); if (d('baum')) c.push('stefania', 'jan');
       if (d('rodeln')) c.push('katharina', 'markus', 'elisabeth', 'anna'); if (d('bude')) c.push('maike', 'larissa', 'steffen', 'klee');
@@ -365,6 +437,7 @@
     play: () => `<div class="hedge" style="left:0;right:0"></div><div class="bgtree" style="left:4%;width:var(--t);height:calc(var(--t)*1.4)">${D.tree('').html}</div><div class="bgtree" style="left:58%;width:var(--t);height:calc(var(--t)*1.4)">${D.tree('🍎').html}</div>`,
     pond: () => `<div class="hedge" style="left:0;right:0;opacity:.9"></div><div class="reeds" style="left:2%">🌾🌾</div><div class="reeds" style="right:2%">🌾🌾🌾</div>`,
     fest: () => `<div class="hedge" style="left:0;right:0"></div><div class="bgtree" style="left:40%;width:calc(var(--t)*1.15);height:calc(var(--t)*1.5)">${D.tree('').html}</div>`,
+    lenz: () => `<div class="hedge" style="left:0;right:0"></div><div class="bgtree" style="left:30%;width:var(--t);height:calc(var(--t)*1.4)">${D.tree('🌸').html}</div><div class="bgtree" style="left:76%;width:var(--t);height:calc(var(--t)*1.4)">${D.tree('🌸').html}</div>`,
     winter: () => `<div class="backwall"><div class="glass"></div><div class="glass" style="left:56%"></div><div class="eave"></div></div><div class="hedge snowy" style="left:56%;right:0"></div>`,
   };
 
@@ -372,7 +445,7 @@
     let h = '';
     if (a.bg !== 'winter') for (let i = 0; i < 2; i++) h += `<i class="bird" style="top:${7 + i * 6}%;animation-delay:-${i * 11 + rnd(5)}s;animation-duration:${24 + i * 6}s"><b></b><b></b></i>`;
     if (a.bg !== 'winter' && a.bg !== 'fest') for (let i = 0; i < 3; i++) h += `<i class="bfly" style="left:${12 + i * 30}%;bottom:${16 + rnd(26)}%;animation-delay:-${i * 2.3}s;animation-duration:${9 + i * 2}s"><b>🦋</b></i>`;
-    if (a.bg === 'front' || a.bg === 'terrace') for (let i = 0; i < 6; i++) h += `<i class="petal" style="left:${rnd(100)}%;animation-delay:-${rnd(12)}s;animation-duration:${9 + rnd(6)}s">🌸</i>`;
+    if (a.bg === 'front' || a.bg === 'terrace' || a.bg === 'lenz') for (let i = 0; i < 6; i++) h += `<i class="petal" style="left:${rnd(100)}%;animation-delay:-${rnd(12)}s;animation-duration:${9 + rnd(6)}s">🌸</i>`;
     if (a.bg === 'play') for (let i = 0; i < 9; i++) h += `<i class="soap" style="left:${12 + rnd(76)}%;animation-delay:-${rnd(9)}s;animation-duration:${6 + rnd(5)}s;--s:${(0.6 + Math.random()).toFixed(2)}"></i>`;
     if (a.bg === 'pond' || a.bg === 'fest' || a.bg === 'winter') for (let i = 0; i < 12; i++) h += `<i class="ffly${a.bg === 'winter' ? ' warm' : ''}" style="left:${rnd(100)}%;bottom:${6 + rnd(42)}%;animation-delay:-${rnd(6)}s;animation-duration:${4 + rnd(4)}s"></i>`;
     if (a.bg === 'winter') for (let i = 0; i < 34; i++) h += `<i class="flake" style="left:${rnd(100)}%;animation-delay:-${rnd(12)}s;animation-duration:${7 + rnd(7)}s;font-size:${U((1.2 + Math.random() * 2).toFixed(1))}">❄</i>`;
@@ -586,13 +659,15 @@
       $('#vok').onclick = () => { $('#ov').classList.remove('on'); res(); };
     });
   }
-  function albumCount() { const al = FAM.album(); let done = 0; for (let i = 0; i < AREAS.length; i++) if (areaDone(i)) done++; return Math.min(al.length, Math.ceil(al.length * done / AREAS.length)); }
+  const FOTOAREAS = 6; // Fotos gehören zu den ersten sechs Bereichen, damit niemand schon freie Fotos verliert
+  function albumCount() { const al = FAM.album(); let done = 0; for (let i = 0; i < FOTOAREAS; i++) if (areaDone(i)) done++; return Math.min(al.length, Math.ceil(al.length * done / FOTOAREAS)); }
   async function areaComplete(ai) {
     confetti(40);
-    const al = FAM.album(), from = Math.ceil(al.length * ai / AREAS.length), to = albumCount();
+    const al = FAM.album(), from = Math.ceil(al.length * ai / FOTOAREAS), to = albumCount();
     const pics = al.slice(from, to).slice(0, 4);
     await talk(AREAS[ai].done);
-    if (ai === AREAS.length - 1) return finale();
+    if (ai === AREAS.length - 1) return finale2();
+    if (AREAS[ai].id === 'winter') { await finale(); profiAn(); S.view = ai + 1; store(); renderHub(); await lenzBild(); await talk(AREAS[ai + 1].intro); S.seen.lenz = 1; return store(); }
     const gold = AREAS[ai].id === 'fest';
     if (gold) { S.coins += 500; store(); confetti(50, ['🏆', '🌸', '💖', '⭐', '🌻']); }
     await modal((gold ? `<div class="big">🏆</div><h2>Die Goldene Gießkanne!</h2><p><b>Olivia's Garden</b> ist offiziell der schönste Garten der ganzen Straße! <b>+500 🪙</b></p>`
@@ -622,6 +697,14 @@
       c.querySelector('#credX').onclick = () => { c.remove(); res(); };
     });
   }
+  // Ab hier gelten die Profi-Level. Wer das alte Ende schon kennt, startet beim nächsten Laden direkt im Frühling.
+  const profiAn = () => { if (S.finale && !S.profi) { S.profi = S.level; S.view = AREAS.length - 1; store(); } };
+  const lenzBild = () => modal(`<h2>🌷 Neu: Frühlingserwachen</h2><img src="bilder/real/garten.webp" alt="Ein Frühlingsgarten mit Kirschblüten, Gewächshaus und Ballon" style="display:block;width:100%;border-radius:16px"><p>Neun neue Aufgaben und richtig knifflige <b>Profi-Level</b>. So könnte es hier bald aussehen!</p>`, [{ t: 'An die Schaufeln!' }]);
+  async function finale2() {
+    S.finale2 = true; S.coins += 1000; store();
+    confetti(90, ['🌷', '🎈', '💖', '🐝', '🌸', '🐶', '🐺', '🐥']);
+    await modal(`<video src="bilder/film3d/ballon.mp4" autoplay muted playsinline loop style="display:block;width:min(100%,260px,27vh);aspect-ratio:3/4;object-fit:cover;margin:8px auto;border-radius:18px;box-shadow:0 8px 20px rgba(0,0,0,.3)"></video><h2>Der Garten ist komplett!</h2><p>Fünfundvierzig Aufgaben, vier Jahreszeiten und drei Hühner namens Gisela. Liebe Olivia, das ist nicht mehr nur ein Garten. Das ist ein Meisterwerk.</p><p>Belohnung: <b>+1.000 🪙</b>. Die Profi-Level gehen weiter, so lange du magst.</p>`, [{ t: 'Danke! 💖' }]);
+  }
   async function finale() {
     S.finale = true; S.coins += 1000; store();
     confetti(90, ['❄️', '⭐', '💖', '🎁', '🌟', '🐶', '🐺', '🎄']);
@@ -639,6 +722,7 @@
     crate: [['jan', 'Laubhaufen 🍂 und Kisten 📦 verschwinden, wenn du direkt daneben eine Reihe bildest. Kisten brauchen zwei Treffer.']],
     bone: [['elmo', 'WUFF! Meine Knochen 🦴! (Übersetzung: Räume die Felder darunter weg, bis meine Knochen ganz unten ankommen.)']],
     dog: [['ava', 'Mama! Vier gleiche im Quadrat ergeben einen Elmo-Stein! Dann flitzt Elmo übers Feld und räumt ein Hindernis weg!'], ['elmo', 'WUFF! (Ich bin schnell!)']],
+    profi: [['klee', 'Achtung, Profi-Level! Die grauen Findlinge 🪨 brauchen drei Treffer. Erst werden sie zur Kiste, dann zu Laub, dann sind sie weg.'], ['olivia', 'Drei Treffer. Verstanden. Das wird ein Spaß.']],
     thistle: [['wolfgang', 'HAHA! Meine Grummel-Disteln 🌵! Sie wachsen jede Runde weiter – außer, du triffst eine!'], ['martin', 'Bilde direkt neben den Disteln Reihen. Und dann nichts wie weg damit!']],
   };
   let curDef = null;
@@ -710,6 +794,7 @@
   }
   $('#tStart').onclick = async () => {
     show('hub'); renderHub();
+    if (S.finale && !S.seen.lenz) { S.view = AREAS.length - 1; renderHub(); await lenzBild(); await talk(AREAS[AREAS.length - 1].intro); S.seen.lenz = 1; store(); renderHub(); }
     if (!S.introDone) { await talk(AREAS[0].intro); S.introDone = true; store(); renderHub(); }
   };
   $('#tUnlock').onclick = () => FAM.askPassword((ok) => ok && renderTitle());
@@ -729,8 +814,9 @@
   $('#soundBtn').textContent = S.sound ? '🔊' : '🔇';
   $('#quitBtn').onclick = async () => { const c = await modal('<h2>Level verlassen?</h2><p>Du kannst es jederzeit nochmal spielen.</p>', [{ t: 'Ja, zum Garten' }, { t: 'Weiterspielen', cls: 'grey' }]); if (c === 0) { show('hub'); renderHub(); } };
   window.addEventListener('resize', () => { if ($('#title').classList.contains('on')) dreamScene(3, $('#titleScene')); });
-  $('#resetLink').onclick = async (e) => { e.preventDefault(); const c = await modal('<h2>Neu anfangen?</h2><p>Der ganze Garten wird zurückgesetzt.</p>', [{ t: 'Ja, neu anfangen' }, { t: 'Abbrechen', cls: 'grey' }]); if (c === 0) { S = fresh(); store(); renderTitle(); show('title'); } };
+  $('#resetLink').onclick = async (e) => { e.preventDefault(); const c = await modal('<h2>Neu anfangen?</h2><p>Der ganze Garten wird zurückgesetzt. Dein jetziger Stand wird vorher gesichert.</p>', [{ t: 'Ja, neu anfangen' }, { t: 'Abbrechen', cls: 'grey' }, ...(localStorage.getItem(KEY + '_sicherung') ? [{ t: 'Gesicherten Stand holen' }] : [])]); if (c === 2) { const alt = JSON.parse(localStorage.getItem(KEY + '_sicherung')); localStorage.setItem(KEY + '_sicherung', JSON.stringify(S)); S = Object.assign(fresh(), alt); store(); profiAn(); renderTitle(); } if (c === 0) { localStorage.setItem(KEY + '_sicherung', JSON.stringify(S)); S = fresh(); store(); renderTitle(); show('title'); } };
 
+  profiAn();
   FAM.init().then(() => { renderTitle(); if ($('#hub').classList.contains('on')) renderHub(); FAM.autoAsk((ok) => ok && renderTitle()); });
   renderTitle();
 

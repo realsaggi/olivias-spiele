@@ -35,3 +35,6 @@
 .truppe{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-end;gap:2vw;margin:-6px 0 -14px;width:100%;pointer-events:none}.truppe img{height:min(100%,42vh);max-width:44vw;object-fit:contain;object-position:bottom;filter:drop-shadow(0 9px 9px rgba(0,0,0,.35));animation:wippe 2.8s ease-in-out infinite}.truppe img:nth-child(2){animation-delay:-1.3s}.truppe .kopfi{height:min(19vw,96px);width:min(19vw,96px);border-radius:50%;border:4px solid var(--papier);object-fit:cover;align-self:center}
 #titel .unten{z-index:2;flex:none}#film .sz{overflow:hidden}.unscharf{position:absolute;inset:-30px;background:center/cover;filter:blur(18px) brightness(.72)}
 @media (max-aspect-ratio:1/1){#film .quer .kamera{inset:auto 0;top:50%;height:66.700vw;margin-top:-40vw;box-shadow:0 0 0 5px #fff7e3,0 18px 40px rgba(0,0,0,.5)}}
+/* Schneetage */
+.bahn.piste{background:url(bilder/oma/piste.webp) center 0/100% auto repeat-y}.bahn.piste .strich{display:none}.pfuetzen.winter .boden{background:linear-gradient(#fff,#dcebfa)}.tropfen.flocke{width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 5px #9cc6ea}
+.etappe .neu{position:absolute;right:12px;top:10px;background:var(--koralle);color:#fff;font:400 15px var(--titel);padding:4px 12px;border-radius:14px;transform:rotate(4deg);box-shadow:0 3px 8px rgba(0,0,0,.3)}.schild{position:relative}
