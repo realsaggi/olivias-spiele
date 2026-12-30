@@ -222,6 +222,7 @@ footer{text-align:center;font-size:12px;color:var(--hero);text-shadow:0 1px 4px 
 <div class="top">
   <nav>
     <a href="#spiele" class="spiele">🎮 Spiele</a>
+    <a href="#filme">🎬 Filme</a>
     <a href="#termine">📅 Termine</a>
     <a href="#wetter">🌦️ Wetter</a>
     <a href="#fotos">📷 Fotos</a>
@@ -242,6 +243,10 @@ footer{text-align:center;font-size:12px;color:var(--hero);text-shadow:0 1px 4px 
 </header>
 
 <div class="wrap">
+  <section class="card" id="filme" style="margin-bottom:16px">
+    <h2>🎬 Deine 3D-Filme <small>mit Ton</small></h2>
+    <div id="filmeInhalt"></div>
+  </section>
   <div class="layout">
     <div class="col">
       <section class="card" id="termine">
@@ -308,7 +313,7 @@ footer{text-align:center;font-size:12px;color:var(--hero);text-shadow:0 1px 4px 
       <div class="kacheln">
         <a class="kachel" href="panda-zauber.html"><span class="bild"><img src="bilder/symbole/zauber.png" alt="" loading="lazy"><em>12 neue Level</em></span><b>Panda-Zauber</b><small>Bonbons tauschen, alle befreien</small><span class="prog" id="pPanda"></span></a>
         <a class="kachel" href="olivias-garden.html"><span class="bild"><img src="bilder/symbole/garten.png" alt="" loading="lazy"><em>9 neue Aufgaben</em></span><b>Olivia’s Garden</b><small>Jetzt mit Frühling und Profi-Leveln</small><span class="prog" id="pGarden"></span></a>
-        <a class="kachel" href="panda-weltreise.html"><span class="bild"><img src="bilder/symbole/weltreise.png" alt="" loading="lazy"><em>14 neue Level</em></span><b>Panda-Weltreise</b><small>Jetzt bis zum Meeresgrund und zum Mond</small><span class="prog" id="pReise"></span></a>
+        <a class="kachel" href="panda-weltreise.html"><span class="bild"><img src="bilder/symbole/weltreise.png" alt="" loading="lazy"><em>14 neue Level</em></span><b>Panda-Weltreise</b><small>Bis zum Meeresgrund und zum Mond, jetzt mit Film</small><span class="prog" id="pReise"></span></a>
       </div>
       <h3 class="gruppe">Knobeln und bauen</h3>
       <div class="kacheln">
@@ -368,9 +373,11 @@ footer{text-align:center;font-size:12px;color:var(--hero);text-shadow:0 1px 4px 
 <div class="toast" id="toast"></div>
 
 <script src="familie.js?v=22"></script>
+<script src="filmschau.js?v=1"></script>
+<script>document.getElementById('filmeInhalt').innerHTML = FILMSCHAU.karten(['ava', 'welt']);</script>
 <script src="fotos.js" onerror="void 0"></script>
 <script src="privat.js" onerror="void 0"></script>
-<script src="fotos.enc.js?v=25" onerror="void 0"></script>
+<script src="fotos.enc.js?v=26" onerror="void 0"></script>
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -418,7 +425,7 @@ function kopf() {
   $('#gruss').textContent = (h < 11 ? 'Guten Morgen' : h < 17 ? 'Hallo' : h < 22 ? 'Guten Abend' : 'Gute Nacht') + ', Olivia ' + (h < 11 ? '☀️' : h < 17 ? '💐' : '🌙');
   $('#faces').innerHTML = ['martin', 'olivia', 'ava', 'elmo'].map((w) => FAM.face(w, w === 'olivia' ? 84 : 62)).join('');
   const al = FAM.album();
-  $('#polas').innerHTML = al.length ? [5, 0, 6].map((i) => al[i] ? `<div class="pola" data-foto="${i}"><img src="${al[i].src}" alt=""></div>` : '').join('') : '';
+  $('#polas').innerHTML = al.length ? [Math.max(5, al.findIndex((f) => /am Meer/.test(f.text))), 0, 6].map((i) => al[i] ? `<div class="pola" data-foto="${i}"><img src="${al[i].src}" alt=""></div>` : '').join('') : '';
   try { if (window.OLIVIA && OLIVIA.album) OLIVIA.album.aufbauen(); } catch (e) {}
 }
 
