@@ -30,3 +30,25 @@
 .t.ab{opacity:1}.fest{margin-top:4px}
 .tzeit{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tzeit label{font-size:12px;font-weight:800;color:#5a3a6a;display:grid;gap:3px}.tzeit .tks{width:100%;margin-top:0}
 .tzeit input{font:inherit;font-size:16px;padding:7px 8px;border-radius:10px;border:1px solid #cbb6d6;background:#fff;color:#3a1f4a;min-width:0}
+
+/* Bühne „Gute Besserung, Ava!“: gerendertes Motiv, Schrift liegt im dunklen Teil des Bildes */
+.neuda{position:relative;overflow:hidden;border-radius:26px;margin:0 0 16px;background:#0b0a1c;box-shadow:0 0 0 1px rgba(243,200,116,.7),0 30px 60px -20px rgba(0,0,0,.8)}
+.neuda picture,.neuda picture img{display:block;width:100%;height:auto}
+.neutext{position:relative;margin-top:-92px;padding:70px 20px 22px;color:#fff;background:linear-gradient(#0b071800,#0b0718e6 62px,#0b0718)}
+.neutext h2{margin:0 0 6px;font:600 clamp(30px,8.6vw,44px)/1.05 Fredoka,Nunito,sans-serif;color:#ffe9c4;letter-spacing:-.3px;text-shadow:0 2px 14px #000}
+.neutext p{margin:0 0 14px;font-size:17px;line-height:1.4;font-weight:700;max-width:30ch;color:#fff}
+.neuk{display:flex;flex-wrap:wrap;gap:10px}.neuk .btn{min-height:50px;font-size:17px;padding:0 24px}
+@media(min-width:700px){.neutext{position:absolute;margin:0;inset:0 0 0 auto;width:42%;display:flex;flex-direction:column;justify-content:center;padding:24px 34px 17% 20px;background:linear-gradient(90deg,#0b071800,#0b0718b8 45%,#0b0718e0)}}
+/* Material statt Bonbon: Emaille mit Goldrand, matte Karten, echte Schatten */
+.edel .btn:not(.ghost){color:#fff;text-shadow:0 1px 2px rgba(60,0,30,.5);background:linear-gradient(175deg,#d8407c,#ae1f5d 52%,#8c1549);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),inset 0 -2px 4px rgba(50,0,25,.35),0 0 0 1.5px #d9a95a,0 6px 14px -4px rgba(40,5,30,.6)}
+.edel .btn.b2{background:linear-gradient(175deg,#6d3d9e,#4c2379 52%,#371560)}
+.edel .btn.wa{background:linear-gradient(175deg,#2a9a5a,#167240 52%,#0d5730)}
+.edel .btn.glas{background:rgba(255,255,255,.14);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 1px rgba(255,255,255,.4)}
+.edel .btn::after,.edel .btn::before,.edel .zuspiel::before,.edel .zuspiel::after{display:none}
+.edel .card{background:linear-gradient(178deg,#fffdfb,#f8f0f2);box-shadow:inset 0 1px 0 #fff,0 26px 50px -22px rgba(0,0,0,.75),0 4px 12px rgba(10,5,30,.35)}
+.edel .card::before,.edel .card::after{display:none}
+.edel .kachel{background:#fffefd;box-shadow:0 0 0 1px rgba(180,130,60,.22),0 16px 26px -16px rgba(40,15,60,.65),0 2px 5px rgba(40,15,60,.12)}
+.edel .kachel .bild{border-radius:17px;box-shadow:0 6px 14px -5px rgba(40,15,60,.5)}
+.edel .kachel em{background:linear-gradient(175deg,#d8407c,#9c1a52);box-shadow:0 0 0 1px #e6bd74,0 3px 7px rgba(0,0,0,.35)}
+.edel .weiter{background:linear-gradient(110deg,#43206d,#8c1549);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 1.5px #d9a95a,0 12px 22px -10px rgba(40,10,60,.7)}
+.schloss{display:block;margin:0 auto 4px;width:110px;height:110px}
