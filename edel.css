@@ -52,3 +52,6 @@
 .edel .kachel em{background:linear-gradient(175deg,#d8407c,#9c1a52);box-shadow:0 0 0 1px #e6bd74,0 3px 7px rgba(0,0,0,.35)}
 .edel .weiter{background:linear-gradient(110deg,#43206d,#8c1549);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 1.5px #d9a95a,0 12px 22px -10px rgba(40,10,60,.7)}
 .schloss{display:block;margin:0 auto 4px;width:110px;height:110px}
+/* Neujahr */
+.jahr27{display:block;margin:0 0 16px;padding:20px;border-radius:22px;text-align:center;text-decoration:none;color:#fff;background:radial-gradient(circle at 12% 20%,#ffd97a66,transparent 32%),radial-gradient(circle at 88% 70%,#ff5f9e66,transparent 36%),linear-gradient(120deg,#1a1450,#43206d);box-shadow:0 0 0 1.5px #d9a95a,0 18px 34px -14px #000}
+.jahr27 b{display:block;font:600 25px/1.15 Fredoka,Nunito,sans-serif;color:#ffe9c4}.jahr27 span{font-weight:800;font-size:16px}

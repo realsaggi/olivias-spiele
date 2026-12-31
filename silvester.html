@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a24">
+<title>Frohes neues Jahr, Olivia!</title>
+<link rel="icon" href="bilder/start/icon.png"><link rel="apple-touch-icon" href="bilder/start/icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@700;800&display=swap">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0b0a24;color:#fff;font:700 17px/1.45 Nunito,system-ui,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#bg{position:fixed;inset:0;background:url(bilder/start/panda_hoch.webp) center bottom/cover}@media(min-aspect-ratio:1/1){#bg{background-image:url(bilder/start/panda_quer.webp);background-position:right bottom}}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#zone{position:fixed;left:0;right:0;top:20%;height:24%;border:solid #f3c874;border-width:2px 0;background:linear-gradient(#f3c87400,#f3c87426,#f3c87400);display:none;pointer-events:none}
+#zone::after{content:"Hier zünden";position:absolute;right:12px;top:6px;font-size:14px;color:#ffe9c4}
+#oben{position:fixed;inset:0 0 auto;display:none;justify-content:space-between;gap:10px;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 14px 0;z-index:2}
+#oben span{background:#0b0a24cc;padding:9px 15px;border-radius:99px;box-shadow:0 0 0 1px #f3c87499}
+#feld{position:fixed;left:50%;top:calc(24px + env(safe-area-inset-top));translate:-50% 0;width:min(92vw,460px);text-align:center;z-index:3;pointer-events:none}
+h1{margin:0 0 6px;font:600 clamp(34px,10.5vw,58px)/1.05 Fredoka,Nunito,sans-serif;background:linear-gradient(#fff6df,#f3c874 60%,#d99a3e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 10px #000)}
+#feld p{margin:0 auto 14px;max-width:32ch;text-shadow:0 2px 10px #000,0 0 4px #000}
+#uhr{font:600 clamp(46px,16vw,84px)/1 Fredoka,sans-serif;color:#fff;text-shadow:0 0 26px #ff7ab0;margin:6px 0 10px;font-variant-numeric:tabular-nums}#uhr:empty{display:none}
+button,a.k{pointer-events:auto;display:inline-block;border:0;cursor:pointer;text-decoration:none;color:#fff;font:600 18px Fredoka,Nunito,sans-serif;min-height:50px;line-height:50px;padding:0 26px;border-radius:99px;margin:4px;background:linear-gradient(175deg,#d8407c,#ae1f5d 52%,#8c1549);box-shadow:inset 0 1px 1px #ffffff80,0 0 0 1.5px #d9a95a,0 8px 18px #000a}
+a.k{background:#0b0a24b0;box-shadow:0 0 0 1px #ffffff66}#raus{margin:0;min-height:44px;line-height:44px;padding:0 18px;font-size:16px}
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="zone"></div><canvas id="c"></canvas>
+<div id="oben"><span id="stand" role="status"></span><button id="raus">Pause</button></div>
+<main id="feld"></main>
+<script>
+(() => {
+  const $ = (q) => document.querySelector(q), c = $('#c'), x = c.getContext('2d'), ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const KEY = 'silvester_v1', LV = [{ n: 'Die ersten Funken', ziel: 8, v: .2, takt: 1.5 }, { n: 'Der ganze Balkon', ziel: 12, v: .25, takt: 1.15 }, { n: 'Bambusraketen', ziel: 15, v: .3, takt: .95, kurve: 1 }, { n: 'Kurz vor zwölf', ziel: 18, v: .35, takt: .8, kurve: 1 }, { n: 'Feuerwerk 2027', ziel: 22, v: .4, takt: .7, kurve: 1.5 }];
+  let W, H, D, F = [], R = [], spiel = null, letzt = 0, naechst = .5, stand = 0; try { stand = Math.min(LV.length, +localStorage.getItem(KEY) || 0); } catch (e) {}
+  const mass = () => { D = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; c.width = W * D; c.height = H * D; x.setTransform(D, 0, 0, D, 0, 0); }; mass(); addEventListener('resize', mass);
+  const FARBEN = [[42, 100, 66], [335, 95, 66], [200, 95, 66], [280, 85, 70], [140, 75, 62], [18, 100, 62]], z = (a, b) => a + Math.random() * (b - a);
+  let ac; const stumm = () => { try { return localStorage.getItem('olivia_klang_aus') === '1'; } catch (e) { return false; } };
+  function knall(l = .16) { if (stumm() || !ac) return; try { const n = ac.sampleRate * .7, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / n * 7); const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.value = z(500, 1100); g.gain.value = l; s.connect(f).connect(g).connect(ac.destination); s.start(); } catch (e) {} }
+  addEventListener('pointerdown', () => { try { ac = ac || new (window.AudioContext || webkitAudioContext)(); ac.resume(); } catch (e) {} }, true);
+  const funke = (px, py, vx, vy, f, l, g = 1) => { if (F.length < 1500) F.push({ x: px, y: py, vx, vy, f, l, m: l, g }); };
+  function bumm(px, py, gross = 1) {
+    knall(.13 * gross); const f = FARBEN[Math.floor(z(0, 6))], f2 = FARBEN[Math.floor(z(0, 6))], n = Math.round((ruhig ? 26 : 85) * gross), art = Math.floor(z(0, 4));
+    for (let i = 0; i < n; i++) { const a = z(0, 6.283); let r = Math.sqrt(z(.05, 1)) * 230 * gross, vx = Math.cos(a) * r, vy = Math.sin(a) * r;
+      if (art === 1) { r = z(195, 215) * gross; vx = Math.cos(a) * r; vy = Math.sin(a) * r; } if (art === 2) { const s = 12.5 * gross; vx = 16 * Math.sin(a) ** 3 * s; vy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * s; }
+      funke(px, py, vx, vy, i % 4 ? f : f2, z(1, 1.9), art === 3 ? 1.6 : 1); }
+  }
+  function schrift(t) { const q = document.createElement('canvas'); q.width = 200; q.height = 64; const k = q.getContext('2d'); k.font = '700 60px Fredoka,sans-serif'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(t, 100, 34); const d = k.getImageData(0, 0, 200, 64).data, s = Math.min(W * .92, 620) / 200; for (let j = 0; j < 64; j += 3) for (let i = 0; i < 200; i += 3) if (d[(j * 200 + i) * 4 + 3] > 120) F.push({ x: W / 2, y: H * .4, zx: W / 2 + (i - 100) * s, zy: H * .4 + (j - 32) * s, vx: 0, vy: 0, f: FARBEN[0], l: 5, m: 5, g: 0 }); knall(.3); }
+  const rakete = (frei) => R.push({ x: z(W * .14, W * .86), y: H + 10, v: H * (frei ? z(.4, .55) : spiel.L.v * z(.88, 1.15)), k: spiel && spiel.L.kurve ? z(-1, 1) * spiel.L.kurve : 0, t: 0, frei, ziel: z(.14, .42) * H, f: FARBEN[Math.floor(z(0, 6))] });
+  const anzeige = () => { $('#stand').textContent = `Level ${spiel.i + 1} · ${spiel.treffer} von ${spiel.L.ziel} · ${'❤️'.repeat(spiel.herz)}`; };
+  const zu = (r) => { r.weg = 1; spiel.herz--; for (let i = 0; i < 12; i++) funke(r.x, r.y, z(-40, 40), z(-20, 60), [0, 0, 60], .6); anzeige(); if (spiel.herz <= 0) ende(false); };
+  addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button,a')) return; const px = e.clientX, py = e.clientY; if (!spiel) return bumm(px, py);
+    const r = R.filter((q) => !q.weg && !q.frei).map((q) => [Math.hypot(q.x - px, q.y - py), q]).sort((a, b) => a[0] - b[0])[0]; if (!r || r[0] > 75) return;
+    const q = r[1]; if (q.y > H * .19 && q.y < H * .45) { q.weg = 1; spiel.treffer++; bumm(q.x, q.y, 1.1); anzeige(); if (spiel.treffer >= spiel.L.ziel) ende(true); } else zu(q);
+  });
+  function start(i) { spiel = { i, L: LV[i], treffer: 0, herz: 5 }; R = []; naechst = .5; $('#feld').innerHTML = ''; $('#zone').style.display = 'block'; $('#oben').style.display = 'flex'; anzeige(); }
+  function ende(ok) {
+    const i = spiel.i, h = spiel.herz; spiel = null; R = []; $('#zone').style.display = $('#oben').style.display = 'none';
+    if (ok) { stand = Math.max(stand, i + 1); try { localStorage.setItem(KEY, stand); } catch (e) {} for (let k = 0; k < 5; k++) setTimeout(() => bumm(z(W * .15, W * .85), z(H * .3, H * .55), 1.2), k * 260); }
+    const fertig = ok && i === LV.length - 1; if (fertig) setTimeout(() => schrift('2027'), 1500);
+    $('#feld').innerHTML = fertig ? `<h1>Auf uns!</h1><p>Liebe Olivia, danke für alles, was du für Ava und für uns tust. Auf ein gesundes 2027.</p><button data-s="0">Noch einmal</button><a class="k" href="index.html">Alle Spiele</a>` : ok ? `<h1>Geschafft!</h1><p>${h === 5 ? 'Kein einziger Blindgänger!' : 'Der Himmel leuchtet.'} Als Nächstes: ${LV[i + 1].n}.</p><button data-s="${i + 1}">Weiter</button>` : `<h1>Verpufft</h1><p>Tippe eine Rakete erst an, wenn sie im goldenen Streifen ist.</p><button data-s="${i}">Noch einmal</button>`;
+  }
+  $('#feld').onclick = (e) => { const b = e.target.closest('[data-s]'); if (b) start(+b.dataset.s); }; $('#raus').onclick = () => { spiel = null; R = []; $('#zone').style.display = $('#oben').style.display = 'none'; titel(); };
+  const NJ = new Date(2027, 0, 1).getTime(); let vorher = Date.now() < NJ;
+  function titel() { vorher = Date.now() < NJ; $('#feld').innerHTML = `<h1>${vorher ? 'Gleich ist es so weit, Olivia' : 'Frohes neues Jahr, Olivia!'}</h1><div id="uhr"></div><p>${vorher ? 'Tippe in den Himmel und übe schon mal.' : 'Tippe in den Himmel, dann knallt es. Oder zünde die Raketen in fünf Leveln.'}</p><button data-s="${stand % LV.length}">${stand && stand < LV.length ? 'Weiterspielen' : 'Raketen zünden'}</button><a class="k" href="index.html">Alle Spiele</a>`; uhr(); }
+  function uhr() { const u = $('#uhr'), s = Math.ceil((NJ - Date.now()) / 1000); if (vorher && s <= 0) { vorher = false; if (!spiel) { titel(); schrift('2027'); for (let k = 0; k < 9; k++) setTimeout(() => bumm(z(W * .1, W * .9), z(H * .2, H * .6), 1.2), 500 + k * 300); } return; } if (u && s > 0) u.textContent = (s > 3600 ? Math.floor(s / 3600) + ':' : '') + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+  setInterval(uhr, 250);
+  function bild(t) {
+    const dt = Math.min(.04, (t - letzt) / 1000 || 0); letzt = t; x.globalCompositeOperation = 'destination-out'; x.fillStyle = 'rgba(0,0,0,.17)'; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'lighter';
+    if ((naechst -= dt) <= 0) { if (spiel) { rakete(); naechst = spiel.L.takt * z(.8, 1.2); } else { if (!ruhig) rakete(true); naechst = z(1.1, 2.2); } }
+    for (const r of R) { if (r.weg) continue; r.t += dt; r.y -= r.v * dt; r.x = Math.max(24, Math.min(W - 24, r.x + Math.sin(r.t * 2.4) * r.k * 60 * dt)); funke(r.x, r.y + 8, z(-12, 12), z(30, 90), FARBEN[0], .4); x.fillStyle = '#fff'; x.beginPath(); x.arc(r.x, r.y, r.frei ? 2.5 : 6, 0, 7); x.fill(); if (!r.frei) { const gl = x.createRadialGradient(r.x, r.y, 2, r.x, r.y, 26); gl.addColorStop(0, `hsla(${r.f[0]},100%,70%,.8)`); gl.addColorStop(1, 'transparent'); x.fillStyle = gl; x.fillRect(r.x - 26, r.y - 26, 52, 52); } if (r.frei && r.y < r.ziel) { r.weg = 1; bumm(r.x, r.y, .8); } else if (!r.frei && r.y < H * .17) { zu(r); if (!spiel) break; } }
+    R = R.filter((r) => !r.weg);
+    for (const p of F) { p.l -= dt; const ax = p.x, ay = p.y; if (p.zx !== undefined) { p.x += (p.zx - p.x) * Math.min(1, dt * 5); p.y += (p.zy - p.y) * Math.min(1, dt * 5); } else { const b = Math.exp(-1.7 * dt); p.vx *= b; p.vy = p.vy * b + 62 * p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; } const a = Math.max(0, p.l / p.m), h = a > .75 ? 88 : p.f[2]; x.strokeStyle = `hsla(${p.f[0]},${p.f[1]}%,${h}%,${a * (a < .4 && Math.random() < .35 ? .3 : 1)})`; x.lineWidth = p.zx !== undefined ? 3 : 1 + a * 1.4; x.lineCap = 'round'; x.beginPath(); x.moveTo(ax, ay); x.lineTo(p.x + .1, p.y); x.stroke(); }
+    F = F.filter((p) => p.l > 0); requestAnimationFrame(bild);
+  }
+  window.SILVESTER = { get R() { return R; }, get spiel() { return spiel; }, start, schrift }; titel(); requestAnimationFrame(bild);
+})();
+</script>
+</body>
+</html>
