@@ -39,6 +39,7 @@
     jan: { x: 13, y: 20, geduld: 10.5 },        // überlegt es sich mittendrin anders
     stefania: { x: 38, y: 20, geduld: 16 },   // will immer zwei Sachen
     wolfgang: { x: 63, y: 20, geduld: 12.5 },   // wirft beim Warten Socken auf die Ablagen
+    bambus: { x: 38, y: 20, geduld: 14 },     // Doktor Bambus bestellt ruhig eine Sache nach der anderen (Gute Besserung)
     klee: { x: 87, y: 20, geduld: 12 },       // drängelt: solange er wartet, läuft allen anderen die Zeit schneller weg
     ava: { x: 87, y: 20, geduld: 1e9 },       // schreit; das kostet Nerven, bis jemand sie tröstet
   };
@@ -101,7 +102,7 @@
         if (id === 'ava') { S.nerven -= (2.6 + g.t * .3) * dt; continue; }
         if (id === 'jan' && !g.um && g.um !== 0 && g.rest < WER.jan.geduld * .55) { g.um = 0; if (S.r() < .5 && !S.hand.includes(g.will[0])) { g.um = 1; g.will = [this.wunsch(S, g.will[0])]; g.rest += 3; S.ev.push(['anders', 'jan']); } }
         if (id === 'wolfgang' && (g.wurf -= dt) <= 0) { g.wurf = 5; const frei = DINGE.filter((d) => !S.socken[d]); if (frei.length > 4) { const d = frei[Math.floor(S.r() * frei.length)]; S.socken[d] = 1; S.ev.push(['socke', d]); } }
-        if (g.rest <= 0) { delete S.w[id]; S.nerven -= 17; S.ev.push(['sauer', id]); }
+        if (g.rest <= 0) { delete S.w[id]; S.nerven -= L.sauer || 17; S.ev.push(['sauer', id]); }
       }
       if ((S.naechst -= dt) <= 0) {
         const frei = L.wer.filter((w) => !S.w[w] && (w !== S.letzter || L.wer.length === 1));
@@ -191,5 +192,27 @@
     paar(S, a, b) { S.versuche--; const ok = S.k[a] === S.k[b]; if (ok) S.weg[a] = S.weg[b] = true; if (S.weg.every(Boolean)) S.aus = 'sieg'; else if (S.versuche <= 0) S.aus = 'verloren'; return ok; },
     sterne: (S) => S.versuche >= S.L.versuche * .3 ? 3 : S.versuche >= S.L.versuche * .12 ? 2 : 1,
   };
-  W.FEIERLOGIK = { SPA, HAUS, AVA, Haus, Puzzle, Fahrt, Sprung, Kochen, Baum };
+  /* ---------- Gute Besserung, Ava: Pflege-Level (Regeln wie Weihnachtsquest) gemischt mit Tauschen, Suppe, Puzzle ---------- */
+  const KARTEN = ['tee', 'zitrone', 'herz', 'teddy', 'buch', 'decke', 'honig', 'taschentuch', 'suppe', 'waermflasche', 'schal', 'kissen'];
+  const PFLEGE = [
+    { art: 'haus', pflege: 1, hilfe: 'pflege', dauer: 40, takt: 5.2, sauer: 50, wer: ['bambus'], helfer: 1 },
+    { art: 'match', farben: 5, zuege: 20, ziele: { 0: 20, 1: 20 } },
+    { art: 'kochen', laengen: [3, 4, 5], fehler: 3, fuer: 'Olivia' },
+    { art: 'haus', pflege: 1, hilfe: 'kuscheln', dauer: 45, takt: 4.6, wer: ['bambus', 'ava'], helfer: 1 },
+    { art: 'puzzle', B: 4, bild: 'pflege/puzzle2' },
+    { art: 'match', boss: 'b_schnupfi', farben: 5, zuege: 19, hp: 175, wurf: 4, menge: 2, ziele: {} },
+    { art: 'haus', pflege: 1, hilfe: 'jan', dauer: 55, takt: 4.2, wer: ['jan', 'bambus', 'ava'], helfer: 1 },
+    { art: 'match', farben: 6, zuege: 28, ziele: { 1: 18, kiste: 0 }, kisten: ['.......', '.......', '.......', '.......', 'k.....k', 'kk...kk', '.k.k.k.', 'k.k.k.k'] },
+    { art: 'baum', paare: 10, versuche: 25, karten: KARTEN, leer: 'Doktor Bambus hat die Karten auch vergessen. Er sagt, das ist normal.' },
+    { art: 'haus', pflege: 1, hilfe: 'wolfgang', dauer: 60, takt: 3.9, wer: ['jan', 'wolfgang', 'ava'], helfer: 2 },
+    { art: 'match', farben: 6, zuege: 35, ziele: { 2: 18, eis: 0 }, kisten: ['.......', '.......', '.......', '.......', 'e..e..e', '.e...e.', 'e..e..e', '.......'] },
+    { art: 'kochen', laengen: [3, 4, 5], fehler: 3, rueck: 1, fuer: 'Olivia' },
+    { art: 'match', boss: 'b_schnupfi', farben: 6, zuege: 29, hp: 220, wurf: 3, menge: 2, frost: 1, ziele: {} },
+    { art: 'haus', pflege: 1, hilfe: 'stefania', dauer: 70, takt: 3.5, wer: ['jan', 'stefania', 'wolfgang', 'ava'], helfer: 3 },
+    { art: 'puzzle', B: 5, bild: 'pflege/puzzle1' },
+    { art: 'sprung', bg: 'schnee', schnee: 1, ziel: 12, v: 30, herzen: 3, maulwurf: .33 },
+    { art: 'match', farben: 5, zuege: 26, ziele: { 0: 24, 2: 30 } },
+  ];
+  [...PFLEGE].forEach((L) => { if (!L.kisten) return; const z = L.kisten.join(''); if ('kiste' in L.ziele) L.ziele.kiste = z.replace(/[^kK]/g, '').length; if ('eis' in L.ziele) L.ziele.eis = z.replace(/[^e]/g, '').length; });
+  W.FEIERLOGIK = { SPA, HAUS, AVA, PFLEGE, Haus, Puzzle, Fahrt, Sprung, Kochen, Baum };
 })(typeof window !== 'undefined' ? window : globalThis);

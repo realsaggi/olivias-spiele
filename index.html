@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap">
 <link rel="stylesheet" href="3d.css">
 <link rel="stylesheet" href="schoener.css">
-<link rel="stylesheet" href="edel.css?v=2">
+<link rel="stylesheet" href="edel.css?v=3">
 <style>
 *{box-sizing:border-box}
 :root{--ink:#3a1f4a;--soft:#7a5a88;--accent:#e0457b;--accent2:#6b3fa0;--card:rgba(255,255,255,.9);--line:rgba(107,63,160,.14);--hero:#fff;--heroShadow:0 3px 0 #e0457b,0 8px 18px rgba(120,0,70,.3)}
@@ -221,13 +221,13 @@ footer{text-align:center;font-size:12px;color:var(--hero);text-shadow:0 1px 4px 
 
 <div class="top">
   <nav>
-    <a href="#spiele" class="spiele">🎮 Spiele</a>
-    <a href="#filme">🎬 Filme</a>
-    <a href="#termine">📅 Termine</a>
-    <a href="#wetter">🌦️ Wetter</a>
-    <a href="#fotos">📷 Fotos</a>
-    <a href="#vereinbarung">🤝 Vereinbarung</a>
-    <a href="#rad">🎡 Ideen</a>
+    <a href="#spiele" class="spiele">Spiele</a>
+    <a href="#filme">Filme</a>
+    <a href="#termine">Termine</a>
+    <a href="#wetter">Wetter</a>
+    <a href="#fotos">Fotos</a>
+    <a href="#vereinbarung">Vereinbarung</a>
+    <a href="#rad">Ideen</a>
   </nav>
   <button class="ic" id="btnKlang" title="Töne aus" aria-label="Klick-Töne an oder aus">🔔</button>
   <button class="ic" id="btnMusik" title="Musik: You're Still the One" aria-label="Musik an oder aus">🎵</button>
@@ -237,14 +237,22 @@ footer{text-align:center;font-size:12px;color:var(--hero);text-shadow:0 1px 4px 
 <header>
   <h1>Für Olivia</h1>
   <p class="gruss" id="gruss"></p>
-  <a class="zuspiel" href="#spiele">🎮 Zu deinen Spielen</a>
+  <a class="zuspiel" href="#spiele">Zu deinen Spielen</a>
   <div class="faces" id="faces"></div>
   <div class="polas" id="polas"></div>
 </header>
 
 <div class="wrap">
+  <section class="neuda" id="neu" aria-labelledby="neuT">
+    <picture><source media="(min-width:700px)" srcset="bilder/start/besserung_quer.webp"><img src="bilder/start/besserung_hoch.webp" alt="Ein Plüschpanda mit Pflaster und Regenbogenschal neben einer Tasse Tee am Winterfenster" width="810" height="1080"></picture>
+    <div class="neutext">
+      <h2 id="neuT">Gute Besserung, Ava!</h2>
+      <p>Ein neues Spiel mit 17 Leveln. Für die Mama, die gerade alle pflegt.</p>
+      <div class="neuk"><a class="btn" href="gute-besserung.html">Spielen</a><button class="btn glas" data-film="besserung">Film ansehen</button></div>
+    </div>
+  </section>
   <section class="card" id="filme" style="margin-bottom:16px">
-    <h2>🎬 Deine 3D-Filme <small>mit Ton</small></h2>
+    <h2><img class="ico3" src="bilder/start/film.webp" alt=""> Deine 3D-Filme <small>mit Ton</small></h2>
     <div id="filmeInhalt"></div>
   </section>
   <div class="layout">
@@ -303,8 +311,9 @@ footer{text-align:center;font-size:12px;color:var(--hero);text-shadow:0 1px 4px 
     <div class="card">
       <h2><img class="ico3" src="bilder/start/spiele.webp" alt=""> Deine Spiele</h2>
       <a class="weiter" id="weiter" hidden></a>
-      <h3 class="gruppe">Weihnachten geht weiter</h3>
+      <h3 class="gruppe">Neu und winterlich</h3>
       <div class="kacheln">
+        <a class="kachel" href="gute-besserung.html"><span class="bild"><img src="bilder/symbole/gute-besserung.png" alt="" loading="lazy"><em>17 neue Level</em></span><b>Gute Besserung, Ava!</b><small>Tee, Suppe und ein frecher Schnupfen</small><span class="prog" id="pBesserung"></span></a>
         <a class="kachel" href="phoenixsee.html"><span class="bild"><img src="bilder/symbole/phoenixsee.png" alt="" loading="lazy"><em>10 neue Level</em></span><b>Pandolivia am Phoenixsee</b><small>Tauschen und Punkte sammeln, nur zu zweit</small><span class="prog" id="pSee"></span></a>
         <a class="kachel" href="weihnachtsquest.html"><span class="bild"><img src="bilder/symbole/weihnachtsquest.png" alt="" loading="lazy"><em>10 neue Level</em></span><b>Olivias Weihnachtsquest</b><small>Alle nerven. Halte durch!</small><span class="prog" id="pQuest"></span></a>
         <a class="kachel" href="avas-quest.html"><span class="bild"><img src="bilder/symbole/avas-quest.png" alt="" loading="lazy"><em>11 neue Level</em></span><b>Avas Weihnachtsquest</b><small>Bei Oma, und dann kommt Schnee</small><span class="prog" id="pAva"></span></a>
@@ -373,8 +382,8 @@ footer{text-align:center;font-size:12px;color:var(--hero);text-shadow:0 1px 4px 
 <div class="toast" id="toast"></div>
 
 <script src="familie.js?v=22"></script>
-<script src="filmschau.js?v=1"></script>
-<script>document.getElementById('filmeInhalt').innerHTML = FILMSCHAU.karten(['ava', 'welt']);</script>
+<script src="filmschau.js?v=2"></script>
+<script>document.getElementById('filmeInhalt').innerHTML = FILMSCHAU.karten(['besserung', 'ava', 'welt']);</script>
 <script src="fotos.js" onerror="void 0"></script>
 <script src="privat.js" onerror="void 0"></script>
 <script src="fotos.enc.js?v=26" onerror="void 0"></script>
@@ -430,7 +439,7 @@ function kopf() {
 }
 
 /* ---------- gesperrt ---------- */
-const lockHtml = (was) => FAM.has() && !FAM.privat() ? `<div class="lock"><div class="big">🛠️</div><p><b>${was}</b><br><span class="muted">Wird gerade aktualisiert – schau gleich noch mal rein.</span></p></div>` : `<div class="lock"><div class="big">🔐</div><p><b>${was}</b><br><span class="muted">Nur für uns – mit dem Familien-Passwort freischalten.</span></p><button class="btn" data-unlock>Freischalten</button></div>`;
+const lockHtml = (was) => FAM.has() && !FAM.privat() ? `<div class="lock"><div class="big">🛠️</div><p><b>${was}</b><br><span class="muted">Wird gerade aktualisiert – schau gleich noch mal rein.</span></p></div>` : `<div class="lock"><img class="schloss" src="bilder/start/schloss.webp" alt="" width="110" height="110"><p><b>${was}</b><br><span class="muted">Nur für uns – mit dem Familien-Passwort freischalten.</span></p><button class="btn" data-unlock>Freischalten</button></div>`;
 document.addEventListener('click', (e) => { if (e.target.closest('[data-unlock]')) FAM.askPassword((ok) => ok && alles()); });
 
 /* ---------- Termine ---------- */
@@ -773,7 +782,7 @@ function progress() {
   if (p && p.unlocked) { const n = Math.min(37, p.unlocked); prog('pPanda', (n - 1) / 36 * 100, n > 36 ? '👑 Alles geschafft' : `Level ${n} von 36`); } else prog('pPanda', 0, 'Noch nicht gespielt');
   for (const [k, id] of [['pandakarawane_v1', 'pKarawane'], ['schraubenschloss_v1', 'pSchloss'], ['schlittenraus_v1', 'pSchlitten']]) { const w = get(k); if (w && (w.frei > 1 || w.gesehen?.start)) prog(id, (w.frei - 1) / 40 * 100, w.frei > 40 ? '🎄 Alles geschafft' : `Level ${Math.min(40, w.frei)} von 40`); else prog(id, 0, 'Noch nicht gespielt'); }
   { const w = get('pandaweltreise_v1'), n = w ? Object.values(w.sterne || {}).reduce((a, s) => a + s.length, 0) : 0; prog('pReise', n / 67 * 100, !w || !w.gesehen?.start ? 'Noch nicht gespielt' : n >= 67 ? '✈️ Weltreise geschafft' : `${n} von 67 Leveln`); }
-  for (const [k, id, n] of [['phoenixsee_v1', 'pSee', 22], ['weihnachtsquest_v1', 'pQuest', 18], ['avasquest_v1', 'pAva', 22]]) { const w = get(k), m = w ? (w.sterne || []).length : 0; prog(id, m / n * 100, w && m >= n ? '⭐ Alles geschafft' : m ? `${m} von ${n} Leveln` : 'Noch nicht gespielt'); }
+  for (const [k, id, n] of [['phoenixsee_v1', 'pSee', 22], ['weihnachtsquest_v1', 'pQuest', 18], ['avasquest_v1', 'pAva', 22], ['gutebesserung_v1', 'pBesserung', 17]]) { const w = get(k), m = w ? (w.sterne || []).length : 0; prog(id, m / n * 100, w && m >= n ? '⭐ Alles geschafft' : m ? `${m} von ${n} Leveln` : 'Noch nicht gespielt'); }
   weiterspielen();
   if (h && h.week) { const z = h.week > 104 || h.jahr3 ? 156 : 104; prog('pHaus', Math.min(z, h.week - 1) / z * 100, h.week > 156 ? '🏡 Drei Jahre geschafft' : h.week > 104 && !h.jahr3 ? 'Neu: das dritte Jahr' : `Woche ${h.week} von ${z}`); } else prog('pHaus', 0, 'Noch nicht gespielt');
 }
@@ -804,7 +813,7 @@ if ('IntersectionObserver' in window) {
 </script>
 <script src="album.js"></script>
 <script src="musik.js"></script>
-<script src="film.js?v=5"></script>
+<script src="film.js?v=6"></script>
 <script src="schoener.js"></script>
 <script src="klang.js?v=2"></script>
 <script>try { OLIVIA.album.aufbauen(); } catch (e) {}</script>
